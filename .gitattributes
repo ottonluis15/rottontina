@@ -1,0 +1,18 @@
+# Normalização de quebras de linha entre Windows, Linux e macOS
+* text=auto
+
+# Scripts Unix e Gradle wrapper devem usar LF sempre (essencial no GitHub Actions Linux)
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Scripts Windows usam CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Arquivos binários
+*.png binary
+*.ico binary
+*.jar binary
+*.apk binary
+*.exe binary

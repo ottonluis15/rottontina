@@ -1,0 +1,9 @@
+{
+  "appId": "br.com.rottontina.app",
+  "appName": "Rottontina",
+  "webDir": "dist",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto",
+    "backgroundColor": "#191919"
+  }
+}

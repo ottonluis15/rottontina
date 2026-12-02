@@ -1,0 +1,29 @@
+# Dependências
+node_modules/
+
+# Builds e instaladores gerados
+dist/
+release/
+
+# Logs e arquivos temporários
+*.log
+npm-debug.log*
+.cache/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Arquivos locais de ambiente
+.env
+.env.local
+.env.*.local
