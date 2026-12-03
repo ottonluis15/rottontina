@@ -165,82 +165,96 @@ export const WeeklyPlanPage: React.FC<WeeklyPlanPageProps> = ({ initialTab = 'pl
           </div>
 
           <div className="weekly-board">
-            {DAYS_OF_WEEK.map((day) => {
-              const tasks = data.weeklyPlan.days[day.key] || [];
-              const doneCount = tasks.filter((t) => t.done).length;
-              const isToday = day.key === todayKey;
+            {[DAYS_OF_WEEK.slice(0, 4), DAYS_OF_WEEK.slice(4)].map((rowDays, rowIdx) => (
+              <div
+                key={rowIdx}
+                className={rowIdx === 0 ? 'weekly-row weekly-row-top' : 'weekly-row weekly-row-bottom'}
+              >
+                {rowDays.map((day) => {
+                  const tasks = data.weeklyPlan.days[day.key] || [];
+                  const doneCount = tasks.filter((t) => t.done).length;
+                  const isToday = day.key === todayKey;
 
-              return (
-                <div
-                  key={day.key}
-                  className={`weekly-column ${isToday ? 'weekly-today' : ''}`}
-                >
-                  <div className="weekly-column-header">
-                    <span className="flex-row" style={{ gap: 6 }}>
-                      <span>{day.label}</span>
-                      {isToday && <span className="today-badge">Hoje</span>}
-                    </span>
-                    <span className="muted" style={{ fontSize: '0.78rem' }}>
-                      {doneCount}/{tasks.length}
-                    </span>
-                  </div>
-
-                  <div className="weekly-tasks">
-                    {tasks.map((task) => (
-                      <div key={task.id} className={`weekly-task-item ${task.done ? 'done' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={task.done}
-                          onChange={() => toggleTask(day.key, task.id)}
-                          style={{ marginTop: 3, accentColor: 'var(--accent)', cursor: 'pointer' }}
-                        />
-                        <input
-                          className="table-cell-input task-text"
-                          style={{ padding: '1px 4px', fontSize: '0.88rem' }}
-                          value={task.text}
-                          onChange={(e) => editTaskText(day.key, task.id, e.target.value)}
-                        />
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-icon"
-                          style={{ width: 22, height: 22, padding: 2 }}
-                          onClick={() => deleteTask(day.key, task.id)}
-                          title="Remover tarefa"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-                    ))}
-
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        addTask(day.key);
-                      }}
-                      className="flex-row"
-                      style={{ marginTop: 'auto', paddingTop: 6 }}
+                  return (
+                    <div
+                      key={day.key}
+                      className={`weekly-column ${isToday ? 'weekly-today' : ''}`}
                     >
-                      <input
-                        className="input"
-                        style={{ padding: '6px 8px', fontSize: '0.84rem' }}
-                        placeholder="+ Nova tarefa..."
-                        value={drafts[day.key] || ''}
-                        onChange={(e) =>
-                          setDrafts((prev) => ({ ...prev, [day.key]: e.target.value }))
-                        }
-                      />
-                      <button
-                        type="submit"
-                        className="btn btn-icon btn-sm btn-primary"
-                        aria-label="Adicionar"
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </form>
-                  </div>
-                </div>
-              );
-            })}
+                      <div className="weekly-column-header">
+                        <span className="flex-row" style={{ gap: 8 }}>
+                          <span>{day.label}</span>
+                          {isToday && <span className="today-badge">Hoje</span>}
+                        </span>
+                        <span className="muted" style={{ fontSize: '0.82rem' }}>
+                          {doneCount}/{tasks.length}
+                        </span>
+                      </div>
+
+                      <div className="weekly-tasks">
+                        {tasks.map((task) => (
+                          <div key={task.id} className={`weekly-task-item ${task.done ? 'done' : ''}`}>
+                            <input
+                              type="checkbox"
+                              checked={task.done}
+                              onChange={() => toggleTask(day.key, task.id)}
+                              style={{
+                                marginTop: 4,
+                                width: 16,
+                                height: 16,
+                                accentColor: 'var(--accent)',
+                                cursor: 'pointer',
+                                flexShrink: 0,
+                              }}
+                            />
+                            <input
+                              className="table-cell-input task-text"
+                              style={{ padding: '2px 5px', fontSize: '0.92rem' }}
+                              value={task.text}
+                              onChange={(e) => editTaskText(day.key, task.id, e.target.value)}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-icon"
+                              style={{ width: 26, height: 26, padding: 3 }}
+                              onClick={() => deleteTask(day.key, task.id)}
+                              title="Remover tarefa"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        ))}
+
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            addTask(day.key);
+                          }}
+                          className="flex-row"
+                          style={{ marginTop: 'auto', paddingTop: 10 }}
+                        >
+                          <input
+                            className="input"
+                            style={{ padding: '8px 10px', fontSize: '0.88rem' }}
+                            placeholder="+ Nova tarefa..."
+                            value={drafts[day.key] || ''}
+                            onChange={(e) =>
+                              setDrafts((prev) => ({ ...prev, [day.key]: e.target.value }))
+                            }
+                          />
+                          <button
+                            type="submit"
+                            className="btn btn-icon btn-primary"
+                            aria-label="Adicionar"
+                          >
+                            <Plus size={15} />
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
       )}

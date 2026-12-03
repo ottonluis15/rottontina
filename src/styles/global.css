@@ -1090,67 +1090,98 @@ a {
 /* ---------- Planejamento Semanal ---------- */
 
 .weekly-board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.weekly-row {
   display: grid;
-  grid-template-columns: repeat(7, minmax(175px, 1fr));
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  scroll-snap-type: x proximity;
+  gap: 16px;
+}
+
+.weekly-row-top {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.weekly-row-bottom {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .weekly-column {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  min-height: 380px;
-  scroll-snap-align: start;
+  min-height: 310px;
   box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.weekly-column:hover {
+  border-color: var(--border-strong);
 }
 
 .weekly-column.weekly-today {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border-subtle));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), var(--shadow-sm);
 }
 
 .weekly-column-header {
-  padding: 11px 12px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--border-subtle);
   font-weight: 700;
-  font-size: 0.89rem;
+  font-size: 1.02rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .today-badge {
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 99px;
   background: var(--accent);
   color: #fff;
 }
 
 .weekly-tasks {
-  padding: 8px;
+  padding: 12px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
 }
 
 .weekly-task-item {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  padding: 7px 8px;
+  gap: 9px;
+  padding: 9px 10px;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--bg-base) 54%, transparent);
   border: 1px solid var(--border-subtle);
   transition: border-color 0.14s ease;
+}
+
+@media (max-width: 1120px) {
+  .weekly-row-top,
+  .weekly-row-bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .weekly-row-top,
+  .weekly-row-bottom {
+    grid-template-columns: 1fr;
+  }
+  .weekly-column {
+    min-height: 220px;
+  }
 }
 
 .weekly-task-item:hover {
