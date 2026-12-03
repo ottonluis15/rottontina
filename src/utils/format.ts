@@ -32,6 +32,38 @@ export function formatCurrencyBRL(value: number): string {
   }).format(Number.isFinite(value) ? value : 0);
 }
 
+/**
+ * Converte entradas monetárias brasileiras ou internacionais em número.
+ * Aceita: "250", "250,50", "250.50", "1.250,50", "R$ 1.250,50", "1,250.50".
+ */
+export function parseCurrencyInput(raw: string): number {
+  const cleaned = raw.replace(/[^\d.,-]/g, '').trim();
+  if (!cleaned) return NaN;
+
+  const lastComma = cleaned.lastIndexOf(',');
+  const lastDot = cleaned.lastIndexOf('.');
+
+  let normalized = cleaned;
+  if (lastComma > -1 && lastDot > -1) {
+    // O separador mais à direita é o decimal; o outro é separador de milhar
+    if (lastComma > lastDot) {
+      normalized = cleaned.replace(/\./g, '').replace(',', '.');
+    } else {
+      normalized = cleaned.replace(/,/g, '');
+    }
+  } else if (lastComma > -1) {
+    normalized = cleaned.replace(',', '.');
+  } else if (lastDot > -1) {
+    // Se houver múltiplos pontos (ex.: 1.000.000), trata como separadores de milhar
+    const dotCount = (cleaned.match(/\./g) || []).length;
+    if (dotCount > 1) {
+      normalized = cleaned.replace(/\./g, '');
+    }
+  }
+
+  return Number(normalized);
+}
+
 export function formatDatePtBr(isoDate: string | null | undefined): string {
   if (!isoDate) return '';
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -64,15 +96,45 @@ export function getMonthName(monthIndexZeroBased: number): string {
   return MONTH_NAMES[monthIndexZeroBased] || '';
 }
 
+export function getGreetingByHour(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Bom dia';
+  if (hour < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
+export function getTodayWeekdayKey(): 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab' | 'dom' {
+  const map = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'] as const;
+  return map[new Date().getDay()];
+}
+
+/** Garante formato hexadecimal válido (#rrggbb) para inputs type="color" */
+export function sanitizeHexColor(color: string, fallback = '#191919'): string {
+  const trimmed = (color || '').trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed;
+  if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+    return (
+      '#' +
+      trimmed[1] +
+      trimmed[1] +
+      trimmed[2] +
+      trimmed[2] +
+      trimmed[3] +
+      trimmed[3]
+    );
+  }
+  return fallback;
+}
+
 /** Decide se o texto sobre uma cor hexadecimal deve ser claro ou escuro */
 export function getContrastTextColor(hexColor: string): string {
-  const hex = hexColor.replace('#', '');
-  if (hex.length !== 6) return '#f0efed';
+  const valid = sanitizeHexColor(hexColor, '#191919');
+  const hex = valid.slice(1);
   const r = parseInt(hex.slice(0, 2), 16);
   const g = parseInt(hex.slice(2, 4), 16);
   const b = parseInt(hex.slice(4, 6), 16);
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.62 ? '#141414' : '#f8f7f5';
+  return luminance > 0.6 ? '#141414' : '#f8f7f5';
 }
 
 export const PRESET_COLORS = [

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCheck, Plus, Trash2, Wallet } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { createId } from '../data/defaults';
@@ -19,6 +19,12 @@ export const ShoppingListPage: React.FC = () => {
     }
     return Array.from(set).sort();
   }, [data.shoppingList]);
+
+  useEffect(() => {
+    if (filterCat !== 'all' && filterCat !== 'pending' && !categoriesUsed.includes(filterCat)) {
+      setFilterCat('all');
+    }
+  }, [categoriesUsed, filterCat]);
 
   const visibleItems = useMemo(() => {
     return data.shoppingList.filter((item) => {
@@ -82,7 +88,10 @@ export const ShoppingListPage: React.FC = () => {
 
   const clearChecked = async () => {
     const count = data.shoppingList.filter((i) => i.done).length;
-    if (count === 0) return;
+    if (count === 0) {
+      toast('Não há itens marcados como comprados para limpar.', 'info');
+      return;
+    }
     const ok = await confirm({
       title: 'Limpar itens comprados',
       description: `Remover ${count} ${count === 1 ? 'item marcado' : 'itens marcados'} como comprado?`,

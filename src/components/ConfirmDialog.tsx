@@ -11,6 +11,9 @@ export const GlobalOverlays: React.FC = () => {
       if (e.key === 'Escape') {
         if (confirmState) confirmState.resolve(false);
         else if (chaosModalUrl) setChaosModalUrl(null);
+      } else if (e.key === 'Enter' && confirmState && !confirmState.options.danger) {
+        e.preventDefault();
+        confirmState.resolve(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);

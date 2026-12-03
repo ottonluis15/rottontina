@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -7,6 +7,8 @@ import {
   CheckSquare,
   Clock,
   Compass,
+  PenLine,
+  PiggyBank,
   Plus,
   ShoppingCart,
   Sparkles,
@@ -17,26 +19,34 @@ import {
 import { useApp } from '../store/AppContext';
 import { DynamicTable } from '../components/DynamicTable';
 import { useMediaUrl } from '../hooks/useMediaUrl';
-import { createId } from '../data/defaults';
+import { createId, DAYS_OF_WEEK, getTodayIso } from '../data/defaults';
+import {
+  formatCurrencyBRL,
+  formatFullDiaryDate,
+  getGreetingByHour,
+} from '../utils/format';
 import type { HobbyPage } from '../types';
 
 const HobbyCardItem: React.FC<{ hobby: HobbyPage; onOpen: () => void }> = ({ hobby, onOpen }) => {
   const coverUrl = useMediaUrl(hobby.coverImageId);
+  const totalRows = hobby.tables.reduce((acc, t) => acc + t.rows.length, 0);
+
   return (
     <button type="button" className="hobby-card" onClick={onOpen}>
       <div
         className="hobby-card-cover"
         style={coverUrl ? { backgroundImage: `url("${coverUrl}")` } : undefined}
       >
-        {!coverUrl && <span>{hobby.icon || '✨'}</span>}
+        {!coverUrl && <span className="hobby-card-emoji">{hobby.icon || '✨'}</span>}
       </div>
       <div className="hobby-card-body">
         <div className="hobby-card-title">
           <span>{hobby.icon || '✨'}</span>
-          <span>{hobby.name}</span>
+          <span className="nav-truncate">{hobby.name}</span>
         </div>
         <div className="hobby-card-meta">
-          {hobby.tables.length} {hobby.tables.length === 1 ? 'tabela' : 'tabelas'}
+          {hobby.tables.length} {hobby.tables.length === 1 ? 'tabela' : 'tabelas'} • {totalRows}{' '}
+          {totalRows === 1 ? 'item' : 'itens'}
         </div>
       </div>
     </button>
@@ -45,6 +55,39 @@ const HobbyCardItem: React.FC<{ hobby: HobbyPage; onOpen: () => void }> = ({ hob
 
 export const HomePage: React.FC = () => {
   const { data, setRoute, updateData, handleOpenChaosControl } = useApp();
+  const todayIso = getTodayIso();
+
+  const quickStats = useMemo(() => {
+    let weeklyPending = 0;
+    for (const d of DAYS_OF_WEEK) {
+      weeklyPending += (data.weeklyPlan.days[d.key] || []).filter((t) => !t.done).length;
+    }
+
+    let goalsTotal = 0;
+    let goalsDone = 0;
+    for (const f of data.goalFields) {
+      goalsTotal += f.items.length;
+      goalsDone += f.items.filter((i) => i.done).length;
+    }
+    const goalsPct = goalsTotal > 0 ? Math.round((goalsDone / goalsTotal) * 100) : 0;
+
+    const shoppingPending = data.shoppingList.filter((i) => !i.done).length;
+    const cofrinhoTotal = data.financeEntries
+      .filter((e) => e.type === 'cofrinho')
+      .reduce((acc, e) => acc + e.amount, 0);
+
+    return {
+      weeklyPending,
+      goalsPct,
+      goalsDone,
+      goalsTotal,
+      shoppingPending,
+      cofrinhoTotal,
+      diaryCount: Object.keys(data.diary).length,
+      bucketDone: data.bucketList.filter((b) => b.done).length,
+      bucketTotal: data.bucketList.length,
+    };
+  }, [data]);
 
   const handleAddHobby = () => {
     const id = createId('hobby');
@@ -83,28 +126,62 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
-      <div className="page-header">
+    <div className="page-container page-enter">
+      {/* Cabeçalho de boas-vindas com data e atalhos do dia */}
+      <div className="home-hero">
         <div>
-          <h1 className="page-title">Rottontina</h1>
+          <span className="home-date-pill">{formatFullDiaryDate(todayIso)}</span>
+          <h1 className="page-title" style={{ marginTop: 8 }}>
+            {getGreetingByHour()}
+          </h1>
           <p className="page-subtitle">
-            Sua central pessoal offline para rotina, planos de vida, hobbies e finanças.
+            Sua central pessoal offline para rotina, metas de vida, hobbies e finanças.
           </p>
+        </div>
+
+        <div className="home-quick-pills">
+          <button
+            type="button"
+            className="quick-stat-pill"
+            onClick={() => setRoute({ section: 'diary', date: todayIso })}
+          >
+            <PenLine size={15} style={{ color: 'var(--accent)' }} />
+            <span>Diário de hoje</span>
+          </button>
+          <button
+            type="button"
+            className="quick-stat-pill"
+            onClick={() => setRoute({ section: 'goals' })}
+          >
+            <Target size={15} style={{ color: '#10b981' }} />
+            <span>Metas: {quickStats.goalsPct}%</span>
+          </button>
+          <button
+            type="button"
+            className="quick-stat-pill"
+            onClick={() => setRoute({ section: 'calculator' })}
+          >
+            <PiggyBank size={15} style={{ color: '#f59e0b' }} />
+            <span>Cofrinho: {formatCurrencyBRL(quickStats.cofrinhoTotal)}</span>
+          </button>
         </div>
       </div>
 
       {/* 1. Cards separados de acesso às seções principais */}
       <section className="home-sections-grid" aria-label="Acesso às seções">
         {/* Card Dia a Dia */}
-        <div className="section-hub-card">
+        <div className="section-hub-card hub-indigo">
           <div className="section-hub-header">
             <span
               className="section-hub-icon"
-              style={{ background: 'rgba(99, 102, 241, 0.2)', color: '#818cf8' }}
+              style={{ background: 'rgba(99, 102, 241, 0.18)', color: '#818cf8' }}
             >
               <Sun size={18} />
             </span>
-            <span>Dia a Dia</span>
+            <div>
+              <div>Dia a Dia</div>
+              <div className="section-hub-sub">Foco, tarefas e registros diários</div>
+            </div>
           </div>
           <div className="section-hub-links">
             <button
@@ -115,7 +192,12 @@ export const HomePage: React.FC = () => {
               <span className="flex-row">
                 <CalendarDays size={15} /> Planejamento semanal
               </span>
-              <ArrowRight size={14} className="muted" />
+              <span className="flex-row" style={{ gap: 6 }}>
+                {quickStats.weeklyPending > 0 && (
+                  <span className="count-pill">{quickStats.weeklyPending}</span>
+                )}
+                <ArrowRight size={14} className="muted" />
+              </span>
             </button>
             <button
               type="button"
@@ -135,21 +217,27 @@ export const HomePage: React.FC = () => {
               <span className="flex-row">
                 <BookOpen size={15} /> Diário
               </span>
-              <ArrowRight size={14} className="muted" />
+              <span className="flex-row" style={{ gap: 6 }}>
+                <span className="count-pill">{quickStats.diaryCount}</span>
+                <ArrowRight size={14} className="muted" />
+              </span>
             </button>
           </div>
         </div>
 
         {/* Card Vida */}
-        <div className="section-hub-card">
+        <div className="section-hub-card hub-emerald">
           <div className="section-hub-header">
             <span
               className="section-hub-icon"
-              style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#34d399' }}
+              style={{ background: 'rgba(16, 185, 129, 0.18)', color: '#34d399' }}
             >
               <Compass size={18} />
             </span>
-            <span>Vida</span>
+            <div>
+              <div>Vida</div>
+              <div className="section-hub-sub">Propósito, reflexões e planos anuais</div>
+            </div>
           </div>
           <div className="section-hub-links">
             <button
@@ -160,7 +248,10 @@ export const HomePage: React.FC = () => {
               <span className="flex-row">
                 <Target size={15} /> Objetivos para o ano
               </span>
-              <ArrowRight size={14} className="muted" />
+              <span className="flex-row" style={{ gap: 6 }}>
+                <span className="count-pill">{quickStats.goalsPct}%</span>
+                <ArrowRight size={14} className="muted" />
+              </span>
             </button>
             <button
               type="button"
@@ -180,7 +271,12 @@ export const HomePage: React.FC = () => {
               <span className="flex-row">
                 <CheckSquare size={15} /> Antes de morrer
               </span>
-              <ArrowRight size={14} className="muted" />
+              <span className="flex-row" style={{ gap: 6 }}>
+                <span className="count-pill">
+                  {quickStats.bucketDone}/{quickStats.bucketTotal}
+                </span>
+                <ArrowRight size={14} className="muted" />
+              </span>
             </button>
             <button
               type="button"
@@ -196,15 +292,18 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* Card Finanças */}
-        <div className="section-hub-card">
+        <div className="section-hub-card hub-amber">
           <div className="section-hub-header">
             <span
               className="section-hub-icon"
-              style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#fbbf24' }}
+              style={{ background: 'rgba(245, 158, 11, 0.18)', color: '#fbbf24' }}
             >
               <Wallet size={18} />
             </span>
-            <span>Finanças</span>
+            <div>
+              <div>Finanças</div>
+              <div className="section-hub-sub">Compras, cofrinho e Chaos Control</div>
+            </div>
           </div>
           <div className="section-hub-links">
             <button
@@ -215,7 +314,12 @@ export const HomePage: React.FC = () => {
               <span className="flex-row">
                 <ShoppingCart size={15} /> Lista de compras
               </span>
-              <ArrowRight size={14} className="muted" />
+              <span className="flex-row" style={{ gap: 6 }}>
+                {quickStats.shoppingPending > 0 && (
+                  <span className="count-pill">{quickStats.shoppingPending}</span>
+                )}
+                <ArrowRight size={14} className="muted" />
+              </span>
             </button>
             <button
               type="button"
@@ -242,11 +346,11 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 2. Tabela "O que vem por aí" (Tabela + Calendário sincronizados) */}
-      <section className="stack-md" style={{ marginBottom: 34 }}>
+      <section className="card stack-md" style={{ marginBottom: 28, padding: 20 }}>
         <div className="flex-between flex-wrap">
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>O que vem por aí</h2>
-            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.86rem' }}>
+            <h2 style={{ margin: 0, fontSize: '1.2rem' }}>O que vem por aí</h2>
+            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.85rem' }}>
               Eventos, entregas e compromissos sincronizados entre tabela e calendário mensal.
             </p>
           </div>
@@ -268,13 +372,13 @@ export const HomePage: React.FC = () => {
       <section className="stack-md">
         <div className="flex-between flex-wrap">
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Hobbies</h2>
-            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.86rem' }}>
+            <h2 style={{ margin: 0, fontSize: '1.2rem' }}>Hobbies</h2>
+            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.85rem' }}>
               Páginas personalizadas com capa, anotações com imagens/GIFs e tabelas próprias.
             </p>
           </div>
-          <button type="button" className="btn btn-primary" onClick={handleAddHobby}>
-            <Plus size={16} /> Adicionar novo hobby
+          <button type="button" className="btn btn-primary btn-sm" onClick={handleAddHobby}>
+            <Plus size={15} /> Adicionar novo hobby
           </button>
         </div>
 
@@ -286,6 +390,10 @@ export const HomePage: React.FC = () => {
               onOpen={() => setRoute({ section: 'hobby', hobbyId: hobby.id })}
             />
           ))}
+          <button type="button" className="hobby-add-card" onClick={handleAddHobby}>
+            <Plus size={22} />
+            <span>Adicionar novo hobby</span>
+          </button>
         </div>
       </section>
     </div>

@@ -3,6 +3,7 @@ import {
   Download,
   FolderOpen,
   ImagePlus,
+  Palette,
   RotateCcw,
   Trash2,
   Upload,
@@ -16,7 +17,21 @@ import {
   saveMediaFile,
   validateBackupFile,
 } from '../db/storage';
+import { sanitizeHexColor } from '../utils/format';
 import type { FontFamilyOption, RottontinaBackupFile } from '../types';
+
+const THEME_PRESETS: Array<{
+  name: string;
+  bgColor: string;
+  textColor: string;
+  accentColor: string;
+}> = [
+  { name: 'Rottontina (Padrão)', bgColor: '#191919', textColor: '#f0efed', accentColor: '#7c6af7' },
+  { name: 'OLED Profundo', bgColor: '#0c0c0e', textColor: '#f4f4f5', accentColor: '#3b82f6' },
+  { name: 'Ardósia Noturna', bgColor: '#131924', textColor: '#e9eef5', accentColor: '#10b981' },
+  { name: 'Café Quente', bgColor: '#1d1815', textColor: '#f3ece4', accentColor: '#f59e0b' },
+  { name: 'Claro Papel', bgColor: '#f6f5f2', textColor: '#1e1e1d', accentColor: '#6366f1' },
+];
 
 export const SettingsPage: React.FC = () => {
   const { data, updateData, replaceAllData, confirm, toast, handleOpenChaosControl } = useApp();
@@ -81,7 +96,10 @@ export const SettingsPage: React.FC = () => {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast(`Backup exportado com sucesso (${backup.media.length} imagens/GIFs incluídos).`, 'success');
+      toast(
+        `Backup exportado com sucesso (${backup.media.length} imagens/GIFs incluídos).`,
+        'success'
+      );
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Erro ao exportar backup.', 'danger');
     } finally {
@@ -136,7 +154,7 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container narrow stack-lg">
+    <div className="page-container narrow stack-lg page-enter">
       <div className="page-header" style={{ marginBottom: 0 }}>
         <div>
           <h1 className="page-title">Configurações</h1>
@@ -149,10 +167,58 @@ export const SettingsPage: React.FC = () => {
       {/* 1. Personalização de Aparência */}
       <section className="card stack-md">
         <div className="flex-between flex-wrap">
-          <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Aparência</h2>
+          <h2 style={{ margin: 0, fontSize: '1.15rem' }} className="flex-row">
+            <Palette size={18} style={{ color: 'var(--accent)' }} /> Aparência
+          </h2>
           <button type="button" className="btn btn-sm" onClick={handleRestoreDefaultTheme}>
             <RotateCcw size={14} /> Restaurar padrão
           </button>
+        </div>
+
+        {/* Paletas rápidas */}
+        <div>
+          <label className="field-label">Paletas rápidas</label>
+          <div className="flex-row flex-wrap">
+            {THEME_PRESETS.map((preset) => {
+              const isCurrent =
+                data.theme.bgColor.toLowerCase() === preset.bgColor &&
+                data.theme.textColor.toLowerCase() === preset.textColor &&
+                data.theme.accentColor.toLowerCase() === preset.accentColor;
+              return (
+                <button
+                  key={preset.name}
+                  type="button"
+                  className={`preset-theme-btn ${isCurrent ? 'active' : ''}`}
+                  onClick={() =>
+                    updateTheme({
+                      bgColor: preset.bgColor,
+                      textColor: preset.textColor,
+                      accentColor: preset.accentColor,
+                    })
+                  }
+                >
+                  <span
+                    className="preset-swatch"
+                    style={{
+                      background: preset.bgColor,
+                      borderColor: preset.accentColor,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: 99,
+                        background: preset.accentColor,
+                        display: 'block',
+                      }}
+                    />
+                  </span>
+                  <span>{preset.name}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div
@@ -167,9 +233,9 @@ export const SettingsPage: React.FC = () => {
             <div className="flex-row">
               <input
                 type="color"
-                value={data.theme.bgColor}
+                value={sanitizeHexColor(data.theme.bgColor, '#191919')}
                 onChange={(e) => updateTheme({ bgColor: e.target.value })}
-                style={{ width: 42, height: 36, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                className="color-swatch-input"
               />
               <input
                 className="input"
@@ -184,9 +250,9 @@ export const SettingsPage: React.FC = () => {
             <div className="flex-row">
               <input
                 type="color"
-                value={data.theme.textColor}
+                value={sanitizeHexColor(data.theme.textColor, '#f0efed')}
                 onChange={(e) => updateTheme({ textColor: e.target.value })}
-                style={{ width: 42, height: 36, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                className="color-swatch-input"
               />
               <input
                 className="input"
@@ -201,9 +267,9 @@ export const SettingsPage: React.FC = () => {
             <div className="flex-row">
               <input
                 type="color"
-                value={data.theme.accentColor}
+                value={sanitizeHexColor(data.theme.accentColor, '#7c6af7')}
                 onChange={(e) => updateTheme({ accentColor: e.target.value })}
-                style={{ width: 42, height: 36, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                className="color-swatch-input"
               />
               <input
                 className="input"

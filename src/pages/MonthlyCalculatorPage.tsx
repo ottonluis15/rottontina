@@ -2,17 +2,25 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowDownCircle,
   ArrowUpCircle,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Pencil,
   PiggyBank,
   Plus,
   Trash2,
   Wallet,
+  X,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { createId, getCurrentMonthKey } from '../data/defaults';
-import { formatCurrencyBRL, formatMonthKeyLabel, shiftMonthKey } from '../utils/format';
-import type { FinanceEntryType } from '../types';
+import {
+  formatCurrencyBRL,
+  formatMonthKeyLabel,
+  parseCurrencyInput,
+  shiftMonthKey,
+} from '../utils/format';
+import type { FinanceEntryType, MonthlyFinanceEntry } from '../types';
 
 const TYPE_META: Record<FinanceEntryType, { label: string; color: string }> = {
   renda: { label: 'Renda', color: '#10b981' },
@@ -21,11 +29,16 @@ const TYPE_META: Record<FinanceEntryType, { label: string; color: string }> = {
 };
 
 export const MonthlyCalculatorPage: React.FC = () => {
-  const { data, updateData, confirm, handleOpenChaosControl } = useApp();
+  const { data, updateData, confirm, toast, handleOpenChaosControl } = useApp();
   const [monthKey, setMonthKey] = useState(getCurrentMonthKey());
   const [type, setType] = useState<FinanceEntryType>('renda');
   const [description, setDescription] = useState('');
   const [amountText, setAmountText] = useState('');
+
+  // Edição inline de lançamento existente
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDesc, setEditDesc] = useState('');
+  const [editAmountText, setEditAmountText] = useState('');
 
   const monthEntries = useMemo(
     () =>
@@ -45,7 +58,6 @@ export const MonthlyCalculatorPage: React.FC = () => {
       else if (e.type === 'cofrinho') cofrinhoMes += e.amount;
     }
 
-    // Total acumulado no cofrinho somando todos os meses registrados
     const cofrinhoAcumulado = data.financeEntries
       .filter((e) => e.type === 'cofrinho')
       .reduce((acc, e) => acc + e.amount, 0);
@@ -56,8 +68,11 @@ export const MonthlyCalculatorPage: React.FC = () => {
 
   const addEntry = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = Number(amountText.replace(',', '.'));
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    const parsed = parseCurrencyInput(amountText);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      toast('Informe um valor numérico válido maior que zero (ex.: 250,00 ou 1.250,50).', 'warning');
+      return;
+    }
 
     updateData((prev) => ({
       ...prev,
@@ -77,6 +92,33 @@ export const MonthlyCalculatorPage: React.FC = () => {
     setAmountText('');
   };
 
+  const startEdit = (entry: MonthlyFinanceEntry) => {
+    setEditingId(entry.id);
+    setEditDesc(entry.description);
+    setEditAmountText(entry.amount.toFixed(2).replace('.', ','));
+  };
+
+  const saveEdit = (id: string) => {
+    const parsed = parseCurrencyInput(editAmountText);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      toast('Informe um valor válido maior que zero.', 'warning');
+      return;
+    }
+    updateData((prev) => ({
+      ...prev,
+      financeEntries: prev.financeEntries.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              description: editDesc.trim() || TYPE_META[item.type].label,
+              amount: Math.round(parsed * 100) / 100,
+            }
+          : item
+      ),
+    }));
+    setEditingId(null);
+  };
+
   const deleteEntry = async (id: string) => {
     const ok = await confirm({
       title: 'Excluir lançamento',
@@ -85,6 +127,7 @@ export const MonthlyCalculatorPage: React.FC = () => {
       danger: true,
     });
     if (!ok) return;
+    if (editingId === id) setEditingId(null);
     updateData((prev) => ({
       ...prev,
       financeEntries: prev.financeEntries.filter((e) => e.id !== id),
@@ -92,7 +135,7 @@ export const MonthlyCalculatorPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container narrow">
+    <div className="page-container narrow page-enter">
       <div className="page-header">
         <div>
           <h1 className="page-title">Calculadora mensal</h1>
@@ -234,9 +277,9 @@ export const MonthlyCalculatorPage: React.FC = () => {
           />
           <input
             className="input"
-            style={{ flex: 1, minWidth: 130 }}
+            style={{ flex: 1, minWidth: 140 }}
             inputMode="decimal"
-            placeholder="Valor (ex.: 250,00)"
+            placeholder="Valor (ex.: 1.250,00)"
             value={amountText}
             onChange={(e) => setAmountText(e.target.value)}
           />
@@ -253,35 +296,90 @@ export const MonthlyCalculatorPage: React.FC = () => {
             Nenhum lançamento registrado em {formatMonthKeyLabel(monthKey)}.
           </div>
         ) : (
-          monthEntries.map((entry) => (
-            <div key={entry.id} className="card flex-between" style={{ padding: '10px 14px' }}>
-              <div className="flex-row" style={{ gap: 10 }}>
-                <span
-                  className="tag-pill"
-                  style={{
-                    background: TYPE_META[entry.type].color,
-                    color: '#fff',
-                  }}
-                >
-                  {TYPE_META[entry.type].label}
-                </span>
-                <span style={{ fontWeight: 500 }}>{entry.description}</span>
+          monthEntries.map((entry) => {
+            const isEditing = editingId === entry.id;
+            return (
+              <div
+                key={entry.id}
+                className="card flex-between flex-wrap"
+                style={{ padding: '10px 14px' }}
+              >
+                <div className="flex-row" style={{ gap: 10, flex: 1, minWidth: 180 }}>
+                  <span
+                    className="tag-pill"
+                    style={{
+                      background: TYPE_META[entry.type].color,
+                      color: '#fff',
+                    }}
+                  >
+                    {TYPE_META[entry.type].label}
+                  </span>
+                  {isEditing ? (
+                    <input
+                      className="input"
+                      style={{ padding: '5px 8px', flex: 1 }}
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                    />
+                  ) : (
+                    <span style={{ fontWeight: 500 }}>{entry.description}</span>
+                  )}
+                </div>
+
+                <div className="flex-row">
+                  {isEditing ? (
+                    <>
+                      <input
+                        className="input"
+                        style={{ width: 115, padding: '5px 8px' }}
+                        inputMode="decimal"
+                        value={editAmountText}
+                        onChange={(e) => setEditAmountText(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-icon"
+                        onClick={() => saveEdit(entry.id)}
+                        title="Salvar alteração"
+                      >
+                        <Check size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon"
+                        onClick={() => setEditingId(null)}
+                        title="Cancelar"
+                      >
+                        <X size={14} />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <strong style={{ color: TYPE_META[entry.type].color }}>
+                        {formatCurrencyBRL(entry.amount)}
+                      </strong>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon"
+                        onClick={() => startEdit(entry)}
+                        title="Editar lançamento"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon"
+                        onClick={() => deleteEntry(entry.id)}
+                        title="Excluir lançamento"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="flex-row">
-                <strong style={{ color: TYPE_META[entry.type].color }}>
-                  {formatCurrencyBRL(entry.amount)}
-                </strong>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-icon"
-                  onClick={() => deleteEntry(entry.id)}
-                  title="Excluir lançamento"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>

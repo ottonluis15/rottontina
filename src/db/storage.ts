@@ -66,7 +66,17 @@ export function normalizeAppData(raw: Partial<AppData> | undefined | null): AppD
     weeklyPlan: raw.weeklyPlan?.days
       ? { days: { ...base.weeklyPlan.days, ...raw.weeklyPlan.days } }
       : base.weeklyPlan,
-    routine: raw.routine?.tables?.length ? raw.routine : base.routine,
+    routine: raw.routine?.tables?.length
+      ? {
+          ...raw.routine,
+          categories: Array.isArray(raw.routine.categories)
+            ? raw.routine.categories
+            : base.routine.categories,
+          activeTableId: raw.routine.tables.some((t) => t.id === raw.routine?.activeTableId)
+            ? raw.routine.activeTableId
+            : raw.routine.tables[0].id,
+        }
+      : base.routine,
     diary: raw.diary && typeof raw.diary === 'object' ? raw.diary : {},
     goalsYear: typeof raw.goalsYear === 'number' ? raw.goalsYear : base.goalsYear,
     goalFields: Array.isArray(raw.goalFields) ? raw.goalFields : base.goalFields,

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -6,6 +6,7 @@ import {
   CheckSquare,
   Heading1,
   Heading2,
+  Heading3,
   ImagePlus,
   Italic,
   Link2,
@@ -16,6 +17,7 @@ import {
   Trash2,
   Type,
   Underline,
+  X,
 } from 'lucide-react';
 import type { ContentBlock, ContentBlockType } from '../types';
 import { createId } from '../data/defaults';
@@ -75,18 +77,56 @@ const ImageBlockView: React.FC<{
 const EditableBlockText: React.FC<{
   block: ContentBlock;
   placeholder: string;
+  shouldFocus: boolean;
+  onFocused: () => void;
+  onActiveChange: (el: HTMLDivElement | null) => void;
   onHtmlChange: (html: string) => void;
   onEnterNewBlock: () => void;
   onBackspaceEmpty: () => void;
   onPasteImage: (file: File) => void;
-}> = ({ block, placeholder, onHtmlChange, onEnterNewBlock, onBackspaceEmpty, onPasteImage }) => {
+}> = ({
+  block,
+  placeholder,
+  shouldFocus,
+  onFocused,
+  onActiveChange,
+  onHtmlChange,
+  onEnterNewBlock,
+  onBackspaceEmpty,
+  onPasteImage,
+}) => {
   const elRef = useRef<HTMLDivElement>(null);
 
+  // Só sincroniza innerHTML quando o elemento não está em foco (evita o cursor pular para o início)
   useEffect(() => {
-    if (elRef.current && elRef.current.innerHTML !== block.html) {
-      elRef.current.innerHTML = block.html;
+    const el = elRef.current;
+    if (!el) return;
+    if (document.activeElement !== el && el.innerHTML !== block.html) {
+      el.innerHTML = block.html;
     }
   }, [block.id, block.html]);
+
+  // Garante conteúdo inicial ao montar um bloco novo
+  useEffect(() => {
+    if (elRef.current) {
+      elRef.current.innerHTML = block.html;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [block.id]);
+
+  // Foca automaticamente quando solicitado (ex.: após criar novo bloco com Enter)
+  useEffect(() => {
+    if (shouldFocus && elRef.current) {
+      elRef.current.focus();
+      const range = document.createRange();
+      range.selectNodeContents(elRef.current);
+      range.collapse(false);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      onFocused();
+    }
+  }, [shouldFocus, onFocused]);
 
   return (
     <div
@@ -100,7 +140,9 @@ const EditableBlockText: React.FC<{
           ? { textDecoration: 'line-through', opacity: 0.55 }
           : undefined
       }
+      onFocus={() => onActiveChange(elRef.current)}
       onInput={(e) => onHtmlChange(e.currentTarget.innerHTML)}
+      onBlur={(e) => onHtmlChange(e.currentTarget.innerHTML)}
       onPaste={(e) => {
         const items = e.clipboardData?.items;
         if (!items) return;
@@ -141,6 +183,12 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
   placeholder = 'Escreva algo aqui... (você também pode colar imagens ou GIFs com Ctrl+V)',
 }) => {
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const activeBlockRef = useRef<{ id: string; el: HTMLDivElement } | null>(null);
+  const savedRangeRef = useRef<Range | null>(null);
+
+  const [focusBlockId, setFocusBlockId] = useState<string | null>(null);
+  const [showLinkInput, setShowLinkInput] = useState(false);
+  const [linkDraft, setLinkDraft] = useState('https://');
 
   const safeBlocks: ContentBlock[] =
     blocks.length > 0 ? blocks : [{ id: createId('blk'), type: 'paragraph', html: '' }];
@@ -150,8 +198,9 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
   };
 
   const addBlock = (type: ContentBlockType, afterIndex?: number) => {
+    const newId = createId('blk');
     const newBlock: ContentBlock = {
-      id: createId('blk'),
+      id: newId,
       type,
       html: '',
       checked: type === 'todo' ? false : undefined,
@@ -163,6 +212,9 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
       next.push(newBlock);
     }
     onChange(next);
+    if (type !== 'divider' && type !== 'image') {
+      setFocusBlockId(newId);
+    }
   };
 
   const insertImageFile = async (file: File, afterIndex?: number) => {
@@ -184,12 +236,22 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
     onChange(next);
   };
 
-  const removeBlock = (id: string) => {
+  const removeBlock = (id: string, focusPrevious = false) => {
+    const idx = safeBlocks.findIndex((b) => b.id === id);
     if (safeBlocks.length <= 1) {
-      onChange([{ id: createId('blk'), type: 'paragraph', html: '' }]);
+      const replacementId = createId('blk');
+      onChange([{ id: replacementId, type: 'paragraph', html: '' }]);
+      if (focusPrevious) setFocusBlockId(replacementId);
       return;
     }
-    onChange(safeBlocks.filter((b) => b.id !== id));
+    const next = safeBlocks.filter((b) => b.id !== id);
+    onChange(next);
+    if (focusPrevious && idx > 0) {
+      const prev = next[idx - 1];
+      if (prev && prev.type !== 'divider' && prev.type !== 'image') {
+        setFocusBlockId(prev.id);
+      }
+    }
   };
 
   const moveBlock = (index: number, delta: number) => {
@@ -201,13 +263,39 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
     onChange(next);
   };
 
-  const applyInlineFormat = (command: string) => {
-    if (command === 'createLink') {
-      const url = window.prompt('Digite a URL do link (ex.: https://...):');
-      if (url) document.execCommand('createLink', false, url);
-      return;
+  const syncActiveBlockHtml = () => {
+    const active = activeBlockRef.current;
+    if (active && active.el) {
+      updateBlock(active.id, { html: active.el.innerHTML });
     }
+  };
+
+  const applyInlineFormat = (command: string) => {
     document.execCommand(command, false);
+    syncActiveBlockHtml();
+  };
+
+  const openLinkPopover = () => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+    }
+    setLinkDraft('https://');
+    setShowLinkInput(true);
+  };
+
+  const confirmInsertLink = (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = linkDraft.trim();
+    if (url && savedRangeRef.current) {
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(savedRangeRef.current);
+      document.execCommand('createLink', false, url);
+      syncActiveBlockHtml();
+    }
+    setShowLinkInput(false);
+    savedRangeRef.current = null;
   };
 
   return (
@@ -245,7 +333,7 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
         <button
           type="button"
           className="btn btn-sm btn-ghost"
-          title="Negrito"
+          title="Negrito (Ctrl+B)"
           onMouseDown={(e) => {
             e.preventDefault();
             applyInlineFormat('bold');
@@ -256,7 +344,7 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
         <button
           type="button"
           className="btn btn-sm btn-ghost"
-          title="Itálico"
+          title="Itálico (Ctrl+I)"
           onMouseDown={(e) => {
             e.preventDefault();
             applyInlineFormat('italic');
@@ -267,7 +355,7 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
         <button
           type="button"
           className="btn btn-sm btn-ghost"
-          title="Sublinhado"
+          title="Sublinhado (Ctrl+U)"
           onMouseDown={(e) => {
             e.preventDefault();
             applyInlineFormat('underline');
@@ -292,13 +380,13 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
           title="Inserir link no texto selecionado"
           onMouseDown={(e) => {
             e.preventDefault();
-            applyInlineFormat('createLink');
+            openLinkPopover();
           }}
         >
           <Link2 size={15} />
         </button>
 
-        <span style={{ width: 1, background: 'var(--border-subtle)', margin: '0 4px' }} />
+        <span className="toolbar-divider" />
 
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => addBlock('paragraph')}>
           <Type size={14} /> Texto
@@ -308,6 +396,9 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
         </button>
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => addBlock('heading2')}>
           <Heading2 size={14} /> H2
+        </button>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={() => addBlock('heading3')}>
+          <Heading3 size={14} /> H3
         </button>
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => addBlock('bullet')}>
           <List size={14} /> Lista
@@ -329,6 +420,39 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
           <ImagePlus size={14} /> Imagem / GIF
         </button>
       </div>
+
+      {showLinkInput && (
+        <form
+          onSubmit={confirmInsertLink}
+          className="flex-row flex-wrap"
+          style={{
+            padding: '8px 10px',
+            borderRadius: 8,
+            background: 'var(--bg-surface-2)',
+            border: '1px solid var(--border-strong)',
+          }}
+        >
+          <input
+            className="input"
+            style={{ flex: 1, minWidth: 200, padding: '6px 9px' }}
+            type="url"
+            autoFocus
+            placeholder="https://..."
+            value={linkDraft}
+            onChange={(e) => setLinkDraft(e.target.value)}
+          />
+          <button type="submit" className="btn btn-sm btn-primary">
+            Aplicar link
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost btn-icon"
+            onClick={() => setShowLinkInput(false)}
+          >
+            <X size={14} />
+          </button>
+        </form>
+      )}
 
       {/* Lista de blocos editáveis */}
       <div className="stack-sm">
@@ -393,12 +517,20 @@ export const RichBlockEditor: React.FC<RichBlockEditorProps> = ({
                 <EditableBlockText
                   block={block}
                   placeholder={index === 0 ? placeholder : 'Escreva aqui...'}
+                  shouldFocus={focusBlockId === block.id}
+                  onFocused={() => setFocusBlockId(null)}
+                  onActiveChange={(el) => {
+                    activeBlockRef.current = el ? { id: block.id, el } : null;
+                  }}
                   onHtmlChange={(html) => updateBlock(block.id, { html })}
                   onEnterNewBlock={() =>
-                    addBlock(block.type === 'bullet' || block.type === 'todo' ? block.type : 'paragraph', index)
+                    addBlock(
+                      block.type === 'bullet' || block.type === 'todo' ? block.type : 'paragraph',
+                      index
+                    )
                   }
                   onBackspaceEmpty={() => {
-                    if (safeBlocks.length > 1) removeBlock(block.id);
+                    if (safeBlocks.length > 1) removeBlock(block.id, true);
                   }}
                   onPasteImage={(file) => insertImageFile(file, index)}
                 />

@@ -3,6 +3,7 @@ import type { AppData, FontFamilyOption, NavRoute } from '../types';
 import { createInitialAppData } from '../data/defaults';
 import { loadAppData, saveAppData } from '../db/storage';
 import { launchChaosControl } from '../services/chaosControl';
+import { sanitizeHexColor } from '../utils/format';
 
 export interface ToastMessage {
   id: string;
@@ -40,7 +41,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 const FONT_STACKS: Record<FontFamilyOption, string> = {
-  sans: "Inter, 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+  sans: "'Segoe UI Variable', Inter, 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
   serif: "Georgia, 'Merriweather', 'Times New Roman', serif",
   mono: "'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace",
   rounded: "'Nunito', 'Segoe UI Rounded', 'Quicksand', system-ui, sans-serif",
@@ -59,7 +60,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
 
   const hydratedRef = useRef(false);
+  const latestDataRef = useRef<AppData>(data);
   const saveTimerRef = useRef<number | null>(null);
+
+  latestDataRef.current = data;
 
   // Carrega estado salvo do IndexedDB na inicialização
   useEffect(() => {
@@ -68,6 +72,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .then((loaded) => {
         if (!mounted) return;
         setData(loaded);
+        latestDataRef.current = loaded;
         hydratedRef.current = true;
         setLoading(false);
       })
@@ -81,30 +86,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
-  // Persiste alterações no IndexedDB com debounce suave
+  // Persiste alterações no IndexedDB com debounce suave e flush seguro ao ocultar/fechar aba
   useEffect(() => {
     if (!hydratedRef.current) return;
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
-      saveAppData(data).catch((err) => console.error('Erro ao salvar dados locais:', err));
-    }, 180);
+      saveTimerRef.current = null;
+      saveAppData(latestDataRef.current).catch((err) =>
+        console.error('Erro ao salvar dados locais:', err)
+      );
+    }, 150);
     return () => {
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     };
   }, [data]);
 
-  // Aplica customização de tema em variáveis CSS globais
+  useEffect(() => {
+    const flushNow = () => {
+      if (!hydratedRef.current) return;
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      saveAppData(latestDataRef.current).catch(() => {});
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flushNow();
+    };
+    window.addEventListener('pagehide', flushNow);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', flushNow);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  // Aplica customização de tema em variáveis CSS globais com validação segura de cor
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--bg-base', data.theme.bgColor);
-    root.style.setProperty('--text-base', data.theme.textColor);
-    root.style.setProperty('--accent', data.theme.accentColor);
+    const safeBg = sanitizeHexColor(data.theme.bgColor, '#191919');
+    const safeText = sanitizeHexColor(data.theme.textColor, '#f0efed');
+    const safeAccent = sanitizeHexColor(data.theme.accentColor, '#7c6af7');
+
+    root.style.setProperty('--bg-base', safeBg);
+    root.style.setProperty('--text-base', safeText);
+    root.style.setProperty('--accent', safeAccent);
     root.style.setProperty('--font-family', FONT_STACKS[data.theme.fontFamily] || FONT_STACKS.sans);
     root.style.setProperty('--font-size-base', `${data.theme.fontSize}px`);
     root.style.setProperty('--bg-image-opacity', String(data.theme.backgroundOpacity ?? 0.16));
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', data.theme.bgColor);
+    if (metaTheme) metaTheme.setAttribute('content', safeBg);
   }, [data.theme]);
 
   // Atalho global Ctrl+K / Cmd+K para busca rápida e navegação
@@ -121,7 +153,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const toast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
     const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev, { id, text, tone }]);
+    setToasts((prev) => [...prev.slice(-3), { id, text, tone }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
     }, 4200);
@@ -131,9 +163,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  // Corrigido: fecha o diálogo (setConfirmState(null)) sempre que o usuário confirmar ou cancelar
   const confirm = useCallback((options: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
-      setConfirmState({ options, resolve });
+      let settled = false;
+      const finish = (answer: boolean) => {
+        if (settled) return;
+        settled = true;
+        setConfirmState(null);
+        resolve(answer);
+      };
+      setConfirmState({ options, resolve: finish });
     });
   }, []);
 
@@ -143,6 +183,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const replaceAllData = useCallback((next: AppData) => {
     setData(next);
+    latestDataRef.current = next;
     saveAppData(next).catch((err) => console.error('Erro ao salvar dados restaurados:', err));
   }, []);
 

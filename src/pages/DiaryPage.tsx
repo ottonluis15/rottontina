@@ -60,18 +60,21 @@ export const DiaryPage: React.FC<DiaryPageProps> = ({ initialDate }) => {
   };
 
   const updateCurrentEntry = (patch: Partial<DiaryEntry>) => {
-    if (!currentEntry) return;
-    updateData((prev) => ({
-      ...prev,
-      diary: {
-        ...prev.diary,
-        [selectedDate]: {
-          ...currentEntry,
-          ...patch,
-          updatedAt: new Date().toISOString(),
+    updateData((prev) => {
+      const existing = prev.diary[selectedDate];
+      if (!existing) return prev;
+      return {
+        ...prev,
+        diary: {
+          ...prev.diary,
+          [selectedDate]: {
+            ...existing,
+            ...patch,
+            updatedAt: new Date().toISOString(),
+          },
         },
-      },
-    }));
+      };
+    });
   };
 
   const deleteCurrentEntry = async () => {

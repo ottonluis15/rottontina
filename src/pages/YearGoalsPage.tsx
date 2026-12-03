@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { createId } from '../data/defaults';
-import { PRESET_COLORS } from '../utils/format';
+import { PRESET_COLORS, sanitizeHexColor } from '../utils/format';
 import type { GoalField } from '../types';
 
 export const YearGoalsPage: React.FC = () => {
@@ -161,9 +161,9 @@ export const YearGoalsPage: React.FC = () => {
       <form onSubmit={addField} className="card flex-row flex-wrap" style={{ marginBottom: 20 }}>
         <input
           type="color"
-          value={newFieldColor}
+          value={sanitizeHexColor(newFieldColor, '#7c6af7')}
           onChange={(e) => setNewFieldColor(e.target.value)}
-          style={{ width: 34, height: 34, border: 'none', background: 'transparent', cursor: 'pointer' }}
+          className="color-swatch-input"
           title="Cor do campo"
         />
         <input
@@ -190,9 +190,10 @@ export const YearGoalsPage: React.FC = () => {
                 <div className="flex-row" style={{ flex: 1 }}>
                   <input
                     type="color"
-                    value={field.color}
+                    value={sanitizeHexColor(field.color, '#7c6af7')}
                     onChange={(e) => updateField(field.id, { color: e.target.value })}
-                    style={{ width: 24, height: 24, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                    className="color-swatch-input"
+                    style={{ width: 26, height: 26 }}
                     title="Alterar cor do campo"
                   />
                   <input

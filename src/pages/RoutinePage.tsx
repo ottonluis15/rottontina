@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDownToLine,
+  ArrowRightToLine,
   ClipboardCopy,
   ClipboardPaste,
   Copy,
@@ -14,7 +16,12 @@ import {
 import { useApp } from '../store/AppContext';
 import { createEmptyRoutineRow, createId, DAYS_OF_WEEK } from '../data/defaults';
 import type { DayOfWeekKey, RoutineCategory, RoutineCell, RoutineTable } from '../types';
-import { getContrastTextColor, PRESET_COLORS } from '../utils/format';
+import {
+  getContrastTextColor,
+  getTodayWeekdayKey,
+  PRESET_COLORS,
+  sanitizeHexColor,
+} from '../utils/format';
 
 interface CellCoord {
   rowIndex: number;
@@ -26,13 +33,15 @@ interface RoutinePageProps {
 }
 
 /**
- * Tabela "Rotina diária" inspirada no modelo escuro com horas na vertical,
+ * Tabela "Rotina diária" em tema escuro com horas na vertical,
  * dias da semana na horizontal, células coloridas por categoria,
- * múltiplas tabelas de rotina e preenchimento rápido (copiar/colar, pincel e arrastar).
+ * múltiplas tabelas de rotina e preenchimento rápido (copiar/colar, pincel,
+ * botões de propagação e arrastar para preencher).
  */
 export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) => {
   const { data, updateData, confirm, toast } = useApp();
   const { categories, tables, activeTableId } = data.routine;
+  const todayDayKey = getTodayWeekdayKey();
 
   const activeTable = useMemo<RoutineTable>(
     () => tables.find((t) => t.id === activeTableId) || tables[0],
@@ -54,46 +63,57 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
   const [editingTableName, setEditingTableName] = useState(false);
   const [tableNameDraft, setTableNameDraft] = useState('');
 
+  const cellTextInputRef = useRef<HTMLInputElement>(null);
+
   const categoryMap = useMemo(() => {
     const map = new Map<string, RoutineCategory>();
     for (const c of categories) map.set(c.id, c);
     return map;
   }, [categories]);
 
-  const updateActiveTable = (updater: (table: RoutineTable) => RoutineTable) => {
-    updateData((prev) => ({
-      ...prev,
-      routine: {
-        ...prev.routine,
-        tables: prev.routine.tables.map((t) => (t.id === activeTable.id ? updater(t) : t)),
-      },
-    }));
-  };
+  const updateActiveTable = useCallback(
+    (updater: (table: RoutineTable) => RoutineTable) => {
+      updateData((prev) => ({
+        ...prev,
+        routine: {
+          ...prev.routine,
+          tables: prev.routine.tables.map((t) => (t.id === activeTable.id ? updater(t) : t)),
+        },
+      }));
+    },
+    [activeTable.id, updateData]
+  );
 
-  const getCellAt = (coord: CellCoord): RoutineCell | null => {
-    const row = activeTable.rows[coord.rowIndex];
-    const dayKey = DAYS_OF_WEEK[coord.colIndex]?.key;
-    if (!row || !dayKey) return null;
-    return row.cells[dayKey];
-  };
+  const getCellAt = useCallback(
+    (coord: CellCoord): RoutineCell | null => {
+      const row = activeTable.rows[coord.rowIndex];
+      const dayKey = DAYS_OF_WEEK[coord.colIndex]?.key;
+      if (!row || !dayKey) return null;
+      return row.cells[dayKey];
+    },
+    [activeTable.rows]
+  );
 
-  const setCellAt = (coord: CellCoord, nextCell: RoutineCell) => {
-    const dayKey = DAYS_OF_WEEK[coord.colIndex]?.key;
-    if (!dayKey) return;
-    updateActiveTable((table) => ({
-      ...table,
-      rows: table.rows.map((row, idx) =>
-        idx === coord.rowIndex
-          ? { ...row, cells: { ...row.cells, [dayKey]: nextCell } }
-          : row
-      ),
-    }));
-  };
+  const setCellAt = useCallback(
+    (coord: CellCoord, nextCell: RoutineCell) => {
+      const dayKey = DAYS_OF_WEEK[coord.colIndex]?.key;
+      if (!dayKey) return;
+      updateActiveTable((table) => ({
+        ...table,
+        rows: table.rows.map((row, idx) =>
+          idx === coord.rowIndex
+            ? { ...row, cells: { ...row.cells, [dayKey]: nextCell } }
+            : row
+        ),
+      }));
+    },
+    [updateActiveTable]
+  );
 
-  // Finaliza arrasto para preencher quando solta o botão do mouse em qualquer lugar da janela
+  // Finaliza arrasto para preencher ao soltar o ponteiro em qualquer lugar da janela
   useEffect(() => {
     if (!dragOrigin) return;
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       if (dragOrigin && dragCurrent) {
         const sourceCell = getCellAt(dragOrigin);
         if (sourceCell) {
@@ -119,13 +139,21 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
       setDragOrigin(null);
       setDragCurrent(null);
     };
-    window.addEventListener('mouseup', handleMouseUp);
-    return () => window.removeEventListener('mouseup', handleMouseUp);
-  });
+    window.addEventListener('mouseup', handlePointerUp);
+    window.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      window.removeEventListener('mouseup', handlePointerUp);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+  }, [dragOrigin, dragCurrent, getCellAt, updateActiveTable]);
 
-  // Atalhos Ctrl+C / Ctrl+V / Delete na célula selecionada (quando não estiver digitando em input)
+  // Atalhos Ctrl+C / Ctrl+V / Delete / Enter / Setas na célula selecionada
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (showCatModal && e.key === 'Escape') {
+        setShowCatModal(false);
+        return;
+      }
       if (!selected) return;
       const targetTag = (e.target as HTMLElement)?.tagName;
       if (targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT') return;
@@ -145,11 +173,30 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         setCellAt(selected, { text: '', categoryId: null });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        cellTextInputRef.current?.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelected((s) =>
+          s ? { ...s, rowIndex: Math.min(activeTable.rows.length - 1, s.rowIndex + 1) } : null
+        );
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelected((s) => (s ? { ...s, rowIndex: Math.max(0, s.rowIndex - 1) } : null));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setSelected((s) =>
+          s ? { ...s, colIndex: Math.min(DAYS_OF_WEEK.length - 1, s.colIndex + 1) } : null
+        );
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setSelected((s) => (s ? { ...s, colIndex: Math.max(0, s.colIndex - 1) } : null));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  }, [selected, clipboardCell, activeTable.rows.length, showCatModal, getCellAt, setCellAt, toast]);
 
   const isInDragRange = (r: number, c: number): boolean => {
     if (!dragOrigin || !dragCurrent) return false;
@@ -246,6 +293,41 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
     toast('Tabela de rotina excluída.', 'info');
   };
 
+  // ---------- Preenchimento rápido amigável ao toque (Mobile + PC) ----------
+
+  const fillNextRowDown = () => {
+    if (!selected) return;
+    const cell = getCellAt(selected);
+    const nextRow = selected.rowIndex + 1;
+    if (!cell || nextRow >= activeTable.rows.length) return;
+    setCellAt({ rowIndex: nextRow, colIndex: selected.colIndex }, { ...cell });
+    setSelected({ rowIndex: nextRow, colIndex: selected.colIndex });
+  };
+
+  const fillAcrossWeekdays = () => {
+    if (!selected) return;
+    const cell = getCellAt(selected);
+    if (!cell) return;
+    updateActiveTable((table) => ({
+      ...table,
+      rows: table.rows.map((row, idx) => {
+        if (idx !== selected.rowIndex) return row;
+        return {
+          ...row,
+          cells: {
+            ...row.cells,
+            seg: { ...cell },
+            ter: { ...cell },
+            qua: { ...cell },
+            qui: { ...cell },
+            sex: { ...cell },
+          },
+        };
+      }),
+    }));
+    toast('Célula replicada de Segunda a Sexta neste horário.', 'success');
+  };
+
   // ---------- Linhas de Hora ----------
 
   const handleAddHourRow = () => {
@@ -335,7 +417,7 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
           <div>
             <h1 className="page-title">Hábitos — Rotina diária</h1>
             <p className="page-subtitle">
-              Organize seus horários por categoria. Arraste o quadradinho da célula selecionada ou use o pincel para preencher rapidamente.
+              Organize seus horários por categoria. Arraste o canto da célula, use as setas ou ative o pincel para preencher rapidamente.
             </p>
           </div>
         </div>
@@ -430,7 +512,7 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
                     color: getContrastTextColor(cat.color),
                   }}
                   onClick={() => setBrushCategoryId(active ? null : cat.id)}
-                  title="Clique para ativar o pincel desta categoria e pintar células ao clicar"
+                  title="Clique para ativar o pincel desta categoria e pintar células ao tocar/clicar"
                 >
                   {cat.name}
                 </button>
@@ -454,19 +536,12 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
 
         {/* Barra de edição da célula selecionada */}
         {selected && selectedCell && (
-          <div
-            className="flex-row flex-wrap"
-            style={{
-              padding: '10px 12px',
-              borderRadius: 8,
-              background: 'color-mix(in srgb, var(--bg-base) 58%, transparent)',
-              border: '1px solid var(--border-strong)',
-            }}
-          >
-            <strong style={{ fontSize: '0.84rem', minWidth: 115 }}>
+          <div className="routine-editor-bar flex-row flex-wrap">
+            <span className="routine-editor-badge">
               {selectedDayLabel} • {selectedTimeLabel}
-            </strong>
+            </span>
             <input
+              ref={cellTextInputRef}
               className="input"
               style={{ flex: 1, minWidth: 180, padding: '6px 10px' }}
               placeholder="Atividade neste horário..."
@@ -475,7 +550,7 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
             />
             <select
               className="select"
-              style={{ width: 190, padding: '6px 10px' }}
+              style={{ width: 185, padding: '6px 10px' }}
               value={selectedCell.categoryId || ''}
               onChange={(e) =>
                 setCellAt(selected, { ...selectedCell, categoryId: e.target.value || null })
@@ -488,6 +563,22 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              className="btn btn-sm"
+              title="Replicar para a hora abaixo"
+              onClick={fillNextRowDown}
+            >
+              <ArrowDownToLine size={14} /> Abaixo
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              title="Replicar de Segunda a Sexta neste horário"
+              onClick={fillAcrossWeekdays}
+            >
+              <ArrowRightToLine size={14} /> Seg–Sex
+            </button>
             <button
               type="button"
               className="btn btn-sm"
@@ -513,10 +604,10 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
             <button
               type="button"
               className="btn btn-sm btn-ghost"
-              title="Limpar célula"
+              title="Limpar célula (Delete)"
               onClick={() => setCellAt(selected, { text: '', categoryId: null })}
             >
-              <Eraser size={14} /> Limpar
+              <Eraser size={14} />
             </button>
           </div>
         )}
@@ -529,7 +620,13 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
             <tr>
               <th>Horário</th>
               {DAYS_OF_WEEK.map((day) => (
-                <th key={day.key}>{day.label}</th>
+                <th
+                  key={day.key}
+                  className={day.key === todayDayKey ? 'routine-today-col' : undefined}
+                >
+                  <span>{day.label}</span>
+                  {day.key === todayDayKey && <span className="today-dot" title="Hoje" />}
+                </th>
               ))}
             </tr>
           </thead>
@@ -553,8 +650,7 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
                     />
                     <button
                       type="button"
-                      className="btn btn-ghost btn-icon"
-                      style={{ width: 20, height: 20, padding: 1, opacity: 0.55 }}
+                      className="btn btn-ghost btn-icon routine-row-remove"
                       title="Remover linha de hora"
                       onClick={() => handleDeleteHourRow(row.id, row.timeLabel)}
                     >
@@ -570,11 +666,14 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
                   const preview = isInDragRange(rowIndex, colIndex);
 
                   return (
-                    <td key={day.key}>
+                    <td
+                      key={day.key}
+                      className={day.key === todayDayKey ? 'routine-today-cell' : undefined}
+                    >
                       <div
                         className={`routine-slot ${isSelected ? 'selected' : ''} ${
                           preview ? 'fill-preview' : ''
-                        }`}
+                        } ${cat ? 'has-category' : ''}`}
                         style={
                           cat
                             ? {
@@ -596,13 +695,17 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
                           }
                           setSelected({ rowIndex, colIndex });
                         }}
+                        onDoubleClick={() => {
+                          setSelected({ rowIndex, colIndex });
+                          window.setTimeout(() => cellTextInputRef.current?.focus(), 10);
+                        }}
                         onMouseEnter={() => {
                           if (dragOrigin) {
                             setDragCurrent({ rowIndex, colIndex });
                           }
                         }}
                       >
-                        <span>{cell.text}</span>
+                        <span className="routine-slot-text">{cell.text}</span>
                         {isSelected && (
                           <span
                             className="routine-fill-handle"
@@ -629,7 +732,7 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
           <Plus size={14} /> Adicionar linha de horário
         </button>
         <span className="muted" style={{ fontSize: '0.8rem' }}>
-          Dica: selecione uma célula e arraste o quadradinho branco no canto inferior direito para preencher várias horas ou dias.
+          Dica: clique duplo para digitar rápido, ou arraste o quadradinho branco no canto da célula selecionada para preencher várias horas/dias.
         </span>
       </div>
 
@@ -653,7 +756,7 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
                 <div key={cat.id} className="flex-row">
                   <input
                     type="color"
-                    value={cat.color}
+                    value={sanitizeHexColor(cat.color, '#6366f1')}
                     onChange={(e) =>
                       updateData((prev) => ({
                         ...prev,
@@ -665,7 +768,7 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
                         },
                       }))
                     }
-                    style={{ width: 34, height: 34, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                    className="color-swatch-input"
                   />
                   <input
                     className="input"
@@ -697,9 +800,9 @@ export const RoutinePage: React.FC<RoutinePageProps> = ({ embedded = false }) =>
             <form onSubmit={handleAddCategory} className="flex-row">
               <input
                 type="color"
-                value={newCatColor}
+                value={sanitizeHexColor(newCatColor, '#10b981')}
                 onChange={(e) => setNewCatColor(e.target.value)}
-                style={{ width: 34, height: 34, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                className="color-swatch-input"
               />
               <input
                 className="input"

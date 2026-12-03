@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -19,7 +19,7 @@ import type {
   TagOption,
 } from '../types';
 import { createId, getTodayIso } from '../data/defaults';
-import { getContrastTextColor, getMonthName, PRESET_COLORS } from '../utils/format';
+import { getContrastTextColor, getMonthName, PRESET_COLORS, sanitizeHexColor } from '../utils/format';
 import { useApp } from '../store/AppContext';
 
 interface DynamicTableProps {
@@ -67,6 +67,19 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
 
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [tagPickerCell, setTagPickerCell] = useState<{ rowId: string; colId: string } | null>(null);
+
+  // Fechar modais internos com a tecla Escape
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (tagPickerCell) setTagPickerCell(null);
+      else if (editingOptionsColId) setEditingOptionsColId(null);
+      else if (showAddCol) setShowAddCol(false);
+      else if (editingRowId) setEditingRowId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tagPickerCell, editingOptionsColId, showAddCol, editingRowId]);
 
   const dateColumn = useMemo(
     () => table.columns.find((c) => c.type === 'date') || null,
@@ -145,6 +158,13 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
     setShowAddCol(false);
   };
 
+  const renameColumn = (colId: string, name: string) => {
+    onChange({
+      ...table,
+      columns: table.columns.map((c) => (c.id === colId ? { ...c, name } : c)),
+    });
+  };
+
   const deleteColumn = async (col: CustomColumn) => {
     if (col.locked) return;
     const ok = await confirm({
@@ -186,7 +206,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
   const calendarDays = useMemo(() => {
     const { year, month } = calendarMonth;
     const firstDay = new Date(year, month, 1);
-    const startWeekday = firstDay.getDay(); // 0 = Dom
+    const startWeekday = firstDay.getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const prevMonthDays = new Date(year, month, 0).getDate();
 
@@ -220,24 +240,28 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
     return cells;
   }, [calendarMonth]);
 
-  const rowsByDate = useMemo(() => {
+  const { rowsByDate, undatedRows } = useMemo(() => {
     const map = new Map<string, DynamicRow[]>();
-    if (!dateColumn) return map;
+    const undated: DynamicRow[] = [];
+    if (!dateColumn) return { rowsByDate: map, undatedRows: table.rows };
     for (const row of table.rows) {
       const rawDate = String(row.values[dateColumn.id] || '').trim();
-      if (!rawDate) continue;
+      if (!rawDate) {
+        undated.push(row);
+        continue;
+      }
       const list = map.get(rawDate) || [];
       list.push(row);
       map.set(rawDate, list);
     }
-    return map;
+    return { rowsByDate: map, undatedRows: undated };
   }, [table.rows, dateColumn]);
 
   const todayIso = getTodayIso();
   const editingOptionsCol = table.columns.find((c) => c.id === editingOptionsColId) || null;
   const editingRow = table.rows.find((r) => r.id === editingRowId) || null;
 
-  const renderCellEditor = (row: DynamicRow, col: CustomColumn) => {
+  const renderCellEditor = (row: DynamicRow, col: CustomColumn, inlineTags = false) => {
     const val = row.values[col.id];
 
     switch (col.type) {
@@ -273,7 +297,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
         );
       case 'checkbox':
         return (
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: inlineTags ? 'flex-start' : 'center' }}>
             <input
               type="checkbox"
               checked={Boolean(val)}
@@ -312,17 +336,18 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
         const selected = options.find((o) => o.id === String(val ?? ''));
         return (
           <select
-            className="table-cell-input"
+            className="table-cell-input select"
             value={String(val ?? '')}
             style={
               selected
                 ? {
-                    background: selected.color,
+                    backgroundColor: selected.color,
                     color: getContrastTextColor(selected.color),
                     fontWeight: 600,
                     borderRadius: 6,
+                    borderColor: 'transparent',
                   }
-                : undefined
+                : { border: 'none', background: 'transparent' }
             }
             onChange={(e) => updateCell(row.id, col.id, e.target.value)}
           >
@@ -338,6 +363,35 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
       case 'tags': {
         const options = col.options || [];
         const selectedIds = Array.isArray(val) ? (val as string[]) : [];
+
+        // No modal de edição, exibe os chips clicáveis diretamente sem empilhar um segundo modal
+        if (inlineTags) {
+          return (
+            <div className="flex-row flex-wrap" style={{ padding: 4 }}>
+              {options.map((opt) => {
+                const active = selectedIds.includes(opt.id);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className="category-chip"
+                    style={{
+                      background: opt.color,
+                      color: getContrastTextColor(opt.color),
+                      opacity: active ? 1 : 0.35,
+                      borderColor: active ? '#fff' : 'transparent',
+                    }}
+                    onClick={() => toggleTagInRow(row.id, col.id, opt.id)}
+                  >
+                    {active ? '✓ ' : ''}
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          );
+        }
+
         return (
           <div
             className="tags-cell"
@@ -392,13 +446,20 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
               </button>
             </div>
           )}
+          <span className="muted" style={{ fontSize: '0.8rem' }}>
+            {table.rows.length} {table.rows.length === 1 ? 'item' : 'itens'}
+          </span>
         </div>
 
         <div className="flex-row flex-wrap">
           <button type="button" className="btn btn-sm" onClick={() => setShowAddCol(true)}>
             <Plus size={14} /> Novo campo
           </button>
-          <button type="button" className="btn btn-sm btn-primary" onClick={() => addRow()}>
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            onClick={() => addRow(undefined, viewMode === 'calendar')}
+          >
             <Plus size={14} /> Novo item
           </button>
         </div>
@@ -413,7 +474,16 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                 {table.columns.map((col) => (
                   <th key={col.id}>
                     <div className="flex-between" style={{ gap: 6 }}>
-                      <span>{col.name}</span>
+                      {col.locked ? (
+                        <span>{col.name}</span>
+                      ) : (
+                        <input
+                          className="table-header-input"
+                          value={col.name}
+                          aria-label="Nome da coluna"
+                          onChange={(e) => renameColumn(col.id, e.target.value)}
+                        />
+                      )}
                       <div className="flex-row" style={{ gap: 2 }}>
                         {(col.type === 'tags' || col.type === 'select') && (
                           <button
@@ -447,7 +517,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
             <tbody>
               {table.rows.length === 0 ? (
                 <tr>
-                  <td colSpan={table.columns.length + 1} style={{ textAlign: 'center', padding: 24 }}>
+                  <td colSpan={table.columns.length + 1} style={{ textAlign: 'center', padding: 28 }}>
                     <span className="muted">{emptyMessage}</span>
                   </td>
                 </tr>
@@ -477,7 +547,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
 
       {/* Visualização em Calendário Mensal */}
       {viewMode === 'calendar' && enableCalendar && (
-        <div>
+        <div className="stack-sm">
           <div className="calendar-header">
             <div className="flex-row">
               <button
@@ -493,7 +563,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
               >
                 <ChevronLeft size={16} />
               </button>
-              <strong style={{ minWidth: 160, textAlign: 'center' }}>
+              <strong style={{ minWidth: 165, textAlign: 'center' }}>
                 {getMonthName(calendarMonth.month)} de {calendarMonth.year}
               </strong>
               <button
@@ -547,7 +617,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                 >
                   <div className="flex-between">
                     <span className="calendar-day-num">{cell.day}</span>
-                    <Plus size={12} className="muted" />
+                    <Plus size={12} className="calendar-add-hint" />
                   </div>
                   {items.map((item) => {
                     const title = String((nameColumn && item.values[nameColumn.id]) || 'Sem título');
@@ -562,7 +632,10 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                       <div
                         key={item.id}
                         className="calendar-event-chip"
-                        style={{ borderLeftColor: chipColor }}
+                        style={{
+                          borderLeftColor: chipColor,
+                          background: `color-mix(in srgb, ${chipColor} 20%, var(--bg-base))`,
+                        }}
                         onClick={(e) => {
                           e.stopPropagation();
                           setEditingRowId(item.id);
@@ -576,7 +649,28 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
               );
             })}
           </div>
-          <p className="muted" style={{ fontSize: '0.82rem', marginTop: 8 }}>
+
+          {undatedRows.length > 0 && (
+            <div className="card" style={{ padding: '10px 14px' }}>
+              <div className="muted" style={{ fontSize: '0.8rem', fontWeight: 600, marginBottom: 8 }}>
+                Itens sem data definida ({undatedRows.length}) — clique para definir data:
+              </div>
+              <div className="flex-row flex-wrap">
+                {undatedRows.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setEditingRowId(item.id)}
+                  >
+                    {String((nameColumn && item.values[nameColumn.id]) || 'Sem título')}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <p className="muted" style={{ fontSize: '0.82rem', margin: '4px 0 0' }}>
             Dica: clique em qualquer dia do calendário para criar um novo item ou clique em um item existente para editar.
           </p>
         </div>
@@ -665,7 +759,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                         style={{
                           background: opt.color,
                           color: getContrastTextColor(opt.color),
-                          opacity: active ? 1 : 0.45,
+                          opacity: active ? 1 : 0.4,
                           borderColor: active ? '#fff' : 'transparent',
                         }}
                         onClick={() => toggleTagInRow(row.id, col.id, opt.id)}
@@ -685,7 +779,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                       setEditingOptionsColId(col.id);
                     }}
                   >
-                    <Settings2 size={14} /> Gerenciar opções de tags
+                    <Settings2 size={14} /> Gerenciar opções
                   </button>
                   <button
                     type="button"
@@ -719,7 +813,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                 <div key={opt.id} className="flex-row">
                   <input
                     type="color"
-                    value={opt.color}
+                    value={sanitizeHexColor(opt.color, '#7c6af7')}
                     onChange={(e) =>
                       updateColumnOptions(
                         editingOptionsCol.id,
@@ -728,7 +822,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                         )
                       )
                     }
-                    style={{ width: 34, height: 34, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                    className="color-swatch-input"
                   />
                   <input
                     className="input"
@@ -758,12 +852,24 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
               ))}
             </div>
 
-            <div className="flex-row">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const lbl = newOptLabel.trim();
+                if (!lbl) return;
+                updateColumnOptions(editingOptionsCol.id, [
+                  ...(editingOptionsCol.options || []),
+                  { id: createId('opt'), label: lbl, color: newOptColor },
+                ]);
+                setNewOptLabel('');
+              }}
+              className="flex-row"
+            >
               <input
                 type="color"
-                value={newOptColor}
+                value={sanitizeHexColor(newOptColor, '#7c6af7')}
                 onChange={(e) => setNewOptColor(e.target.value)}
-                style={{ width: 34, height: 34, border: 'none', background: 'transparent', cursor: 'pointer' }}
+                className="color-swatch-input"
               />
               <input
                 className="input"
@@ -771,22 +877,10 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                 value={newOptLabel}
                 onChange={(e) => setNewOptLabel(e.target.value)}
               />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  const lbl = newOptLabel.trim();
-                  if (!lbl) return;
-                  updateColumnOptions(editingOptionsCol.id, [
-                    ...(editingOptionsCol.options || []),
-                    { id: createId('opt'), label: lbl, color: newOptColor },
-                  ]);
-                  setNewOptLabel('');
-                }}
-              >
+              <button type="submit" className="btn btn-primary">
                 <Plus size={14} />
               </button>
-            </div>
+            </form>
           </div>
         </div>
       )}
@@ -810,7 +904,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
                 <div key={col.id}>
                   <label className="field-label">{col.name}</label>
                   <div className="card" style={{ padding: 6 }}>
-                    {renderCellEditor(editingRow, col)}
+                    {renderCellEditor(editingRow, col, true)}
                   </div>
                 </div>
               ))}

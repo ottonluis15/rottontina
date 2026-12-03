@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Settings2, Trash2, X } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { createId, getCurrentMonthKey } from '../data/defaults';
@@ -14,6 +14,19 @@ export const MonthlyReflectionPage: React.FC<MonthlyReflectionPageProps> = ({ in
   const [monthKey, setMonthKey] = useState(initialMonthKey || getCurrentMonthKey());
   const [showDefaultsModal, setShowDefaultsModal] = useState(false);
   const [newDefaultPrompt, setNewDefaultPrompt] = useState('');
+
+  useEffect(() => {
+    if (initialMonthKey) setMonthKey(initialMonthKey);
+  }, [initialMonthKey]);
+
+  useEffect(() => {
+    if (!showDefaultsModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowDefaultsModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showDefaultsModal]);
 
   const reflection: MonthlyReflection | undefined = data.reflections[monthKey];
 

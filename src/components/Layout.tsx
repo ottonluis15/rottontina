@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Calculator,
@@ -63,7 +63,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { data, route, setRoute, updateData, setQuickSearchOpen, handleOpenChaosControl } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mainContentRef = useRef<HTMLElement>(null);
   const wallpaperUrl = useMediaUrl(data.theme.backgroundImageId);
+
+  // Volta o scroll para o topo ao trocar de página
+  useEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTop = 0;
+    }
+  }, [route]);
 
   const navigate = (next: NavRoute) => {
     setRoute(next);
@@ -356,7 +364,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         </header>
 
-        <main className="main-content">{children}</main>
+        <main ref={mainContentRef} className="main-content">{children}</main>
       </div>
 
       {/* Navegação inferior responsiva (Mobile / Android) */}
