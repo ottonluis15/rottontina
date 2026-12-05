@@ -120,6 +120,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Pular para o conteúdo principal
+      </a>
+
       {/* Sobreposição para fechar o menu retrátil no celular */}
       <div
         className={`mobile-drawer-overlay ${mobileMenuOpen ? 'visible' : ''}`}
@@ -272,7 +276,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         </header>
 
-        <main ref={mainRef} className="main-content">
+        <main id="main-content" ref={mainRef} className="main-content" tabIndex={-1}>
           {children}
         </main>
       </div>

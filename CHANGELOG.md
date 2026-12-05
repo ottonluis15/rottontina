@@ -5,6 +5,32 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.11.0] - 2026-12-05
+
+### Adicionado
+
+- **Gerador offline de identidade visual** (`scripts/generate-brand-assets.mjs` + `npm run assets:brand`): gera ícones `public/icon-192.png`, `public/icon-512.png`, `build/icon.png`, `build/icon.ico` (multi-resolução para Windows NSIS), mipmaps Android adaptativos (`mdpi`..`xxxhdpi`) e splash screens escuras `#191919`.
+- **Empacotamento Android e Desktop finalizado e testado:**
+  - Script multiplataforma `scripts/build-android-apk.mjs` (`npm run android:apk` e `npm run android:apk:release`) + workflow `.github/workflows/android-apk.yml` para gerar `app-debug.apk` no GitHub Actions.
+  - Instalador Windows NSIS testado e validado via `electron-builder` (`release/Rottontina-Setup-1.11.0-x64.exe`), além dos alvos `dist:linux` (`AppImage`/`deb`) e `dist:mac` (`dmg`).
+- **Carregamento sob demanda de imagens e dados:**
+  - Novo componente `LazyMediaImage` com `IntersectionObserver` (`rootMargin: 220px`) + `loading="lazy" decoding="async"`, aplicado em `GalleryView`, `KanbanView` e `BucketListPage`, reduzindo uso de memória com grandes coleções de imagens/GIFs.
+  - Paginação incremental ("Mostrar mais" / "Carregar mais linhas") em `TableView` (50 linhas/lote) e `GalleryView` (36 cards/lote).
+- **Acessibilidade aprimorada:** link **"Pular para o conteúdo principal"** (`skip-link`), foco visível consistente (`:focus-visible`), suporte a `prefers-reduced-motion` e fechamento via tecla `Escape` em `ChaosWebViewModal`.
+
+### Alterado
+
+- **Code-splitting por rota e chunks de vendor** (`React.lazy` + `Suspense` em `App.tsx` e `manualChunks` em `vite.config.ts`): bundle inicial reduzido de `613 kB` para `358 kB` (`109 kB` gzip), eliminando avisos de tamanho de chunk.
+- **Android tema escuro, splash e permissões:** `AndroidManifest.xml` atualizado com `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE` e `USE_BIOMETRIC`; `styles.xml` e `ic_launcher_background.xml` padronizados no tema escuro `#191919`.
+- Service Worker (`public/sw.js`) atualizado para `rottontina-v1.11.0` com pré-cache completo dos ícones PNG e SVG.
+- Versão atualizada para `1.11.0` em `package.json`, `package-lock.json`, `android/app/build.gradle` (`versionCode 11`), `src/config/appInfo.ts` e exibida nas Configurações.
+- Revisão final completa de `README.md`, `CHANGELOG.md` e `docs/ROADMAP.md` (incluindo guia testado de empacotamento e lista de melhorias futuras sugeridas).
+
+### Corrigido
+
+- **Cache de mídias após restaurar backup `.zip`:** adicionada `revokeAllMediaUrls()` em `mediaService.ts` e chamada automática em `applyBackupZip()`, garantindo que imagens/GIFs restaurados em modo *Substituir* nunca exibam Object URLs antigas em memória.
+- Removido bloco duplicado `"nsis"` em `package.json` e substituído o fundo padrão verde-água (`#26A69A`) do ícone adaptativo Android pelo fundo escuro `#191919`.
+
 ## [1.10.0] - 2026-12-05
 
 ### Adicionado

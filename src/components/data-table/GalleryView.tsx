@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
-import { useMediaUrl } from '../../hooks/useMediaUrl';
+import { LazyMediaImage } from '../media/LazyMediaImage';
 import type { FieldDefinition, TableRowEntity } from '../../types';
 import { getContrastColor } from '../../utils/tableUtils';
+
+const GALLERY_PAGE_SIZE = 36;
 
 interface GalleryViewProps {
   fields: FieldDefinition[];
@@ -17,15 +19,7 @@ const GalleryCardCover: React.FC<{ mediaId: string | null | undefined; fallbackL
   mediaId,
   fallbackLetter,
 }) => {
-  const url = useMediaUrl(mediaId);
-  if (url) {
-    return (
-      <div className="gallery-card-cover">
-        <img src={url} alt="Capa do item" />
-      </div>
-    );
-  }
-  return (
+  const placeholder = (
     <div className="gallery-card-cover placeholder">
       <span className="gallery-cover-letter">{fallbackLetter}</span>
       <span className="muted flex-row" style={{ fontSize: '0.72rem', gap: 4 }}>
@@ -33,9 +27,20 @@ const GalleryCardCover: React.FC<{ mediaId: string | null | undefined; fallbackL
       </span>
     </div>
   );
+
+  if (!mediaId) return placeholder;
+
+  return (
+    <LazyMediaImage
+      mediaId={mediaId}
+      alt="Capa do item"
+      wrapperClassName="gallery-card-cover"
+      fallback={placeholder}
+    />
+  );
 };
 
-/** Visualização genérica em Galeria (cards com capa local) para tabelas personalizáveis */
+/** Visualização genérica em Galeria (cards com capa local sob demanda) para tabelas personalizáveis */
 export const GalleryView: React.FC<GalleryViewProps> = ({
   fields,
   rows,
@@ -44,8 +49,16 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   onDeleteRow,
   onCreateRow,
 }) => {
+  const [visibleCount, setVisibleCount] = useState(GALLERY_PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(GALLERY_PAGE_SIZE);
+  }, [rows.length]);
+
   const titleField = fields.find((f) => f.type === 'text') || fields[0] || null;
   const previewFields = fields.filter((f) => f.id !== titleField?.id).slice(0, 4);
+  const displayedRows = rows.slice(0, visibleCount);
+  const remaining = rows.length - displayedRows.length;
 
   if (rows.length === 0) {
     return (
@@ -59,8 +72,9 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   }
 
   return (
-    <div className="gallery-cards-grid">
-      {rows.map((row) => {
+    <div className="stack-md">
+      <div className="gallery-cards-grid">
+        {displayedRows.map((row) => {
         const title = String((titleField && row.values[titleField.id]) || 'Sem título');
         const initial = (title.trim()[0] || '?').toUpperCase();
 
@@ -172,6 +186,18 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
         <Plus size={20} />
         <span>Novo item</span>
       </button>
+      </div>
+      {remaining > 0 && (
+        <div className="flex-row" style={{ justifyContent: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setVisibleCount((c) => c + GALLERY_PAGE_SIZE)}
+          >
+            Mostrar mais ({remaining} restante{remaining === 1 ? '' : 's'})
+          </button>
+        </div>
+      )}
     </div>
   );
 };

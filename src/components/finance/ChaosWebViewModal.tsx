@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   AlertCircle,
   ExternalLink,
@@ -16,6 +16,15 @@ import { useApp } from '../../store/AppContext';
  */
 export const ChaosWebViewModal: React.FC = () => {
   const { chaosModal, closeChaosModal, setRoute } = useApp();
+
+  useEffect(() => {
+    if (!chaosModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeChaosModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [chaosModal, closeChaosModal]);
 
   if (!chaosModal) return null;
 

@@ -1,55 +1,133 @@
 # Rottontina
 
-**Versão atual:** `v1.10.0`
+**Versão atual:** `v1.11.0`
 
-Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, vida, diário, hobbies e finanças — 100% em português do Brasil, sem conta e sem servidor.
-
----
-
-## Stack escolhida
-
-- **Interface / PWA:** React 19 + TypeScript + Vite 6 + Lucide React + Service Worker (`public/sw.js`) e `manifest.webmanifest`.
-- **Banco local:** IndexedDB (`idb`) com versionamento (`schemaVersion`), repositórios genéricos por coleção (`createRepository<T>`) e store dedicada para Lixeira (`trash`) e mídias binárias (`media`).
-- **Desktop (Windows/Linux/macOS):** Electron + `electron-builder` (dispensa toolchain Rust/MSVC no Windows e compartilha o mesmo ecossistema Node/JS já usado no Chaos Control).
-- **Android (`.apk`):** Capacitor 7 (`@capacitor/core`, `@capacitor/android`, `@capacitor/app-launcher`).
+Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
 
 ---
 
-## Funcionalidades prontas (`v1.10.0`)
+## Stack e Arquitetura
 
-- Arquitetura multiplataforma base (PWA + Electron + Capacitor Android).
-- Banco local IndexedDB com `schemaVersion`, repositórios genéricos tipados e armazenamento binário local (`media`) para imagens e GIFs.
-- **Serviço central `deleteItem` conectado à Lixeira local** (retenção configurável de **7 a 30 dias**, restauração, exclusão definitiva, limpeza automática e botão **Esvaziar lixeira**).
-- **Segurança local:** bloqueio por **PIN com hash PBKDF2-SHA256 + salt** (nunca em texto puro) e **biometria** (WebAuthn), protegendo o **app inteiro** ou **só o Diário**.
-- **Notificações locais offline** (Android Capacitor, Desktop Electron e Web): lembretes de *"O que vem por aí"*, lembrete noturno do Diário em horário configurável, fim de ciclos do Pomodoro e desbloqueio de Cápsulas do tempo.
-- **Backup `.zip` completo e Exportações:** exportação/importação `.zip` (JSON versionado + imagens/GIFs em `media/`) com opção **Mesclar** ou **Substituir**, confirmação prévia e lembrete discreto após 15 ou 30 dias; exportação em **Markdown (`.md`) ou PDF** da Rotina diária, Objetivos do ano e Diário (dia, mês ou ano).
-- Sistema de tema via CSS variables (padrão escuro `#191919` / `#f0efed` + cor de destaque personalizável e botão restaurar padrão).
-- Navegação responsiva com **Modo Foco / Pomodoro** discreto na barra superior e em card flutuante (tempos configuráveis, vínculo à Rotina diária ou Planejamento semanal, aviso sonoro offline e alerta visual).
-- Página inicial com os cards de acesso (**Dia a Dia**, **Vida**, **Finanças**), tabela **"O que vem por aí"** (Tabela + Calendário mensal, campos personalizáveis, busca, filtro por tag, ordenação e lembrete opcional) e seção **Hobbies**.
-- **Hobbies:** 6 templates prontos (**Livros**, **Filmes/Séries**, **Jogos**, **Treino**, **Estudos** e **Em branco**), capa local, notas com imagens/GIFs e múltiplas tabelas personalizáveis reutilizando a engine genérica com 3 visualizações (**Tabela**, **Galeria** com capa e **Kanban** por status com drag-and-drop).
-- **Dia a Dia:** **Planejamento semanal** (7 dias em 2 linhas, navegação entre semanas, arquivamento em 1 clique + Histórico, tarefas recorrentes e aba Rotina), **Hábitos** (Rotina diária colorida + Rastreador com mapa de calor estilo GitHub, *streak* e recorde) e **Diário** (página por dia, Humor/Energia 1–5, prompts guiados editáveis e editor rico com imagens/GIFs).
-- **Vida:** **Objetivos para o ano** (campos personalizáveis com checkbox e progresso), **Reflexão mensal** (perguntas editáveis + gráfico automático de Humor e Energia), **Antes de morrer** (memórias com foto/GIF e Galeria/Linha do tempo), **Cápsula do tempo** (lacrada até a data de desbloqueio) e **VIDA EM RESUMO** (painel integrado com resumo financeiro ao vivo + blocos livres).
-- **Finanças:** **Lista de compras** (checkbox, quantidade e categoria opcionais, filtros e limpeza de comprados), **Calculadora mensal** (apenas Renda, Despesa e Cofrinho em `R$` pt-BR, saldo mensal, acumulado do Cofrinho e navegação entre meses), **Meta do Cofrinho** com barra de progresso automática, **Gráfico de evolução** (6 ou 12 meses) e **Gestor (Chaos Control)** com abertura nativa no PC/Android, fallback em WebView interna/link externo, campo configurável nas Configurações e importação **somente leitura** do backup JSON exibida na Página Inicial e em **VIDA EM RESUMO**.
-- Tela de Configurações exibindo a versão atual do aplicativo e o estado do banco local.
-
-Acompanhe o plano completo de entregas em [docs/ROADMAP.md](docs/ROADMAP.md) e o histórico de versões em [CHANGELOG.md](CHANGELOG.md).
+- **Interface / PWA:** React 19 + TypeScript + Vite 6 (com code-splitting por rota e `manualChunks`) + Lucide React + Service Worker (`public/sw.js`) e `manifest.webmanifest`.
+- **Banco local:** IndexedDB (`idb`) com versionamento (`schemaVersion`), repositórios genéricos tipados (`createRepository<T>`), store de Lixeira (`trash`) e store binária para imagens/GIFs (`media`) com carregamento sob demanda (`LazyMediaImage` via `IntersectionObserver`).
+- **Desktop (Windows / Linux / macOS):** Electron 35 + `electron-builder` (instaladores `.exe` NSIS, `.AppImage`, `.deb` e `.dmg`, notificações nativas, geração de PDF via `printToPDF` e abertura direta do Chaos Control).
+- **Android (`.apk`):** Capacitor 7 (`br.com.rottontina.app`) com `@capacitor/app-launcher` e `@capacitor/local-notifications`, ícones adaptativos, splash screen escura `#191919` e workflow pronto em `.github/workflows/android-apk.yml`.
+- **Backup `.zip`:** `fflate` (empacotamento offline de `backup.json` versionado + arquivos separados de imagens/GIFs em `media/`).
 
 ---
 
-## Como rodar
+## Tudo o que existe no aplicativo (`v1.11.0`)
 
-> No Windows PowerShell com política restrita, use `npm.cmd` no lugar de `npm`.
+### Página Inicial
+- Cards de acesso rápido às 3 grandes áreas (**Dia a Dia**, **Vida** e **Finanças**).
+- Resumo somente leitura do **Chaos Control** (quando um backup JSON é importado).
+- Lembrete discreto periódico de backup `.zip` (após 15 ou 30 dias sem backup, configurável).
+- Tabela **"O que vem por aí"** reutilizável com alternância **Tabela** ↔ **Calendário mensal**, campos padrão (`Name`, `Date`, `Tags` coloridas), criação/renomeação/exclusão de campos (`texto`, `número`, `data`, `seleção`, `tags`, `checkbox`, `link`), busca, filtro por tag, ordenação e lembrete opcional com data/hora.
+- Seção **Hobbies** no final da Página Inicial com acesso rápido e criação por templates.
+
+### Dia a Dia
+- **Planejamento semanal:** quadro dos 7 dias em duas linhas, navegação entre semanas (anterior / atual / próxima), **Arquivar semana** em 1 clique + **Histórico**, **tarefas recorrentes** ("repetir toda semana" com seleção dos dias) e aba **Rotina** conectada à Rotina diária.
+- **Hábitos — Rotina diária:** tabela de horas × Segunda a Domingo estilo dark Notion, categorias e cores personalizáveis, múltiplas tabelas de rotina, adicionar/remover linhas de hora, copiar/colar e arrastar para preencher, destaque automático da hora atual e próxima atividade do dia.
+- **Hábitos — Rastreador de hábitos:** mapa de calor mensal estilo GitHub, marcação diária, **sequência atual (*streak*)** e **recorde histórico**.
+- **Modo Foco / Pomodoro:** pílula discreta na barra superior + card flutuante com foco/pausa configuráveis, vínculo a blocos da Rotina diária ou tarefas semanais, toque sonoro offline (Web Audio), alerta visual e notificação local ao fim de cada ciclo.
+- **Diário:** uma página por dia, busca por data, botão **"Página de hoje"**, registro de **Humor (1–5)** e **Energia (1–5)** com 1 clique, botão **"Me dê uma pergunta"** com prompts guiados editáveis e editor em blocos com imagens e GIFs locais.
+
+### Vida
+- **Objetivos para o ano:** áreas padrão editáveis (**Hobbies**, **Viagens**, **Relacionamento**, **Saúde**, **Financeiro**), CRUD completo de áreas, lista com checkbox e barras de progresso por área e geral.
+- **Reflexão mensal:** uma página por mês com perguntas editáveis e **gráfico automático de Humor e Energia** alimentado pelo Diário.
+- **Antes de morrer:** lista com checkbox, data opcional, anexo de foto/GIF local ao concluir e **Galeria / Linha do tempo** de memórias realizadas.
+- **Cápsula do tempo:** cartas/notas lacradas até a data de desbloqueio escolhida (com notificação local ao desbloquear).
+- **VIDA EM RESUMO:** capa opcional, blocos livres com texto/imagens/GIFs e painel consolidado com Objetivos do ano, gráfico de Humor/Energia, resumo de Hábitos, Calculadora mensal + Meta do Cofrinho e resumo somente leitura do Chaos Control.
+
+### Hobbies
+- Botão **"+ Adicionar novo hobby"** com **6 templates prontos** (**Livros**, **Filmes/Séries**, **Jogos**, **Treino**, **Estudos** e **Em branco**).
+- Cada hobby possui nome/emoji editáveis, capa local, notas ricas e múltiplas tabelas reutilizando o motor genérico com **3 visualizações**: **Tabela**, **Galeria** (cards com capa sob demanda) e **Kanban** (colunas por status com drag-and-drop e controles mobile).
+
+### Finanças
+- **Lista de compras:** itens com checkbox, quantidade e categoria opcionais, filtros por status/categoria, edição inline e limpeza rápida de comprados.
+- **Calculadora mensal:** controle simples de **Renda**, **Despesa** e **Cofrinho** em `R$` (`pt-BR`), navegação entre meses, saldo do mês e acumulado do Cofrinho.
+- **Meta do Cofrinho:** objetivo editável (nome e valor) com barra de progresso automática baseada no acumulado.
+- **Gráfico de evolução:** gráfico SVG comparando **Renda × Despesa × Cofrinho** dos últimos 6 ou 12 meses.
+- **Gestor (Chaos Control):** botão para abrir o Chaos Control (executável/projeto/URL no PC, pacote `br.com.chaoscontrol.financeiro`/deep link/PWA no Android, ou fallback em **WebView interna** / link externo) + **importação somente leitura** do backup JSON (`Version: 1` ou mapeamento de campos configurável) exibida na Página Inicial e em **VIDA EM RESUMO**, sem jamais modificar os dados do Chaos Control.
+
+### Sistema, Segurança e Portabilidade
+- **Tema personalizável:** CSS variables com padrão escuro `#191919` / `#f0efed` + cor de destaque e botão restaurar padrão.
+- **Bloqueio local por PIN ou biometria:** protege o **app inteiro** ou **só o Diário**; PIN salvo exclusivamente com **hash PBKDF2-HMAC-SHA256 + salt** e suporte a biometria local (WebAuthn).
+- **Notificações locais offline:** Android (`@capacitor/local-notifications`), Desktop (Electron) e Web para *O que vem por aí*, lembrete noturno do Diário, fim de ciclos do Pomodoro e desbloqueio de Cápsulas do tempo.
+- **Backup completo `.zip`:** `backup.json` versionado + imagens/GIFs em `media/`, importação com prévia e escolha entre **Mesclar** ou **Substituir tudo**, e lembrete periódico (15/30 dias).
+- **Exportar em Markdown (`.md`) ou PDF:** Rotina diária, Objetivos para o ano e Diário (um dia, um mês ou o ano).
+- **Lixeira local:** integrada ao serviço central `deleteItem` com retenção configurável de **7 a 30 dias**, restauração, exclusão definitiva e esvaziamento.
+
+---
+
+## Como rodar em desenvolvimento
+
+> No Windows PowerShell com política restrita, use `npm.cmd` e `npx.cmd` no lugar de `npm` e `npx`.
 
 ```powershell
-# Instalar dependências
+# 1. Instalar dependências
 npm install
 
-# Rodar em modo desenvolvimento (http://localhost:5173)
+# 2. Rodar em modo Web/PWA (http://localhost:5173)
 npm run dev
 
-# Verificar tipos e gerar build de produção
-npm run build
-
-# Rodar como aplicativo Desktop (Electron)
+# 3. Rodar como aplicativo Desktop (Electron)
 npm run desktop
+
+# 4. Verificar tipos TypeScript e gerar build de produção (dist/)
+npm run build
 ```
+
+---
+
+## Passo a passo de empacotamento (Desktop e Android)
+
+### 1. Gerar/atualizar ícones e splash (opcional — já incluídos no repositório)
+```powershell
+npm run assets:brand
+```
+Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.png`, `build/icon.ico`, todos os mipmaps Android (`mdpi`..`xxxhdpi`) e as splash screens escuras `#191919`.
+
+### 2. Empacotamento Desktop (Electron — Windows, Linux e macOS)
+- **Windows (`.exe` NSIS x64)** — *testado localmente*:
+  ```powershell
+  npm run dist:win
+  ```
+  Saída gerada em `release/Rottontina-Setup-1.11.0-x64.exe`.
+- **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
+  ```bash
+  npm run dist:linux
+  ```
+  Saída gerada em `release/`.
+- **macOS (`.dmg`)** — executar em ambiente macOS:
+  ```bash
+  npm run dist:mac
+  ```
+  Saída gerada em `release/`.
+
+### 3. Empacotamento Android (Capacitor — gerar `.apk`)
+- **Sincronizar build web + plugins Capacitor** — *testado localmente*:
+  ```powershell
+  npm run android:sync
+  ```
+  Copia `dist/` para `android/app/src/main/assets/public` e sincroniza `@capacitor/app-launcher` e `@capacitor/local-notifications`.
+- **Compilar APK localmente (requer JDK 21 + Android SDK 35 / Android Studio):**
+  ```powershell
+  # Opção A: via script multiplataforma
+  npm run android:apk
+
+  # Opção B: abrir no Android Studio para Build > Build APK(s) ou assinar release
+  npm run android:open
+  ```
+  APK de debug gerado em `android/app/build/outputs/apk/debug/app-debug.apk`.
+- **Compilar APK sem instalar Android Studio (via GitHub Actions):**
+  1. Envie o repositório para o GitHub.
+  2. Acesse **Actions → Gerar APK Android (Rottontina) → Run workflow** (`.github/workflows/android-apk.yml`).
+  3. Ao finalizar, baixe o artefato **`Rottontina-Android-APK`** contendo `app-debug.apk`.
+
+---
+
+## Documentação viva
+
+- Histórico detalhado de versões: [CHANGELOG.md](CHANGELOG.md)
+- Mapa de etapas concluídas e melhorias futuras: [docs/ROADMAP.md](docs/ROADMAP.md)

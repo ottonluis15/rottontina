@@ -38,7 +38,7 @@ export const CoverBanner: React.FC<CoverBannerProps> = ({
 
       {imageUrl ? (
         <div className="page-cover">
-          <img src={imageUrl} alt="Capa da página" />
+          <img src={imageUrl} alt="Capa da página" loading="lazy" decoding="async" />
           <div className="page-cover-actions">
             <button
               type="button"

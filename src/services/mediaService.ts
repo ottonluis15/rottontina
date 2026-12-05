@@ -43,3 +43,11 @@ export async function deleteLocalMedia(mediaId: string): Promise<void> {
     objectUrlCache.delete(mediaId);
   }
 }
+
+/** Revoga todas as Object URLs em memória (usado ao restaurar backup .zip para evitar cache antigo) */
+export function revokeAllMediaUrls(): void {
+  for (const url of objectUrlCache.values()) {
+    URL.revokeObjectURL(url);
+  }
+  objectUrlCache.clear();
+}

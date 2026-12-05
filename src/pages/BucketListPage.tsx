@@ -9,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { createEntityId } from '../config/appInfo';
-import { useMediaUrl } from '../hooks/useMediaUrl';
+import { LazyMediaImage } from '../components/media/LazyMediaImage';
 import {
   BUCKET_LIST_COLLECTION,
   loadBucketList,
@@ -30,23 +30,23 @@ const MemoryThumb: React.FC<{ mediaId: string | null; large?: boolean }> = ({
   mediaId,
   large = false,
 }) => {
-  const url = useMediaUrl(mediaId);
-  if (!url) {
-    if (!large) return null;
-    return (
-      <div className="memory-placeholder">
-        <Sparkles size={22} className="muted" />
-        <span className="muted" style={{ fontSize: '0.78rem' }}>
-          Sem foto/GIF anexado
-        </span>
-      </div>
-    );
-  }
+  const placeholder = large ? (
+    <div className="memory-placeholder">
+      <Sparkles size={22} className="muted" />
+      <span className="muted" style={{ fontSize: '0.78rem' }}>
+        Sem foto/GIF anexado
+      </span>
+    </div>
+  ) : null;
+
+  if (!mediaId) return placeholder;
+
   return (
-    <img
-      src={url}
+    <LazyMediaImage
+      mediaId={mediaId}
       alt="Memória realizada"
       className={large ? 'memory-card-img' : 'memory-inline-thumb'}
+      fallback={placeholder}
     />
   );
 };

@@ -1,7 +1,7 @@
 {
   "name": "rottontina",
   "productName": "Rottontina",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "private": true,
   "description": "Aplicativo pessoal offline-first de gestão de rotina, vida, diário, hobbies e finanças",
   "author": "ottonluis15",
@@ -19,11 +19,15 @@
     "preview": "vite preview --port 4173",
     "desktop": "npm run build && electron .",
     "desktop:dev": "electron . --dev",
+    "assets:brand": "node scripts/generate-brand-assets.mjs",
     "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist:win:dir": "npm run build && electron-builder --win --x64 --dir --publish never",
     "dist:linux": "npm run build && electron-builder --linux AppImage deb --publish never",
     "dist:mac": "npm run build && electron-builder --mac dmg --publish never",
     "android:init": "npm run build && cap add android",
     "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run android:sync && node scripts/build-android-apk.mjs",
+    "android:apk:release": "npm run android:sync && node scripts/build-android-apk.mjs --release",
     "android:open": "cap open android"
   },
   "dependencies": {
@@ -59,7 +63,7 @@
       "package.json"
     ],
     "win": {
-      "icon": "public/icon-512.png",
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",
@@ -69,8 +73,13 @@
         }
       ]
     },
+    "nsis": {
+      "artifactName": "Rottontina-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
     "linux": {
-      "icon": "public/icon-512.png",
+      "icon": "build/icon.png",
       "target": [
         "AppImage",
         "deb"
@@ -78,16 +87,11 @@
       "category": "Utility"
     },
     "mac": {
-      "icon": "public/icon-512.png",
+      "icon": "build/icon.png",
       "target": [
         "dmg"
       ],
       "category": "public.app-category.productivity"
-    },
-    "nsis": {
-      "artifactName": "Rottontina-Setup-${version}-${arch}.${ext}",
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
     }
   }
 }

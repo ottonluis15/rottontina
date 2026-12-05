@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './store/AppContext';
 import { FocusProvider } from './store/FocusContext';
 import { Layout } from './components/Layout';
@@ -8,21 +8,61 @@ import { FocusFloatingOverlays } from './components/focus/FocusWidget';
 import { ChaosWebViewModal } from './components/finance/ChaosWebViewModal';
 import { LockScreen } from './components/security/LockScreen';
 import { HomePage } from './pages/HomePage';
-import { SettingsPage } from './pages/SettingsPage';
-import { WeeklyPlanPage } from './pages/WeeklyPlanPage';
-import { HabitsPage } from './pages/HabitsPage';
-import { DiaryPage } from './pages/DiaryPage';
-import { YearGoalsPage } from './pages/YearGoalsPage';
-import { MonthlyReflectionPage } from './pages/MonthlyReflectionPage';
-import { BucketListPage } from './pages/BucketListPage';
-import { TimeCapsulePage } from './pages/TimeCapsulePage';
-import { LifeSummaryPage } from './pages/LifeSummaryPage';
-import { HobbiesPage } from './pages/HobbiesPage';
-import { ShoppingListPage } from './pages/ShoppingListPage';
-import { MonthlyCalculatorPage } from './pages/MonthlyCalculatorPage';
-import { ChaosManagerPage } from './pages/ChaosManagerPage';
-import { TrashPage } from './pages/TrashPage';
-import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
+
+// Carregamento sob demanda (code-splitting por rota) para inicialização rápida
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const WeeklyPlanPage = lazy(() =>
+  import('./pages/WeeklyPlanPage').then((m) => ({ default: m.WeeklyPlanPage }))
+);
+const HabitsPage = lazy(() =>
+  import('./pages/HabitsPage').then((m) => ({ default: m.HabitsPage }))
+);
+const DiaryPage = lazy(() =>
+  import('./pages/DiaryPage').then((m) => ({ default: m.DiaryPage }))
+);
+const YearGoalsPage = lazy(() =>
+  import('./pages/YearGoalsPage').then((m) => ({ default: m.YearGoalsPage }))
+);
+const MonthlyReflectionPage = lazy(() =>
+  import('./pages/MonthlyReflectionPage').then((m) => ({ default: m.MonthlyReflectionPage }))
+);
+const BucketListPage = lazy(() =>
+  import('./pages/BucketListPage').then((m) => ({ default: m.BucketListPage }))
+);
+const TimeCapsulePage = lazy(() =>
+  import('./pages/TimeCapsulePage').then((m) => ({ default: m.TimeCapsulePage }))
+);
+const LifeSummaryPage = lazy(() =>
+  import('./pages/LifeSummaryPage').then((m) => ({ default: m.LifeSummaryPage }))
+);
+const HobbiesPage = lazy(() =>
+  import('./pages/HobbiesPage').then((m) => ({ default: m.HobbiesPage }))
+);
+const ShoppingListPage = lazy(() =>
+  import('./pages/ShoppingListPage').then((m) => ({ default: m.ShoppingListPage }))
+);
+const MonthlyCalculatorPage = lazy(() =>
+  import('./pages/MonthlyCalculatorPage').then((m) => ({ default: m.MonthlyCalculatorPage }))
+);
+const ChaosManagerPage = lazy(() =>
+  import('./pages/ChaosManagerPage').then((m) => ({ default: m.ChaosManagerPage }))
+);
+const TrashPage = lazy(() =>
+  import('./pages/TrashPage').then((m) => ({ default: m.TrashPage }))
+);
+const SectionPlaceholderPage = lazy(() =>
+  import('./pages/SectionPlaceholderPage').then((m) => ({ default: m.SectionPlaceholderPage }))
+);
+
+const PageLoadingFallback: React.FC = () => (
+  <div className="page-container narrow">
+    <div className="placeholder-box" style={{ padding: 32 }}>
+      <span className="muted">Carregando seção...</span>
+    </div>
+  </div>
+);
 
 const AppRouter: React.FC = () => {
   const {
@@ -87,7 +127,9 @@ const AppRouter: React.FC = () => {
 
   return (
     <Layout>
-      <React.Fragment key={dataRevision}>{renderPage()}</React.Fragment>
+      <Suspense fallback={<PageLoadingFallback />}>
+        <React.Fragment key={dataRevision}>{renderPage()}</React.Fragment>
+      </Suspense>
       <FocusFloatingOverlays />
       <ChaosWebViewModal />
       <ConfirmDialog />

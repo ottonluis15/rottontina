@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Columns3, Plus, Trash2 } from 'lucide-react';
-import { useMediaUrl } from '../../hooks/useMediaUrl';
+import { LazyMediaImage } from '../media/LazyMediaImage';
 import type { FieldDefinition, SelectOption, TableRowEntity } from '../../types';
 import { getContrastColor } from '../../utils/tableUtils';
 
@@ -15,9 +15,8 @@ interface KanbanViewProps {
 }
 
 const KanbanThumb: React.FC<{ mediaId: string | null | undefined }> = ({ mediaId }) => {
-  const url = useMediaUrl(mediaId);
-  if (!url) return null;
-  return <img src={url} alt="Capa do card" className="kanban-card-cover" />;
+  if (!mediaId) return null;
+  return <LazyMediaImage mediaId={mediaId} alt="Capa do card" className="kanban-card-cover" />;
 };
 
 /**

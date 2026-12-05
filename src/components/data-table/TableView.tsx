@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -14,6 +14,8 @@ import type {
   TableRowEntity,
 } from '../../types';
 import { CellEditor } from './CellEditor';
+
+const TABLE_PAGE_SIZE = 50;
 
 interface TableViewProps {
   fields: FieldDefinition[];
@@ -49,8 +51,18 @@ export const TableView: React.FC<TableViewProps> = ({
   onEditRow,
   onDeleteRow,
 }) => {
+  const [visibleCount, setVisibleCount] = useState(TABLE_PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(TABLE_PAGE_SIZE);
+  }, [rows.length]);
+
+  const displayedRows = rows.slice(0, visibleCount);
+  const remaining = rows.length - displayedRows.length;
+
   return (
-    <div className="data-table-wrap">
+    <div className="stack-sm">
+      <div className="data-table-wrap">
       <table className="data-table">
         <thead>
           <tr>
@@ -164,7 +176,7 @@ export const TableView: React.FC<TableViewProps> = ({
               </td>
             </tr>
           ) : (
-            rows.map((row) => (
+            displayedRows.map((row) => (
               <tr key={row.id}>
                 {fields.map((field) => (
                   <td key={field.id}>
@@ -219,6 +231,18 @@ export const TableView: React.FC<TableViewProps> = ({
           )}
         </tbody>
       </table>
+      </div>
+      {remaining > 0 && (
+        <div className="flex-row" style={{ justifyContent: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setVisibleCount((c) => c + TABLE_PAGE_SIZE)}
+          >
+            Carregar mais linhas ({remaining} restante{remaining === 1 ? '' : 's'})
+          </button>
+        </div>
+      )}
     </div>
   );
 };

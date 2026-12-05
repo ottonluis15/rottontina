@@ -2,6 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { APP_VERSION, SCHEMA_VERSION } from '../config/appInfo';
 import { getDatabase, type KeyValueRecord, type MediaAssetRecord } from '../db/database';
 import { getSettingValue, setSettingValue } from '../db/repository';
+import { revokeAllMediaUrls } from './mediaService';
 import type {
   BackupReminderConfig,
   BackupZipPreview,
@@ -339,6 +340,9 @@ export async function applyBackupZip(
   }
 
   await tx.done;
+
+  // Limpa URLs em memória para que mídias restauradas sejam lidas do novo estado
+  revokeAllMediaUrls();
 
   return { entitiesApplied, mediaApplied };
 }

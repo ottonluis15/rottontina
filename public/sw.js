@@ -1,6 +1,13 @@
-// Service Worker simples para suporte offline-first da versão PWA do Rottontina
-const CACHE_NAME = 'rottontina-v1';
-const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+// Service Worker offline-first da versão PWA do Rottontina (v1.11.0)
+const CACHE_NAME = 'rottontina-v1.11.0';
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

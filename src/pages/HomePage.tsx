@@ -113,7 +113,7 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 10</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 11</span>
       </div>
 
       {/* Lembrete discreto após 15 ou 30 dias sem backup */}

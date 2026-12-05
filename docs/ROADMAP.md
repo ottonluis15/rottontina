@@ -83,5 +83,21 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] **Exportação em Markdown (`.md`) ou PDF** da Rotina diária, Objetivos do ano e Diário (dia, mês ou ano)
 - [x] **Lixeira local ativa** ligada ao serviço central `deleteItem` (retenção de 7 a 30 dias configurável, restaurar e esvaziar)
 
-## Próximas etapas (planejado)
-- [ ] **Etapa 11 (`v1.11.0`):** Personalização avançada de temas/fontes, polimento final de acessibilidade e empacotamento/release Desktop e Android
+## Etapa 11 (`v1.11.0`) — Empacotamento Multiplataforma, Desempenho, Acessibilidade e Revisão Final ✅
+- [x] Empacotamento **Desktop** via Electron + `electron-builder` (instalador Windows NSIS testado `Rottontina-Setup-1.11.0-x64.exe`, Linux `AppImage`/`deb` e macOS `dmg`) com ícones `build/icon.ico` e `build/icon.png`
+- [x] Empacotamento **Android** via Capacitor 7 (`cap sync android` testado com `@capacitor/app-launcher` e `@capacitor/local-notifications`), permissões completas, ícones adaptativos, splash screen `#191919`, script `build-android-apk.mjs` e workflow `.github/workflows/android-apk.yml`
+- [x] Desempenho com muitos dados e imagens: code-splitting por rota (`React.lazy` + `manualChunks`), `LazyMediaImage` sob demanda (`IntersectionObserver`), paginação incremental em `TableView`/`GalleryView` e revogação de cache de mídias ao restaurar backup `.zip`
+- [x] Acessibilidade e polimento visual: `skip-link`, `:focus-visible`, `prefers-reduced-motion`, fechamento por `Escape` nos modais e padronização da barra/ícone escuro no Android
+- [x] Revisão final completa de `README.md`, `CHANGELOG.md` e `docs/ROADMAP.md`
+
+---
+
+## Melhorias futuras sugeridas (pós-`v1.11.0`)
+
+1. **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
+2. **Busca global instantânea (`Ctrl+K` / paleta de comandos):** pesquisar simultaneamente em tarefas semanais, Diário, Objetivos, "O que vem por aí", Hobbies e Lixeira a partir de qualquer tela.
+3. **Presets de temas, fontes e densidade visual:** biblioteca de temas prontos (Claro, Sépia, AMOLED Preto Puro, Nord), escolha de família tipográfica e controle de tamanho da fonte nas Configurações.
+4. **Widgets para tela inicial do Android e ícone na bandeja (Tray) no Desktop:** visualizar rapidamente a atividade atual da Rotina, marcar hábitos do dia e controlar o Pomodoro sem abrir a janela principal.
+5. **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.
+6. **Testes automatizados (unitários + E2E):** cobertura com Vitest para os serviços críticos (`chaosControlParser`, `backupService`, `securityService`, `trashService`, `habitUtils`) e Playwright para fluxos principais.
+7. **Assinatura de release (Android Keystore + Code Signing Desktop) e atualizações automáticas:** configurar assinatura de APK release (`.aab`/`.apk`) e assinatura digital no Windows/macOS para eliminar alertas do SmartScreen/Gatekeeper.
