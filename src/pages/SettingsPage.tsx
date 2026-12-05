@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION, DEFAULT_THEME, SCHEMA_VERSION } from '../config/appInfo';
+import { Stage10SettingsSections } from '../components/settings/Stage10SettingsSections';
 import {
   CHAOS_ANDROID_PACKAGE,
   CHAOS_LOCAL_SERVER_URL,
@@ -264,6 +265,9 @@ export const SettingsPage: React.FC = () => {
         </div>
       </form>
 
+      {/* Segurança (PIN/Biometria), Notificações, Backup .zip, Exportação MD/PDF e Lixeira */}
+      <Stage10SettingsSections />
+
       {/* Banco local e arquitetura */}
       <section className="card stack-sm">
         <h2 style={{ margin: 0, fontSize: '1.1rem' }} className="flex-row">
@@ -271,14 +275,14 @@ export const SettingsPage: React.FC = () => {
         </h2>
         <p className="muted" style={{ margin: 0, fontSize: '0.88rem' }}>
           Armazenamento em IndexedDB com repositórios genéricos por coleção e serviço central de
-          exclusão (<code>deleteItem</code>) preparado para a Lixeira.
+          exclusão (<code>deleteItem</code>) conectado à Lixeira local.
         </p>
         <div className="flex-row flex-wrap" style={{ marginTop: 6 }}>
           <span className="stage-badge">
             Esquema do banco: v{dbMeta?.schemaVersion ?? SCHEMA_VERSION}
           </span>
           <span className="stage-badge">
-            Lixeira: {TRASH_ENABLED ? 'Ativada' : 'Preparada (etapa futura)'}
+            Lixeira: {TRASH_ENABLED ? 'Ativada (7–30 dias)' : 'Desativada'}
           </span>
         </div>
       </section>

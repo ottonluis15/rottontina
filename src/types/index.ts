@@ -16,6 +16,7 @@ export type RouteKey =
   | 'calculator'
   | 'gestor'
   | 'hobbies'
+  | 'trash'
   | 'settings';
 
 export interface RouteDefinition {
@@ -92,6 +93,11 @@ declare global {
         message?: string;
       }>;
       pickChaosTarget?: (kind: 'file' | 'directory') => Promise<string | null>;
+      showNotification?: (payload: { title: string; body: string }) => Promise<boolean>;
+      exportHtmlToPdf?: (payload: {
+        html: string;
+        defaultFileName: string;
+      }) => Promise<{ ok: boolean; filePath?: string; canceled?: boolean; message?: string }>;
     };
   }
 }
@@ -104,3 +110,4 @@ export * from './life';
 export * from './hobbies';
 export * from './finance';
 export * from './chaosControl';
+export * from './system';

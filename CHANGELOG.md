@@ -5,6 +5,36 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.10.0] - 2026-12-05
+
+### Adicionado
+
+- **Bloqueio local por PIN ou biometria** (`securityService.ts` + `LockScreen.tsx`):
+  - Permite proteger o **app inteiro** ou **apenas o Diário** (escolha nas Configurações) com botão **Bloquear** rápido na barra superior.
+  - PIN numérico (4 a 8 dígitos) armazenado exclusivamente com **hash PBKDF2-HMAC-SHA256 + salt aleatório** (nunca em texto puro).
+  - Suporte opcional à **biometria local do dispositivo** via WebAuthn (*Windows Hello*, *Touch ID* ou *Biometria Android*) com fallback sempre disponível para o PIN.
+- **Notificações locais offline** (`notificationService.ts` + `@capacitor/local-notifications` + IPC Electron `system:notify`):
+  - Disparos locais no Android, Desktop e Web para: itens de **"O que vem por aí"** na data/hora marcada (`reminderAt`), **lembrete noturno do Diário** em horário configurável, **fim de ciclos do Pomodoro** (`FocusContext.tsx`) e **desbloqueio de Cápsulas do tempo**.
+  - Agendamento nativo no Android (`LocalNotifications.schedule`) e permissão `POST_NOTIFICATIONS` adicionada em `AndroidManifest.xml`.
+- **Backup completo `.zip` (Exportar e Importar)** (`backupService.ts` com `fflate`):
+  - Gera `.zip` contendo `backup.json` versionado (`schemaVersion`, `appVersion`, `entities`, `kv`, `trash`) e todas as imagens/GIFs em arquivos separados na pasta `media/`.
+  - Importação com prévia do conteúdo, escolha entre **Mesclar** ou **Substituir tudo** e confirmação prévia obrigatória.
+  - **Lembrete discreto** na Página Inicial após **15 ou 30 dias** sem backup (configurável nas Configurações, podendo ser desativado).
+- **Exportar em Markdown (`.md`) ou PDF** (`exportService.ts` + IPC Electron `export:html-to-pdf`):
+  - Exportação de **Rotina diária**, **Objetivos para o ano** e **Diário** (escolhendo **um dia**, **um mês** ou **o ano**), com geração nativa de `.pdf` no Electron (`printToPDF`) e impressão limpa para PDF no navegador/Android.
+- **Lixeira local ativa** (`trashService.ts` + `TrashPage.tsx` + `TRASH_ENABLED = true` em `deleteService.ts`):
+  - Serviço central `deleteItem` agora move itens excluídos para a Lixeira com retenção configurável de **7 a 30 dias** e limpeza automática de itens expirados.
+  - Tela **Lixeira** na Sidebar (com contador ao vivo) permitindo buscar, filtrar por seção, **Restaurar**, excluir permanentemente ou **Esvaziar lixeira**.
+
+### Alterado
+
+- Versão atualizada para `1.10.0` em `package.json`, `package-lock.json`, `android/app/build.gradle` (`versionCode 10`), `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+- `SettingsPage.tsx` expandida com as seções modulares da Etapa 10 (`Stage10SettingsSections.tsx`).
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.9.0] - 2026-12-05
 
 ### Adicionado

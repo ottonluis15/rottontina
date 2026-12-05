@@ -1,7 +1,7 @@
 // Processo principal do Electron (base desktop do Rottontina)
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Notification, shell } = require('electron');
 const { spawn } = require('node:child_process');
-const { existsSync, readFileSync, statSync } = require('node:fs');
+const { existsSync, readFileSync, statSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 
 app.setName('Rottontina');
@@ -223,6 +223,60 @@ if (!app.requestSingleInstanceLock()) {
       });
       if (result.canceled || !result.filePaths.length) return null;
       return result.filePaths[0];
+    });
+
+    ipcMain.handle('system:notify', async (_event, payload) => {
+      try {
+        if (!Notification.isSupported()) return false;
+        const notif = new Notification({
+          title: String(payload?.title || 'Rottontina'),
+          body: String(payload?.body || ''),
+          icon: path.join(__dirname, '../dist/icon-512.png'),
+        });
+        notif.show();
+        return true;
+      } catch {
+        return false;
+      }
+    });
+
+    ipcMain.handle('export:html-to-pdf', async (_event, payload) => {
+      const html = String(payload?.html || '');
+      const defaultFileName = String(payload?.defaultFileName || 'rottontina-export.pdf');
+      const saveRes = await dialog.showSaveDialog(mainWindow || undefined, {
+        title: 'Salvar PDF',
+        defaultPath: defaultFileName,
+        filters: [{ name: 'Documento PDF', extensions: ['pdf'] }],
+      });
+      if (saveRes.canceled || !saveRes.filePath) {
+        return { ok: false, canceled: true };
+      }
+
+      const printWin = new BrowserWindow({
+        show: false,
+        webPreferences: {
+          sandbox: true,
+          contextIsolation: true,
+          nodeIntegration: false,
+        },
+      });
+      try {
+        await printWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+        const pdfBuffer = await printWin.webContents.printToPDF({
+          printBackground: true,
+          pageSize: 'A4',
+          margins: { top: 0.4, bottom: 0.4, left: 0.4, right: 0.4 },
+        });
+        writeFileSync(saveRes.filePath, pdfBuffer);
+        return { ok: true, filePath: saveRes.filePath };
+      } catch (err) {
+        return {
+          ok: false,
+          message: err instanceof Error ? err.message : 'Falha ao gerar PDF.',
+        };
+      } finally {
+        if (!printWin.isDestroyed()) printWin.destroy();
+      }
     });
 
     createMainWindow();

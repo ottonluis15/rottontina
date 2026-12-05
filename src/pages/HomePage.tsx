@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Archive,
   ArrowRight,
   BookOpen,
   Calculator,
@@ -7,6 +8,7 @@ import {
   CheckSquare,
   Clock,
   Compass,
+  Download,
   ExternalLink,
   Hourglass,
   Landmark,
@@ -17,10 +19,12 @@ import {
   Target,
   Upload,
   Wallet,
+  X,
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
 import { DataTableWorkspace } from '../components/data-table/DataTableWorkspace';
 import { HobbiesGridSection } from '../components/hobbies/HobbiesGridSection';
+import { exportFullBackupZip, getBackupReminderStatus } from '../services/backupService';
 import { loadChaosSnapshot } from '../services/chaosControlService';
 import { ensureUpcomingTable } from '../services/tableService';
 import { useApp } from '../store/AppContext';
@@ -28,11 +32,17 @@ import type { ChaosSnapshotEntity, TableRowEntity, TableSchemaRecord } from '../
 import { formatCurrencyBRL } from '../utils/currency';
 
 export const HomePage: React.FC = () => {
-  const { setRoute, openChaosGestor, chaosRevision } = useApp();
+  const { setRoute, openChaosGestor, chaosRevision, toast } = useApp();
   const [upcomingTable, setUpcomingTable] = useState<TableSchemaRecord | null>(null);
   const [upcomingRows, setUpcomingRows] = useState<TableRowEntity[]>([]);
   const [loadingTable, setLoadingTable] = useState(true);
   const [chaosSnapshot, setChaosSnapshot] = useState<ChaosSnapshotEntity | null>(null);
+  const [backupAlert, setBackupAlert] = useState<{
+    overdue: boolean;
+    daysSince: number | null;
+    reminderDays: number;
+  } | null>(null);
+  const [dismissedBackupAlert, setDismissedBackupAlert] = useState(false);
 
   // Carrega (ou inicializa) a tabela "O que vem por aí" diretamente do repositório local
   useEffect(() => {
@@ -65,6 +75,35 @@ export const HomePage: React.FC = () => {
     };
   }, [chaosRevision]);
 
+  // Verifica lembrete discreto de backup periódico (15 ou 30 dias)
+  useEffect(() => {
+    let active = true;
+    getBackupReminderStatus()
+      .then((status) => {
+        if (active && status.overdue) {
+          setBackupAlert({
+            overdue: true,
+            daysSince: status.daysSince,
+            reminderDays: status.reminderDays,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleQuickBackupZip = async () => {
+    try {
+      const res = await exportFullBackupZip();
+      setBackupAlert(null);
+      toast(`Backup ${res.fileName} exportado com sucesso.`, 'success');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Falha ao gerar backup .zip.', 'danger');
+    }
+  };
+
   return (
     <div className="page-container page-enter stack-lg">
       <div className="page-header" style={{ marginBottom: 0 }}>
@@ -74,8 +113,38 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 9</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 10</span>
       </div>
+
+      {/* Lembrete discreto após 15 ou 30 dias sem backup */}
+      {backupAlert?.overdue && !dismissedBackupAlert && (
+        <div className="backup-reminder-banner flex-between flex-wrap" role="status">
+          <div className="flex-row" style={{ gap: 10 }}>
+            <Archive size={16} style={{ color: '#fbbf24', flexShrink: 0 }} />
+            <span style={{ fontSize: '0.85rem' }}>
+              Faz <strong>{backupAlert.daysSince ?? backupAlert.reminderDays} dias</strong> ou mais
+              desde seu último backup. Salve uma cópia <code>.zip</code> para manter seus dados
+              seguros.
+            </span>
+          </div>
+          <div className="flex-row" style={{ gap: 6 }}>
+            <button type="button" className="btn btn-sm btn-primary" onClick={handleQuickBackupZip}>
+              <Download size={13} /> Fazer backup (.zip)
+            </button>
+            <button type="button" className="btn btn-sm" onClick={() => setRoute('settings')}>
+              Configurar
+            </button>
+            <button
+              type="button"
+              className="btn-icon"
+              onClick={() => setDismissedBackupAlert(true)}
+              aria-label="Dispensar lembrete por agora"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 1. Cards de acesso às três seções principais */}
       <section className="home-sections-grid" aria-label="Acesso às seções">

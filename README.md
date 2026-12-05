@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.9.0`
+**Versão atual:** `v1.10.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, vida, diário, hobbies e finanças — 100% em português do Brasil, sem conta e sem servidor.
 
@@ -15,11 +15,14 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Funcionalidades prontas (`v1.9.0`)
+## Funcionalidades prontas (`v1.10.0`)
 
 - Arquitetura multiplataforma base (PWA + Electron + Capacitor Android).
 - Banco local IndexedDB com `schemaVersion`, repositórios genéricos tipados e armazenamento binário local (`media`) para imagens e GIFs.
-- Serviço central `deleteItem` com diálogo de confirmação global (pronto para Lixeira futura).
+- **Serviço central `deleteItem` conectado à Lixeira local** (retenção configurável de **7 a 30 dias**, restauração, exclusão definitiva, limpeza automática e botão **Esvaziar lixeira**).
+- **Segurança local:** bloqueio por **PIN com hash PBKDF2-SHA256 + salt** (nunca em texto puro) e **biometria** (WebAuthn), protegendo o **app inteiro** ou **só o Diário**.
+- **Notificações locais offline** (Android Capacitor, Desktop Electron e Web): lembretes de *"O que vem por aí"*, lembrete noturno do Diário em horário configurável, fim de ciclos do Pomodoro e desbloqueio de Cápsulas do tempo.
+- **Backup `.zip` completo e Exportações:** exportação/importação `.zip` (JSON versionado + imagens/GIFs em `media/`) com opção **Mesclar** ou **Substituir**, confirmação prévia e lembrete discreto após 15 ou 30 dias; exportação em **Markdown (`.md`) ou PDF** da Rotina diária, Objetivos do ano e Diário (dia, mês ou ano).
 - Sistema de tema via CSS variables (padrão escuro `#191919` / `#f0efed` + cor de destaque personalizável e botão restaurar padrão).
 - Navegação responsiva com **Modo Foco / Pomodoro** discreto na barra superior e em card flutuante (tempos configuráveis, vínculo à Rotina diária ou Planejamento semanal, aviso sonoro offline e alerta visual).
 - Página inicial com os cards de acesso (**Dia a Dia**, **Vida**, **Finanças**), tabela **"O que vem por aí"** (Tabela + Calendário mensal, campos personalizáveis, busca, filtro por tag, ordenação e lembrete opcional) e seção **Hobbies**.

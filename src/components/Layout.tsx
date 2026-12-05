@@ -9,6 +9,7 @@ import {
   Home,
   Hourglass,
   Landmark,
+  Lock,
   Menu,
   Palette,
   PanelLeftClose,
@@ -17,11 +18,13 @@ import {
   ShoppingCart,
   Sparkles,
   Target,
+  Trash2,
   X,
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
 import { ROUTES } from '../config/routes';
 import { listHobbies } from '../services/hobbiesService';
+import { listActiveTrashItems } from '../services/trashService';
 import { useApp } from '../store/AppContext';
 import { FocusTopbarButton } from './focus/FocusWidget';
 import type { HobbyEntity, RouteKey } from '../types';
@@ -44,6 +47,7 @@ const NAV_ICONS: Record<RouteKey, React.ReactNode> = {
   calculator: <Calculator size={16} />,
   gestor: <Landmark size={16} />,
   hobbies: <Palette size={16} />,
+  trash: <Trash2 size={16} />,
   settings: <Settings size={16} />,
 };
 
@@ -56,10 +60,20 @@ const SIDEBAR_GROUPS: Array<{ label: string; keys: RouteKey[] }> = [
 
 /** Shell responsivo: sidebar retrátil no PC e menu drawer + barra inferior no celular */
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { route, setRoute, activeHobbyId, openHobby, hobbiesRevision } = useApp();
+  const {
+    route,
+    setRoute,
+    activeHobbyId,
+    openHobby,
+    hobbiesRevision,
+    trashRevision,
+    securityConfig,
+    lockNow,
+  } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarHobbies, setSidebarHobbies] = useState<HobbyEntity[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -73,6 +87,18 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       active = false;
     };
   }, [hobbiesRevision]);
+
+  useEffect(() => {
+    let active = true;
+    listActiveTrashItems()
+      .then(({ items }) => {
+        if (active) setTrashCount(items.length);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [trashRevision]);
 
   useEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
@@ -177,6 +203,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="sidebar-footer">
           <button
             type="button"
+            className={`nav-item ${route === 'trash' ? 'active' : ''}`}
+            onClick={() => navigate('trash')}
+          >
+            {NAV_ICONS.trash}
+            <span className="nav-truncate">{ROUTES.trash.title}</span>
+            {trashCount > 0 && <span className="version-pill">{trashCount}</span>}
+          </button>
+          <button
+            type="button"
             className={`nav-item ${route === 'settings' ? 'active' : ''}`}
             onClick={() => navigate('settings')}
           >
@@ -210,6 +245,21 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           <div className="topbar-actions">
             <FocusTopbarButton />
+            {securityConfig.scope !== 'off' && securityConfig.pinHash && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={lockNow}
+                title={
+                  securityConfig.scope === 'app'
+                    ? 'Bloquear aplicativo agora'
+                    : 'Bloquear Diário agora'
+                }
+              >
+                <Lock size={15} />
+                <span className="hide-xs">Bloquear</span>
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-ghost btn-sm"

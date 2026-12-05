@@ -93,12 +93,19 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
     group: 'geral',
     plannedStage: 'Etapa 7',
   },
+  trash: {
+    key: 'trash',
+    title: 'Lixeira',
+    subtitle: 'Restaure ou apague definitivamente itens excluídos nos últimos 7 a 30 dias.',
+    group: 'sistema',
+    plannedStage: 'Etapa 10',
+  },
   settings: {
     key: 'settings',
     title: 'Configurações',
-    subtitle: 'Aparência, informações do aplicativo, dados locais e futuras integrações.',
+    subtitle: 'Tema, bloqueio por PIN/biometria, notificações, backup .zip, exportações e Lixeira.',
     group: 'sistema',
-    plannedStage: 'Etapa 1',
+    plannedStage: 'Etapa 10',
   },
 };
 

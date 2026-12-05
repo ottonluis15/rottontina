@@ -76,5 +76,12 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Campo editável **"Caminho/URL/pacote do Chaos Control"** nas Configurações (+ seletor de arquivo/pasta no Electron e URL de fallback)
 - [x] Importação **somente leitura** do JSON de backup do Chaos Control (parser nativo + mapeamento de campos configurável) exibindo saldo/resumo na **Página Inicial** e em **VIDA EM RESUMO**, sem jamais alterar os dados do Chaos Control
 
+## Etapa 10 (`v1.10.0`) — Segurança, Notificações Offline, Backup `.zip`, Exportações e Lixeira ✅
+- [x] **Bloqueio local por PIN (hash PBKDF2-SHA256 com salt) ou biometria (WebAuthn)** protegendo o app inteiro ou só o Diário
+- [x] **Notificações locais offline** (Android `@capacitor/local-notifications`, Desktop Electron e Web): "O que vem por aí", lembrete noturno do Diário, fim de ciclos do Pomodoro e Cápsulas do tempo
+- [x] **Backup completo `.zip`** (`backup.json` versionado + `media/` com imagens/GIFs separados), importação com **Mesclar** ou **Substituir** + confirmação prévia e lembrete discreto após 15 ou 30 dias
+- [x] **Exportação em Markdown (`.md`) ou PDF** da Rotina diária, Objetivos do ano e Diário (dia, mês ou ano)
+- [x] **Lixeira local ativa** ligada ao serviço central `deleteItem` (retenção de 7 a 30 dias configurável, restaurar e esvaziar)
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 10 (`v1.10.0`):** Personalização avançada (fontes, temas salvos), lembretes/notificações do sistema, Importar/Exportar backup completo versionado do Rottontina, ativação da tela de **Lixeira** (`TRASH_ENABLED = true`) e empacotamento final (Desktop/Android)
+- [ ] **Etapa 11 (`v1.11.0`):** Personalização avançada de temas/fontes, polimento final de acessibilidade e empacotamento/release Desktop e Android

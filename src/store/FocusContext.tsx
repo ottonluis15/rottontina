@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getSettingValue, setSettingValue } from '../db/repository';
+import { notifyPomodoroCycleComplete } from '../services/notificationService';
 import { useApp } from './AppContext';
 import type { FocusConfig, FocusLinkedTarget, FocusPhase } from '../types';
 import { playCycleCompleteSound } from '../utils/sound';
@@ -124,6 +125,7 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         const targetLabel = targetRef.current?.label || null;
         setCycleAlert({ endedPhase, nextPhase, targetLabel });
+        notifyPomodoroCycleComplete(endedPhase, targetLabel).catch(() => {});
         toast(
           endedPhase === 'focus'
             ? 'Ciclo de foco concluído! Hora de fazer uma pausa.'

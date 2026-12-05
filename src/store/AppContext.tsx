@@ -4,11 +4,18 @@ import { initializeDatabase } from '../db/database';
 import { getSettingValue, setSettingValue } from '../db/repository';
 import { launchChaosControl, loadChaosConfig } from '../services/chaosControlService';
 import { deleteItem, type DeleteItemResult } from '../services/deleteService';
+import {
+  checkDueLocalNotifications,
+  syncAndroidScheduledNotifications,
+} from '../services/notificationService';
+import { DEFAULT_SECURITY_CONFIG, loadSecurityConfig } from '../services/securityService';
+import { purgeExpiredTrashItems } from '../services/trashService';
 import type {
   ConfirmOptions,
   DatabaseMeta,
   EntityBase,
   RouteKey,
+  SecurityLockConfig,
   ThemeConfig,
   ToastMessage,
 } from '../types';
@@ -24,6 +31,17 @@ interface AppContextValue {
   bumpHobbiesRevision: () => void;
   chaosRevision: number;
   bumpChaosRevision: () => void;
+  trashRevision: number;
+  bumpTrashRevision: () => void;
+  dataRevision: number;
+  bumpDataRevision: () => void;
+  securityConfig: SecurityLockConfig;
+  refreshSecurityConfig: () => Promise<void>;
+  isAppLocked: boolean;
+  isDiaryLocked: boolean;
+  unlockApp: () => void;
+  unlockDiary: () => void;
+  lockNow: () => void;
   chaosModal: { url: string | null; message: string } | null;
   closeChaosModal: () => void;
   openChaosGestor: (options?: { forceWebView?: boolean }) => Promise<void>;
@@ -65,6 +83,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeHobbyId, setActiveHobbyId] = useState<string | null>(null);
   const [hobbiesRevision, setHobbiesRevision] = useState(0);
   const [chaosRevision, setChaosRevision] = useState(0);
+  const [trashRevision, setTrashRevision] = useState(0);
+  const [dataRevision, setDataRevision] = useState(0);
+  const [securityConfig, setSecurityConfig] = useState<SecurityLockConfig>(DEFAULT_SECURITY_CONFIG);
+  const [isAppLocked, setIsAppLocked] = useState(false);
+  const [isDiaryLocked, setIsDiaryLocked] = useState(false);
   const [chaosModal, setChaosModal] = useState<{ url: string | null; message: string } | null>(
     null
   );
@@ -92,6 +115,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setChaosRevision((r) => r + 1);
   }, []);
 
+  const bumpTrashRevision = useCallback(() => {
+    setTrashRevision((r) => r + 1);
+  }, []);
+
+  const bumpDataRevision = useCallback(() => {
+    setDataRevision((r) => r + 1);
+  }, []);
+
+  const refreshSecurityConfig = useCallback(async () => {
+    const cfg = await loadSecurityConfig();
+    setSecurityConfig(cfg);
+    if (cfg.scope === 'off' || !cfg.pinHash) {
+      setIsAppLocked(false);
+      setIsDiaryLocked(false);
+    } else if (cfg.scope === 'app') {
+      setIsDiaryLocked(false);
+    } else if (cfg.scope === 'diary') {
+      setIsAppLocked(false);
+    }
+  }, []);
+
+  const unlockApp = useCallback(() => {
+    setIsAppLocked(false);
+  }, []);
+
+  const unlockDiary = useCallback(() => {
+    setIsDiaryLocked(false);
+  }, []);
+
+  const lockNow = useCallback(() => {
+    if (!securityConfig.pinHash) return;
+    if (securityConfig.scope === 'app') {
+      setIsAppLocked(true);
+    } else if (securityConfig.scope === 'diary') {
+      setIsDiaryLocked(true);
+    }
+  }, [securityConfig.pinHash, securityConfig.scope]);
+
   const closeChaosModal = useCallback(() => {
     setChaosModal(null);
   }, []);
@@ -101,16 +162,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     resolve: (value: boolean) => void;
   } | null>(null);
 
-  // Inicializa banco IndexedDB e carrega tema persistido
+  // Inicializa banco IndexedDB, carrega tema/segurança e limpa itens expirados da Lixeira
   useEffect(() => {
     let active = true;
     (async () => {
       try {
         const meta = await initializeDatabase();
-        const savedTheme = await getSettingValue<ThemeConfig>(THEME_STORAGE_KEY, DEFAULT_THEME);
+        const [savedTheme, secCfg] = await Promise.all([
+          getSettingValue<ThemeConfig>(THEME_STORAGE_KEY, DEFAULT_THEME),
+          loadSecurityConfig(),
+        ]);
+        await purgeExpiredTrashItems().catch(() => {});
         if (!active) return;
         setDbMeta(meta);
         setTheme({ ...DEFAULT_THEME, ...savedTheme });
+        setSecurityConfig(secCfg);
+        if (secCfg.pinHash && secCfg.scope === 'app') {
+          setIsAppLocked(true);
+        } else if (secCfg.pinHash && secCfg.scope === 'diary') {
+          setIsDiaryLocked(true);
+        }
       } catch (err) {
         console.error('Erro ao inicializar banco local do Rottontina:', err);
       } finally {
@@ -145,6 +216,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3800);
   }, []);
+
+  // Verifica notificações locais vencidas ao iniciar e a cada 60 segundos
+  useEffect(() => {
+    if (!ready) return;
+    syncAndroidScheduledNotifications().catch(() => {});
+    checkDueLocalNotifications((msg) => toast(msg, 'info')).catch(() => {});
+
+    const timer = window.setInterval(() => {
+      checkDueLocalNotifications((msg) => toast(msg, 'info')).catch(() => {});
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [ready, dataRevision, toast]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -223,6 +306,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         confirm,
       });
       if (result.deleted) {
+        if (result.movedToTrash) bumpTrashRevision();
         toast(
           result.movedToTrash
             ? `"${params.label}" movido para a Lixeira.`
@@ -232,7 +316,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return result;
     },
-    [confirm, toast]
+    [bumpTrashRevision, confirm, toast]
   );
 
   return (
@@ -248,6 +332,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         bumpHobbiesRevision,
         chaosRevision,
         bumpChaosRevision,
+        trashRevision,
+        bumpTrashRevision,
+        dataRevision,
+        bumpDataRevision,
+        securityConfig,
+        refreshSecurityConfig,
+        isAppLocked,
+        isDiaryLocked,
+        unlockApp,
+        unlockDiary,
+        lockNow,
         chaosModal,
         closeChaosModal,
         openChaosGestor,

@@ -1,12 +1,13 @@
 import { createRepository } from '../db/repository';
+import { loadTrashConfig } from './trashService';
 import type { ConfirmOptions, EntityBase } from '../types';
 
 /**
- * Chave central para habilitar o envio de itens excluídos para a Lixeira (soft-delete).
- * Quando a tela de Lixeira for implementada em etapa futura, basta ativar esta flag
- * para que TODAS as exclusões do app passem a enviar itens à Lixeira sem refatorar telas.
+ * Lixeira local ativada na Etapa 10 (v1.10.0).
+ * Toda exclusão de item do usuário passa por `deleteItem` e é enviada para a Lixeira
+ * (retenção configurável de 7 a 30 dias), podendo ser restaurada antes da expiração.
  */
-export const TRASH_ENABLED = false;
+export const TRASH_ENABLED = true;
 
 export interface DeleteItemParams<T extends EntityBase = EntityBase> {
   /** Nome da coleção no repositório genérico (ex.: 'weekly_tasks', 'hobbies') */
@@ -37,15 +38,19 @@ export interface DeleteItemResult {
 export async function deleteItem<T extends EntityBase = EntityBase>(
   params: DeleteItemParams<T>
 ): Promise<DeleteItemResult> {
-  const shouldMoveToTrash = params.useTrash ?? TRASH_ENABLED;
+  const trashCfg = await loadTrashConfig().catch(() => ({
+    enabled: TRASH_ENABLED,
+    retentionDays: 30,
+  }));
+  const shouldMoveToTrash = params.useTrash ?? (TRASH_ENABLED && trashCfg.enabled);
 
   const confirmed = await params.confirm({
     title: `Excluir "${params.label}"?`,
     description:
       params.description ||
       (shouldMoveToTrash
-        ? 'O item será movido para a Lixeira e poderá ser restaurado depois.'
-        : 'Esta ação removerá o item localmente. Deseja continuar?'),
+        ? `O item será movido para a Lixeira por ${trashCfg.retentionDays} dias e poderá ser restaurado antes disso.`
+        : 'Esta ação removerá o item permanentemente. Deseja continuar?'),
     confirmLabel: shouldMoveToTrash ? 'Mover para Lixeira' : 'Excluir',
     cancelLabel: 'Cancelar',
     danger: true,
