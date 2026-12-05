@@ -62,6 +62,13 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Reaproveitamento integral de `DataTableWorkspace` estendido com **Galeria** (cards com capa) e **Kanban** (colunas por status com drag-and-drop e controles mobile), mantendo busca, filtros e ordenação
 - [x] Exclusões de hobbies, tabelas e itens passando pelo serviço central `deleteItem`
 
+## Etapa 8 (`v1.8.0`) — Seção Finanças ✅
+- [x] **Lista de compras** com checkbox, quantidade e categoria opcionais, filtros e limpeza de itens comprados
+- [x] **Calculadora mensal** simplificada (apenas Renda, Despesa e Cofrinho em `R$` pt-BR), saldo do mês, acumulado do Cofrinho e navegação entre meses
+- [x] **Meta do Cofrinho** editável (nome e valor) com barra de progresso automática
+- [x] **Gráfico de evolução** em barras comparando Renda × Despesa × Cofrinho dos últimos 6 a 12 meses
+- [x] Preenchimento ao vivo do card **Resumo financeiro** em **VIDA EM RESUMO**
+- [x] Exclusões de itens de compra e lançamentos financeiros passando pelo serviço central `deleteItem`
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 8 (`v1.8.0`):** Seção **Finanças** (Lista de compras, Calculadora mensal, integração com **Chaos Control** e preenchimento do resumo financeiro em VIDA EM RESUMO)
-- [ ] **Etapa 9 (`v1.9.0`):** Personalização avançada, Importar/Exportar backup versionado, Lixeira ativa e empacotamento final
+- [ ] **Etapa 9 (`v1.9.0`):** Integração com o **Chaos Control**, personalização avançada, lembretes/notificações, Importar/Exportar backup versionado, Lixeira ativa e empacotamento final

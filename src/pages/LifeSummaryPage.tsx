@@ -11,6 +11,7 @@ import { RichBlockEditor } from '../components/editor/RichBlockEditor';
 import { MoodEnergyChart } from '../components/life/MoodEnergyChart';
 import { CoverBanner } from '../components/media/CoverBanner';
 import { listDiaryEntries } from '../services/diaryService';
+import { listFinanceEntries, loadPiggyBankGoal } from '../services/financeService';
 import { loadHabits } from '../services/habitsService';
 import {
   loadBucketList,
@@ -23,11 +24,14 @@ import { useApp } from '../store/AppContext';
 import type {
   BucketListItemEntity,
   DiaryEntryEntity,
+  FinanceEntryEntity,
   GoalFieldEntity,
   HabitEntity,
   LifeSummaryConfig,
+  PiggyBankGoalConfig,
   TimeCapsuleEntity,
 } from '../types';
+import { formatCurrencyBRL } from '../utils/currency';
 import { computeHabitStreaks } from '../utils/habitUtils';
 import { getTodayIso } from '../utils/tableUtils';
 
@@ -42,6 +46,11 @@ export const LifeSummaryPage: React.FC = () => {
   const [habits, setHabits] = useState<HabitEntity[]>([]);
   const [bucketList, setBucketList] = useState<BucketListItemEntity[]>([]);
   const [capsules, setCapsules] = useState<TimeCapsuleEntity[]>([]);
+  const [financeEntries, setFinanceEntries] = useState<FinanceEntryEntity[]>([]);
+  const [piggyGoal, setPiggyGoal] = useState<PiggyBankGoalConfig>({
+    name: 'Reserva pessoal',
+    targetAmount: 5000,
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -53,8 +62,10 @@ export const LifeSummaryPage: React.FC = () => {
       loadHabits(),
       loadBucketList(),
       loadTimeCapsules(),
+      listFinanceEntries(),
+      loadPiggyBankGoal(),
     ])
-      .then(([sum, goals, diary, habs, bucket, caps]) => {
+      .then(([sum, goals, diary, habs, bucket, caps, finEntries, finGoal]) => {
         if (!active) return;
         setSummary(sum);
         setGoalsYear(goals.year);
@@ -63,6 +74,8 @@ export const LifeSummaryPage: React.FC = () => {
         setHabits(habs);
         setBucketList(bucket);
         setCapsules(caps);
+        setFinanceEntries(finEntries);
+        setPiggyGoal(finGoal);
       })
       .catch((err) => console.error('Erro ao carregar VIDA EM RESUMO:', err))
       .finally(() => {
@@ -134,6 +147,36 @@ export const LifeSummaryPage: React.FC = () => {
     () => capsules.filter((c) => todayIso >= c.unlockDate && !c.openedAt).length,
     [capsules, todayIso]
   );
+
+  const financeStats = useMemo(() => {
+    const currentMonthKey = todayIso.slice(0, 7);
+    let rendaMes = 0;
+    let despesaMes = 0;
+    let cofrinhoMes = 0;
+    let cofrinhoTotal = 0;
+
+    for (const e of financeEntries) {
+      if (e.type === 'cofrinho') cofrinhoTotal += e.amount;
+      if (e.monthKey === currentMonthKey) {
+        if (e.type === 'renda') rendaMes += e.amount;
+        else if (e.type === 'despesa') despesaMes += e.amount;
+        else if (e.type === 'cofrinho') cofrinhoMes += e.amount;
+      }
+    }
+
+    const saldoMes = rendaMes - despesaMes - cofrinhoMes;
+    const goalPct =
+      piggyGoal.targetAmount > 0
+        ? Math.min(100, Math.max(0, Math.round((cofrinhoTotal / piggyGoal.targetAmount) * 100)))
+        : 0;
+
+    return {
+      saldoMes,
+      cofrinhoTotal,
+      goalPct,
+      hasEntries: financeEntries.length > 0,
+    };
+  }, [financeEntries, piggyGoal.targetAmount, todayIso]);
 
   if (loading || !summary) {
     return (
@@ -261,24 +304,74 @@ export const LifeSummaryPage: React.FC = () => {
         title="Humor e Energia (últimos registros do Diário)"
       />
 
-      {/* Espaço reservado para o resumo financeiro (etapa futura de Finanças) */}
-      <section className="finance-reserved-card flex-between flex-wrap">
-        <div className="flex-row" style={{ gap: 12 }}>
-          <span
-            className="section-hub-icon"
-            style={{ background: 'rgba(245, 158, 11, 0.16)', color: '#fbbf24' }}
+      {/* Resumo financeiro integrado à Calculadora mensal e Meta do Cofrinho */}
+      <section className="card stack-md" aria-label="Resumo financeiro">
+        <div className="flex-between flex-wrap">
+          <div className="flex-row" style={{ gap: 10 }}>
+            <span
+              className="section-hub-icon"
+              style={{ background: 'rgba(245, 158, 11, 0.16)', color: '#fbbf24' }}
+            >
+              <Wallet size={18} />
+            </span>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.08rem' }}>Resumo financeiro</h2>
+              <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.82rem' }}>
+                {financeStats.hasEntries
+                  ? 'Dados ao vivo da Calculadora mensal e da Meta do Cofrinho.'
+                  : 'Adicione lançamentos na Calculadora mensal para acompanhar seu resumo aqui.'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={() => setRoute('calculator')}
           >
-            <Wallet size={18} />
-          </span>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>Resumo financeiro</div>
-            <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.84rem' }}>
-              Espaço reservado para o saldo mensal, progresso do Cofrinho e integração com o Chaos
-              Control (próxima etapa de Finanças).
-            </p>
+            Abrir Finanças <ArrowRight size={13} />
+          </button>
+        </div>
+
+        <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))' }}>
+          <div className="stat-card clickable" onClick={() => setRoute('calculator')}>
+            <div className="stat-label">Saldo do mês atual</div>
+            <div
+              className="stat-value finance-stat-value"
+              style={{
+                color:
+                  financeStats.saldoMes > 0
+                    ? '#10b981'
+                    : financeStats.saldoMes < 0
+                    ? '#ef4444'
+                    : 'var(--text-base)',
+              }}
+            >
+              {formatCurrencyBRL(financeStats.saldoMes)}
+            </div>
+          </div>
+
+          <div className="stat-card clickable" onClick={() => setRoute('calculator')}>
+            <div className="stat-label">Cofrinho acumulado</div>
+            <div className="stat-value finance-stat-value" style={{ color: '#fbbf24' }}>
+              {formatCurrencyBRL(financeStats.cofrinhoTotal)}
+            </div>
+          </div>
+
+          <div className="stat-card clickable" onClick={() => setRoute('calculator')}>
+            <div className="stat-label">Meta: {piggyGoal.name}</div>
+            <div className="stat-value finance-stat-value">{financeStats.goalPct}%</div>
+            <div className="progress-track" style={{ marginTop: 6 }}>
+              <div
+                className="progress-fill"
+                style={{
+                  width: `${financeStats.goalPct}%`,
+                  background: financeStats.goalPct >= 100 ? '#10b981' : '#f59e0b',
+                }}
+              />
+            </div>
           </div>
         </div>
-        <span className="stage-badge">Em breve • Finanças</span>
       </section>
 
       {/* Editor livre em blocos com texto, imagens e GIFs */}

@@ -95,3 +95,4 @@ export * from './habits';
 export * from './diary';
 export * from './life';
 export * from './hobbies';
+export * from './finance';

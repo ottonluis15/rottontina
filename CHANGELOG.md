@@ -5,6 +5,25 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.8.0] - 2026-12-05
+
+### Adicionado
+
+- **Seção Finanças** com persistência local em IndexedDB (`shopping_items`, `finance_entries` e `finance_piggy_goal_v1`) e formatação monetária em reais (`R$` pt-BR em `src/utils/currency.ts`).
+- **Lista de compras** (`ShoppingListPage`): adição rápida de itens com checkbox, quantidade opcional e categoria opcional (com sugestões automáticas), filtros por status (*Todos*, *Pendentes*, *Comprados*) e categoria, edição inline, limpeza de itens comprados e exclusões passando pelo serviço central `deleteItem`.
+- **Calculadora mensal** (`MonthlyCalculatorPage`): lançamentos simplificados apenas em **Renda**, **Despesa** e **Cofrinho**, navegação entre meses (*Anterior*, *Próximo* e *Mês atual*), edição/exclusão via `deleteItem`, cálculo automático do **saldo do mês** (`Renda − Despesa − Cofrinho`) e **acumulado total do Cofrinho** somando todos os meses.
+- **Meta do Cofrinho**: objetivo editável com nome e valor em `R$` (ex.: *"Reserva pessoal — R$ 5.000,00"*), barra de progresso automática baseada no acumulado e aviso de meta atingida.
+- **Gráfico de evolução financeira** (`FinanceEvolutionChart`): gráfico de barras agrupadas em SVG leve e offline comparando **Renda × Despesa × Cofrinho** dos últimos **6 ou 12 meses**, com totais do período, tooltips em `R$` e clique no mês para navegar diretamente.
+
+### Alterado
+
+- **VIDA EM RESUMO** (`LifeSummaryPage`): o espaço reservado de **Resumo financeiro** agora exibe ao vivo o saldo do mês atual, o acumulado do Cofrinho e o progresso da Meta do Cofrinho, com atalho direto para Finanças.
+- Versão atualizada para `1.8.0` em `package.json`, `package-lock.json`, `android/app/build.gradle`, `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.7.0] - 2026-12-05
 
 ### Adicionado

@@ -1,0 +1,670 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowDownCircle,
+  ArrowUpCircle,
+  Calculator,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Edit3,
+  PiggyBank,
+  Plus,
+  Target,
+  Trash2,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { FinanceEvolutionChart } from '../components/finance/FinanceEvolutionChart';
+import { createEntityId } from '../config/appInfo';
+import {
+  FINANCE_ENTRIES_COLLECTION,
+  listFinanceEntries,
+  loadPiggyBankGoal,
+  saveFinanceEntry,
+  savePiggyBankGoal,
+} from '../services/financeService';
+import { useApp } from '../store/AppContext';
+import type {
+  FinanceEntryEntity,
+  FinanceEntryType,
+  PiggyBankGoalConfig,
+} from '../types';
+import { formatCurrencyBRL, parseCurrencyInput } from '../utils/currency';
+import { getMonthLabelPt } from '../utils/tableUtils';
+
+function getCurrentMonthKey(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function shiftMonthKey(monthKey: string, delta: number): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1 + delta, 1);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function formatMonthKey(monthKey: string): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  return `${getMonthLabelPt((m || 1) - 1)} de ${y}`;
+}
+
+const TYPE_META: Record<
+  FinanceEntryType,
+  { label: string; color: string; bg: string; placeholder: string }
+> = {
+  renda: {
+    label: 'Renda',
+    color: '#10b981',
+    bg: 'rgba(16, 185, 129, 0.16)',
+    placeholder: 'Ex.: Salário, Freelance, Mesada...',
+  },
+  despesa: {
+    label: 'Despesa',
+    color: '#ef4444',
+    bg: 'rgba(239, 68, 68, 0.16)',
+    placeholder: 'Ex.: Aluguel, Mercado, Transporte...',
+  },
+  cofrinho: {
+    label: 'Cofrinho',
+    color: '#f59e0b',
+    bg: 'rgba(245, 158, 11, 0.16)',
+    placeholder: 'Ex.: Reserva do mês, Depósito na meta...',
+  },
+};
+
+export const MonthlyCalculatorPage: React.FC = () => {
+  const { removeEntity, toast } = useApp();
+  const currentMonthKey = getCurrentMonthKey();
+
+  const [monthKey, setMonthKey] = useState<string>(currentMonthKey);
+  const [entries, setEntries] = useState<FinanceEntryEntity[]>([]);
+  const [goal, setGoal] = useState<PiggyBankGoalConfig>({
+    name: 'Reserva pessoal',
+    targetAmount: 5000,
+  });
+  const [loading, setLoading] = useState(true);
+
+  // Formulário de novo lançamento (somente Renda, Despesa ou Cofrinho)
+  const [entryType, setEntryType] = useState<FinanceEntryType>('renda');
+  const [descriptionInput, setDescriptionInput] = useState('');
+  const [amountInput, setAmountInput] = useState('');
+
+  // Edição inline de lançamento
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
+  const [editType, setEditType] = useState<FinanceEntryType>('renda');
+  const [editDesc, setEditDesc] = useState('');
+  const [editAmount, setEditAmount] = useState('');
+
+  // Edição da Meta do Cofrinho
+  const [editingGoal, setEditingGoal] = useState(false);
+  const [goalNameInput, setGoalNameInput] = useState('');
+  const [goalTargetInput, setGoalTargetInput] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([listFinanceEntries(), loadPiggyBankGoal()])
+      .then(([loadedEntries, loadedGoal]) => {
+        if (!active) return;
+        setEntries(loadedEntries);
+        setGoal(loadedGoal);
+      })
+      .catch((err) => console.error('Erro ao carregar Calculadora mensal:', err))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const monthEntries = useMemo(
+    () => entries.filter((e) => e.monthKey === monthKey),
+    [entries, monthKey]
+  );
+
+  const monthStats = useMemo(() => {
+    let renda = 0;
+    let despesa = 0;
+    let cofrinhoMes = 0;
+
+    for (const e of monthEntries) {
+      if (e.type === 'renda') renda += e.amount;
+      else if (e.type === 'despesa') despesa += e.amount;
+      else if (e.type === 'cofrinho') cofrinhoMes += e.amount;
+    }
+
+    const saldoMes = renda - despesa - cofrinhoMes;
+    return { renda, despesa, cofrinhoMes, saldoMes };
+  }, [monthEntries]);
+
+  // Acumulado total do Cofrinho somando todos os meses registrados
+  const totalCofrinho = useMemo(
+    () =>
+      entries
+        .filter((e) => e.type === 'cofrinho')
+        .reduce((sum, e) => sum + e.amount, 0),
+    [entries]
+  );
+
+  const goalStats = useMemo(() => {
+    const target = goal.targetAmount > 0 ? goal.targetAmount : 0;
+    const rawPct = target > 0 ? (totalCofrinho / target) * 100 : 0;
+    const pct = Math.min(100, Math.max(0, Math.round(rawPct)));
+    const remaining = Math.max(0, target - totalCofrinho);
+    const reached = target > 0 && totalCofrinho >= target;
+    return { pct, remaining, reached };
+  }, [goal.targetAmount, totalCofrinho]);
+
+  const handleAddEntry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseCurrencyInput(amountInput);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      toast('Informe um valor válido maior que R$ 0,00.', 'warning');
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const nextEntry: FinanceEntryEntity = {
+      id: createEntityId(),
+      monthKey,
+      type: entryType,
+      description: descriptionInput.trim() || TYPE_META[entryType].label,
+      amount: Math.round(parsed * 100) / 100,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const saved = await saveFinanceEntry(nextEntry);
+    setEntries((prev) => [saved, ...prev]);
+    setDescriptionInput('');
+    setAmountInput('');
+    toast(`${TYPE_META[entryType].label} adicionada em ${formatMonthKey(monthKey)}.`, 'success');
+  };
+
+  const startEditEntry = (entry: FinanceEntryEntity) => {
+    setEditingEntryId(entry.id);
+    setEditType(entry.type);
+    setEditDesc(entry.description);
+    setEditAmount(entry.amount.toFixed(2).replace('.', ','));
+  };
+
+  const cancelEditEntry = () => {
+    setEditingEntryId(null);
+    setEditDesc('');
+    setEditAmount('');
+  };
+
+  const handleSaveEntryEdit = async (entry: FinanceEntryEntity) => {
+    const parsed = parseCurrencyInput(editAmount);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      toast('Informe um valor válido maior que R$ 0,00.', 'warning');
+      return;
+    }
+
+    const updated: FinanceEntryEntity = {
+      ...entry,
+      type: editType,
+      description: editDesc.trim() || TYPE_META[editType].label,
+      amount: Math.round(parsed * 100) / 100,
+      updatedAt: new Date().toISOString(),
+    };
+    const saved = await saveFinanceEntry(updated);
+    setEntries((prev) => prev.map((it) => (it.id === saved.id ? saved : it)));
+    cancelEditEntry();
+    toast('Lançamento atualizado.', 'success');
+  };
+
+  const handleDeleteEntry = async (entry: FinanceEntryEntity) => {
+    await removeEntity<FinanceEntryEntity>({
+      collection: FINANCE_ENTRIES_COLLECTION,
+      id: entry.id,
+      label: `${TYPE_META[entry.type].label}: ${entry.description} (${formatCurrencyBRL(entry.amount)})`,
+      onDeleted: () => {
+        setEntries((prev) => prev.filter((it) => it.id !== entry.id));
+        if (editingEntryId === entry.id) cancelEditEntry();
+      },
+    });
+  };
+
+  const openGoalEditor = () => {
+    setGoalNameInput(goal.name);
+    setGoalTargetInput(goal.targetAmount.toFixed(2).replace('.', ','));
+    setEditingGoal(true);
+  };
+
+  const handleSaveGoal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedTarget = parseCurrencyInput(goalTargetInput);
+    const trimmedName = goalNameInput.trim();
+    if (!trimmedName) {
+      toast('Informe um nome para a meta do Cofrinho.', 'warning');
+      return;
+    }
+    if (!Number.isFinite(parsedTarget) || parsedTarget <= 0) {
+      toast('Informe um valor de meta maior que R$ 0,00.', 'warning');
+      return;
+    }
+
+    const nextGoal: PiggyBankGoalConfig = {
+      name: trimmedName,
+      targetAmount: Math.round(parsedTarget * 100) / 100,
+    };
+    await savePiggyBankGoal(nextGoal);
+    setGoal(nextGoal);
+    setEditingGoal(false);
+    toast('Meta do Cofrinho atualizada.', 'success');
+  };
+
+  const saldoColor =
+    monthStats.saldoMes > 0
+      ? '#10b981'
+      : monthStats.saldoMes < 0
+      ? '#ef4444'
+      : 'var(--text-base)';
+
+  return (
+    <div className="page-container narrow page-enter stack-lg">
+      {/* Cabeçalho e navegação entre meses */}
+      <div className="page-header" style={{ marginBottom: 0 }}>
+        <div>
+          <h1 className="page-title flex-row" style={{ gap: 10 }}>
+            <Calculator size={26} style={{ color: '#fbbf24' }} /> Calculadora mensal
+          </h1>
+          <p className="page-subtitle">
+            Controle simples de Renda, Despesa e Cofrinho por mês, com meta automática e gráfico de
+            evolução.
+          </p>
+        </div>
+
+        <div className="flex-row flex-wrap" style={{ gap: 6 }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setMonthKey((m) => shiftMonthKey(m, -1))}
+            title="Mês anterior"
+          >
+            <ChevronLeft size={15} /> Anterior
+          </button>
+          <span className="finance-month-pill">{formatMonthKey(monthKey)}</span>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setMonthKey((m) => shiftMonthKey(m, 1))}
+            title="Próximo mês"
+          >
+            Próximo <ChevronRight size={15} />
+          </button>
+          {monthKey !== currentMonthKey && (
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={() => setMonthKey(currentMonthKey)}
+            >
+              Mês atual
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Cards de resumo do mês e acumulado do Cofrinho */}
+      <section className="finance-summary-grid" aria-label="Resumo financeiro do mês">
+        <div className="stat-card">
+          <div className="stat-label flex-row" style={{ gap: 5 }}>
+            <ArrowUpCircle size={13} style={{ color: '#10b981' }} /> Renda do mês
+          </div>
+          <div className="stat-value finance-stat-value" style={{ color: '#10b981' }}>
+            {formatCurrencyBRL(monthStats.renda)}
+          </div>
+          <div className="muted" style={{ fontSize: '0.78rem' }}>
+            Entradas em {formatMonthKey(monthKey)}
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-label flex-row" style={{ gap: 5 }}>
+            <ArrowDownCircle size={13} style={{ color: '#ef4444' }} /> Despesa do mês
+          </div>
+          <div className="stat-value finance-stat-value" style={{ color: '#ef4444' }}>
+            {formatCurrencyBRL(monthStats.despesa)}
+          </div>
+          <div className="muted" style={{ fontSize: '0.78rem' }}>
+            Saídas em {formatMonthKey(monthKey)}
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-label flex-row" style={{ gap: 5 }}>
+            <PiggyBank size={13} style={{ color: '#f59e0b' }} /> Cofrinho no mês
+          </div>
+          <div className="stat-value finance-stat-value" style={{ color: '#f59e0b' }}>
+            {formatCurrencyBRL(monthStats.cofrinhoMes)}
+          </div>
+          <div className="muted" style={{ fontSize: '0.78rem' }}>
+            Guardado neste mês
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-label flex-row" style={{ gap: 5 }}>
+            <Wallet size={13} style={{ color: 'var(--accent)' }} /> Saldo do mês
+          </div>
+          <div className="stat-value finance-stat-value" style={{ color: saldoColor }}>
+            {formatCurrencyBRL(monthStats.saldoMes)}
+          </div>
+          <div className="muted" style={{ fontSize: '0.78rem' }}>
+            Renda − Despesa − Cofrinho
+          </div>
+        </div>
+
+        <div className="stat-card finance-piggy-total-card">
+          <div className="stat-label flex-row" style={{ gap: 5 }}>
+            <PiggyBank size={13} style={{ color: '#fbbf24' }} /> Cofrinho acumulado
+          </div>
+          <div className="stat-value finance-stat-value" style={{ color: '#fbbf24' }}>
+            {formatCurrencyBRL(totalCofrinho)}
+          </div>
+          <div className="muted" style={{ fontSize: '0.78rem' }}>
+            Soma de todos os meses
+          </div>
+        </div>
+      </section>
+
+      {/* Card da Meta do Cofrinho */}
+      <section className="card finance-goal-card stack-sm" aria-label="Meta do Cofrinho">
+        {editingGoal ? (
+          <form className="stack-sm" onSubmit={handleSaveGoal}>
+            <div className="flex-between">
+              <strong className="flex-row" style={{ gap: 6 }}>
+                <Target size={16} style={{ color: '#fbbf24' }} /> Editar meta do Cofrinho
+              </strong>
+              <button
+                type="button"
+                className="btn-icon"
+                onClick={() => setEditingGoal(false)}
+                aria-label="Fechar edição da meta"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="finance-goal-form-grid">
+              <div className="field-group">
+                <label className="field-label" htmlFor="piggy-goal-name">
+                  Nome da meta
+                </label>
+                <input
+                  id="piggy-goal-name"
+                  type="text"
+                  className="input"
+                  placeholder="Ex.: Reserva de emergência, Viagem..."
+                  value={goalNameInput}
+                  onChange={(e) => setGoalNameInput(e.target.value)}
+                />
+              </div>
+
+              <div className="field-group">
+                <label className="field-label" htmlFor="piggy-goal-target">
+                  Valor objetivo (R$)
+                </label>
+                <input
+                  id="piggy-goal-target"
+                  type="text"
+                  inputMode="decimal"
+                  className="input"
+                  placeholder="Ex.: 5.000,00"
+                  value={goalTargetInput}
+                  onChange={(e) => setGoalTargetInput(e.target.value)}
+                />
+              </div>
+
+              <div className="shopping-add-submit">
+                <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+                  <Check size={15} /> Salvar meta
+                </button>
+              </div>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="flex-between flex-wrap">
+              <div>
+                <div className="flex-row" style={{ gap: 8 }}>
+                  <Target size={17} style={{ color: '#fbbf24' }} />
+                  <strong style={{ fontSize: '1.02rem' }}>
+                    {goal.name} — {formatCurrencyBRL(goal.targetAmount)}
+                  </strong>
+                  {goalStats.reached && (
+                    <span className="finance-goal-reached-badge">Meta atingida!</span>
+                  )}
+                </div>
+                <p className="muted" style={{ margin: '3px 0 0', fontSize: '0.82rem' }}>
+                  {goalStats.reached
+                    ? `Você acumulou ${formatCurrencyBRL(totalCofrinho)} e superou o objetivo.`
+                    : `Acumulado: ${formatCurrencyBRL(totalCofrinho)} • Faltam ${formatCurrencyBRL(goalStats.remaining)}`}
+                </p>
+              </div>
+
+              <div className="flex-row" style={{ gap: 10 }}>
+                <strong style={{ fontSize: '1.15rem', color: '#fbbf24' }}>{goalStats.pct}%</strong>
+                <button type="button" className="btn btn-sm" onClick={openGoalEditor}>
+                  <Edit3 size={13} /> Editar meta
+                </button>
+              </div>
+            </div>
+
+            <div className="progress-track" style={{ height: 10 }}>
+              <div
+                className="progress-fill"
+                style={{
+                  width: `${goalStats.pct}%`,
+                  background: goalStats.reached ? '#10b981' : '#f59e0b',
+                }}
+              />
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* Formulário para adicionar Renda, Despesa ou Cofrinho no mês */}
+      <form className="card stack-md" onSubmit={handleAddEntry}>
+        <div className="flex-between flex-wrap">
+          <h2 style={{ margin: 0, fontSize: '1.04rem' }}>
+            Adicionar lançamento em {formatMonthKey(monthKey)}
+          </h2>
+
+          <div className="finance-type-selector" role="radiogroup" aria-label="Tipo de lançamento">
+            {(['renda', 'despesa', 'cofrinho'] as FinanceEntryType[]).map((type) => {
+              const meta = TYPE_META[type];
+              const active = entryType === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`finance-type-btn ${active ? 'active' : ''}`}
+                  style={
+                    active
+                      ? {
+                          borderColor: meta.color,
+                          background: meta.bg,
+                          color: meta.color,
+                        }
+                      : undefined
+                  }
+                  onClick={() => setEntryType(type)}
+                >
+                  {meta.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="finance-add-grid">
+          <div className="field-group">
+            <label className="field-label" htmlFor="finance-desc">
+              Descrição (opcional)
+            </label>
+            <input
+              id="finance-desc"
+              type="text"
+              className="input"
+              placeholder={TYPE_META[entryType].placeholder}
+              value={descriptionInput}
+              onChange={(e) => setDescriptionInput(e.target.value)}
+            />
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="finance-amount">
+              Valor (R$) *
+            </label>
+            <input
+              id="finance-amount"
+              type="text"
+              inputMode="decimal"
+              className="input"
+              placeholder="Ex.: 1.250,00"
+              value={amountInput}
+              onChange={(e) => setAmountInput(e.target.value)}
+            />
+          </div>
+
+          <div className="shopping-add-submit">
+            <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+              <Plus size={16} /> Adicionar {TYPE_META[entryType].label}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {/* Lista de lançamentos do mês */}
+      <section className="card stack-sm" aria-label="Lançamentos do mês">
+        <div className="flex-between">
+          <h2 style={{ margin: 0, fontSize: '1.04rem' }}>
+            Lançamentos de {formatMonthKey(monthKey)}
+          </h2>
+          <span className="muted" style={{ fontSize: '0.82rem' }}>
+            {monthEntries.length} {monthEntries.length === 1 ? 'registro' : 'registros'}
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="placeholder-box" style={{ padding: 24 }}>
+            <span className="muted">Carregando lançamentos...</span>
+          </div>
+        ) : monthEntries.length === 0 ? (
+          <div className="placeholder-box" style={{ padding: 26 }}>
+            <span className="muted" style={{ fontSize: '0.86rem' }}>
+              Nenhum lançamento em {formatMonthKey(monthKey)}. Adicione Renda, Despesa ou Cofrinho
+              acima.
+            </span>
+          </div>
+        ) : (
+          <div className="stack-sm">
+            {monthEntries.map((entry) => {
+              const meta = TYPE_META[entry.type];
+              const isEditing = editingEntryId === entry.id;
+
+              if (isEditing) {
+                return (
+                  <div key={entry.id} className="finance-entry-row is-editing">
+                    <div className="finance-edit-grid">
+                      <select
+                        className="input"
+                        value={editType}
+                        onChange={(e) => setEditType(e.target.value as FinanceEntryType)}
+                      >
+                        <option value="renda">Renda</option>
+                        <option value="despesa">Despesa</option>
+                        <option value="cofrinho">Cofrinho</option>
+                      </select>
+                      <input
+                        type="text"
+                        className="input"
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                        placeholder="Descrição"
+                      />
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="input"
+                        value={editAmount}
+                        onChange={(e) => setEditAmount(e.target.value)}
+                        placeholder="Valor em R$"
+                      />
+                    </div>
+                    <div className="flex-row" style={{ gap: 6 }}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-primary"
+                        onClick={() => handleSaveEntryEdit(entry)}
+                      >
+                        <Check size={14} /> Salvar
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        onClick={cancelEditEntry}
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div key={entry.id} className="finance-entry-row">
+                  <div className="flex-row" style={{ gap: 10, minWidth: 0, flex: 1 }}>
+                    <span
+                      className="finance-entry-badge"
+                      style={{ background: meta.bg, color: meta.color }}
+                    >
+                      {meta.label}
+                    </span>
+                    <span className="finance-entry-desc">{entry.description}</span>
+                  </div>
+
+                  <div className="flex-row" style={{ gap: 8 }}>
+                    <strong className="finance-entry-amount" style={{ color: meta.color }}>
+                      {entry.type === 'despesa' ? '− ' : '+ '}
+                      {formatCurrencyBRL(entry.amount)}
+                    </strong>
+                    <button
+                      type="button"
+                      className="btn-icon"
+                      onClick={() => startEditEntry(entry)}
+                      title="Editar lançamento"
+                      aria-label={`Editar ${entry.description}`}
+                    >
+                      <Edit3 size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-icon"
+                      onClick={() => handleDeleteEntry(entry)}
+                      title="Excluir lançamento"
+                      aria-label={`Excluir ${entry.description}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Gráfico de evolução de 6 ou 12 meses */}
+      <FinanceEvolutionChart
+        entries={entries}
+        endMonthKey={monthKey}
+        onSelectMonth={(selected) => setMonthKey(selected)}
+      />
+    </div>
+  );
+};

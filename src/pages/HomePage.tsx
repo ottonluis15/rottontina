@@ -55,7 +55,7 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 7</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 8</span>
       </div>
 
       {/* 1. Cards de acesso às três seções principais */}

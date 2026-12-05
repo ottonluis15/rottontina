@@ -68,16 +68,16 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   shopping: {
     key: 'shopping',
     title: 'Lista de compras',
-    subtitle: 'Itens com checkbox, quantidade e categoria opcionais.',
+    subtitle: 'Itens com checkbox, quantidade e categoria opcionais e limpeza rápida de comprados.',
     group: 'financas',
-    plannedStage: 'Próximas etapas',
+    plannedStage: 'Etapa 8',
   },
   calculator: {
     key: 'calculator',
     title: 'Calculadora mensal',
-    subtitle: 'Controle simples de Renda, Despesa e Cofrinho com saldo mensal e acumulado.',
+    subtitle: 'Renda, Despesa e Cofrinho por mês, Meta do Cofrinho e gráfico de evolução (6–12 meses).',
     group: 'financas',
-    plannedStage: 'Próximas etapas',
+    plannedStage: 'Etapa 8',
   },
   hobbies: {
     key: 'hobbies',

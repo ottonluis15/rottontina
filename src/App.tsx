@@ -16,6 +16,8 @@ import { BucketListPage } from './pages/BucketListPage';
 import { TimeCapsulePage } from './pages/TimeCapsulePage';
 import { LifeSummaryPage } from './pages/LifeSummaryPage';
 import { HobbiesPage } from './pages/HobbiesPage';
+import { ShoppingListPage } from './pages/ShoppingListPage';
+import { MonthlyCalculatorPage } from './pages/MonthlyCalculatorPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
 const AppRouter: React.FC = () => {
@@ -46,6 +48,8 @@ const AppRouter: React.FC = () => {
     if (route === 'bucket') return <BucketListPage />;
     if (route === 'capsules') return <TimeCapsulePage />;
     if (route === 'life-summary') return <LifeSummaryPage />;
+    if (route === 'shopping') return <ShoppingListPage />;
+    if (route === 'calculator') return <MonthlyCalculatorPage />;
     if (route === 'hobbies') return <HobbiesPage />;
     if (route === 'settings') return <SettingsPage />;
     return <SectionPlaceholderPage routeKey={route} />;
