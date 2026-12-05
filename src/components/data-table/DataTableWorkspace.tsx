@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownUp,
   Calendar as CalendarIcon,
+  Columns3,
+  LayoutGrid,
   Plus,
   Search,
   Settings2,
@@ -35,6 +37,8 @@ import {
   TAG_PRESET_COLORS,
 } from '../../utils/tableUtils';
 import { CalendarView } from './CalendarView';
+import { GalleryView } from './GalleryView';
+import { KanbanView } from './KanbanView';
 import { RowEditModal } from './RowEditModal';
 import { TableView } from './TableView';
 
@@ -43,28 +47,45 @@ interface DataTableWorkspaceProps {
   rows: TableRowEntity[];
   onTableChange: (nextTable: TableSchemaRecord) => void;
   onRowsChange: (nextRows: TableRowEntity[]) => void;
+  /** Lista de visualizações habilitadas (ex.: ['table','calendar'] ou ['table','gallery','kanban']) */
+  enabledViews?: TableViewMode[];
   enableCalendar?: boolean;
   enableReminders?: boolean;
+  enableItemCover?: boolean;
   emptyMessage?: string;
 }
 
+const VIEW_META: Record<TableViewMode, { label: string; icon: React.ReactNode }> = {
+  table: { label: 'Tabela', icon: <Table2 size={14} /> },
+  calendar: { label: 'Calendário', icon: <CalendarIcon size={14} /> },
+  gallery: { label: 'Galeria', icon: <LayoutGrid size={14} /> },
+  kanban: { label: 'Kanban', icon: <Columns3 size={14} /> },
+};
+
 /**
  * Componente genérico e reutilizável de tabela com campos personalizáveis,
- * busca, filtro por tag, ordenação, lembrete opcional e alternância Tabela/Calendário.
- * Projetado para "O que vem por aí" (Etapa 2) e para ser reusado nos Hobbies (Etapa 3).
+ * busca, filtro por tag/status, ordenação, lembrete opcional, capa por card
+ * e visualizações compartilhadas (Tabela, Calendário, Galeria e Kanban).
  */
 export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
   table,
   rows,
   onTableChange,
   onRowsChange,
+  enabledViews,
   enableCalendar = true,
   enableReminders = true,
+  enableItemCover = false,
   emptyMessage = 'Nenhum item encontrado.',
 }) => {
   const { confirm, removeEntity, toast } = useApp();
 
-  const [viewMode, setViewMode] = useState<TableViewMode>('table');
+  const availableViews: TableViewMode[] = useMemo(() => {
+    if (enabledViews && enabledViews.length > 0) return enabledViews;
+    return enableCalendar ? ['table', 'calendar'] : ['table'];
+  }, [enabledViews, enableCalendar]);
+
+  const [viewMode, setViewMode] = useState<TableViewMode>(availableViews[0]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTagId, setSelectedTagId] = useState<string | null>(null);
   const [sort, setSort] = useState<SortConfig | null>(null);
@@ -84,6 +105,12 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!availableViews.includes(viewMode)) {
+      setViewMode(availableViews[0]);
+    }
+  }, [availableViews, viewMode]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (tagPickerCell) setTagPickerCell(null);
@@ -99,17 +126,19 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
     () => table.fields.find((f) => f.type === 'text') || table.fields[0] || null,
     [table.fields]
   );
-  const tagsField = useMemo(
-    () => table.fields.find((f) => f.type === 'tags') || table.fields.find((f) => f.type === 'select') || null,
+  const filterChipField = useMemo(
+    () =>
+      table.fields.find((f) => f.type === 'tags') ||
+      table.fields.find((f) => f.type === 'select') ||
+      null,
     [table.fields]
   );
 
-  // Reseta o filtro de tag se a opção filtrada for excluída
   useEffect(() => {
-    if (!selectedTagId || !tagsField) return;
-    const stillExists = (tagsField.options || []).some((o) => o.id === selectedTagId);
+    if (!selectedTagId || !filterChipField) return;
+    const stillExists = (filterChipField.options || []).some((o) => o.id === selectedTagId);
     if (!stillExists) setSelectedTagId(null);
-  }, [selectedTagId, tagsField]);
+  }, [selectedTagId, filterChipField]);
 
   const sortableFields = useMemo(
     () =>
@@ -125,10 +154,10 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
       table.fields,
       searchQuery,
       selectedTagId,
-      tagsField?.id ?? null
+      filterChipField?.id ?? null
     );
     return sortTableRows(filtered, table.fields, sort);
-  }, [rows, table.fields, searchQuery, selectedTagId, tagsField, sort]);
+  }, [rows, table.fields, searchQuery, selectedTagId, filterChipField, sort]);
 
   // ---------- Persistência do esquema da tabela ----------
 
@@ -166,6 +195,25 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
     setNewFieldType('text');
     setShowAddField(false);
     toast(`Campo "${trimmed}" criado.`, 'success');
+  };
+
+  const handleCreateDefaultStatusField = () => {
+    const statusField: FieldDefinition = {
+      id: createEntityId('fld'),
+      name: 'Status',
+      type: 'select',
+      options: [
+        { id: createEntityId('opt'), label: 'Quero fazer', color: '#64748b' },
+        { id: createEntityId('opt'), label: 'Fazendo', color: '#3b82f6' },
+        { id: createEntityId('opt'), label: 'Concluído', color: '#10b981' },
+      ],
+    };
+    persistTable({
+      ...table,
+      fields: [...table.fields, statusField],
+      updatedAt: new Date().toISOString(),
+    });
+    toast('Campo Status criado para o Kanban!', 'success');
   };
 
   const handleRenameField = (fieldId: string, name: string) => {
@@ -216,7 +264,7 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
     });
   };
 
-  // ---------- Persistência de linhas (exclusões sempre passam por `deleteItem`) ----------
+  // ---------- Persistência de linhas (exclusões sempre via `deleteItem`) ----------
 
   const createRow = (prefill?: Record<string, CellValue>, openModal = false) => {
     const now = new Date().toISOString();
@@ -231,6 +279,7 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
       tableId: table.id,
       values,
       reminderAt: null,
+      coverMediaId: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -261,6 +310,17 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
       if (r.id !== rowId) return r;
       const updated: TableRowEntity = { ...r, reminderAt, updatedAt: now };
       saveTableRow(updated).catch((err) => console.error('Erro ao salvar lembrete:', err));
+      return updated;
+    });
+    onRowsChange(nextRows);
+  };
+
+  const updateRowCover = (rowId: string, coverMediaId: string | null) => {
+    const now = new Date().toISOString();
+    const nextRows = rows.map((r) => {
+      if (r.id !== rowId) return r;
+      const updated: TableRowEntity = { ...r, coverMediaId, updatedAt: now };
+      saveTableRow(updated).catch((err) => console.error('Erro ao salvar capa do item:', err));
       return updated;
     });
     onRowsChange(nextRows);
@@ -301,28 +361,26 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
 
   const editingRow = rows.find((r) => r.id === editingRowId) || null;
   const optionsField = table.fields.find((f) => f.id === optionsFieldId) || null;
+  const effectiveEmpty =
+    searchQuery || selectedTagId ? 'Nenhum item corresponde aos filtros atuais.' : emptyMessage;
 
   return (
     <div className="stack-md">
       {/* Barra superior: alternância de visualização, busca, ordenação e ações */}
       <div className="table-toolbar">
         <div className="flex-row flex-wrap">
-          {enableCalendar && (
+          {availableViews.length > 1 && (
             <div className="segmented-control">
-              <button
-                type="button"
-                className={`segmented-btn ${viewMode === 'table' ? 'active' : ''}`}
-                onClick={() => setViewMode('table')}
-              >
-                <Table2 size={14} /> Tabela
-              </button>
-              <button
-                type="button"
-                className={`segmented-btn ${viewMode === 'calendar' ? 'active' : ''}`}
-                onClick={() => setViewMode('calendar')}
-              >
-                <CalendarIcon size={14} /> Calendário
-              </button>
+              {availableViews.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`segmented-btn ${viewMode === mode ? 'active' : ''}`}
+                  onClick={() => setViewMode(mode)}
+                >
+                  {VIEW_META[mode].icon} {VIEW_META[mode].label}
+                </button>
+              ))}
             </div>
           )}
 
@@ -382,27 +440,27 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
           <button
             type="button"
             className="btn btn-sm btn-primary"
-            onClick={() => createRow(undefined, viewMode === 'calendar')}
+            onClick={() => createRow(undefined, viewMode !== 'table')}
           >
             <Plus size={14} /> Novo item
           </button>
         </div>
       </div>
 
-      {/* Filtro rápido por tag colorida */}
-      {tagsField && (tagsField.options || []).length > 0 && (
+      {/* Filtro rápido por tag ou status colorido */}
+      {filterChipField && (filterChipField.options || []).length > 0 && (
         <div className="flex-row flex-wrap" style={{ gap: 6 }}>
           <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
-            Filtrar por tag:
+            Filtrar ({filterChipField.name}):
           </span>
           <button
             type="button"
             className={`tag-filter-chip ${selectedTagId === null ? 'active-all' : ''}`}
             onClick={() => setSelectedTagId(null)}
           >
-            Todas ({rows.length})
+            Todos ({rows.length})
           </button>
-          {(tagsField.options || []).map((opt) => {
+          {(filterChipField.options || []).map((opt) => {
             const active = selectedTagId === opt.id;
             return (
               <button
@@ -424,18 +482,14 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
         </div>
       )}
 
-      {/* Visualização ativa (Tabela ou Calendário mensal) */}
-      {viewMode === 'table' || !enableCalendar ? (
+      {/* Visualização ativa */}
+      {viewMode === 'table' && (
         <TableView
           fields={table.fields}
           rows={visibleRows}
           sort={sort}
           enableReminders={enableReminders}
-          emptyMessage={
-            searchQuery || selectedTagId
-              ? 'Nenhum item corresponde aos filtros atuais.'
-              : emptyMessage
-          }
+          emptyMessage={effectiveEmpty}
           onToggleSort={handleToggleSort}
           onRenameField={handleRenameField}
           onDeleteField={handleDeleteField}
@@ -446,7 +500,9 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
           onEditRow={(rowId) => setEditingRowId(rowId)}
           onDeleteRow={handleDeleteRow}
         />
-      ) : (
+      )}
+
+      {viewMode === 'calendar' && (
         <CalendarView
           fields={table.fields}
           rows={visibleRows}
@@ -454,6 +510,33 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
             createRow(dateField ? { [dateField.id]: isoDate } : undefined, true)
           }
           onSelectRow={(rowId) => setEditingRowId(rowId)}
+        />
+      )}
+
+      {viewMode === 'gallery' && (
+        <GalleryView
+          fields={table.fields}
+          rows={visibleRows}
+          emptyMessage={effectiveEmpty}
+          onSelectRow={(rowId) => setEditingRowId(rowId)}
+          onDeleteRow={handleDeleteRow}
+          onCreateRow={() => createRow(undefined, true)}
+        />
+      )}
+
+      {viewMode === 'kanban' && (
+        <KanbanView
+          fields={table.fields}
+          rows={visibleRows}
+          onSelectRow={(rowId) => setEditingRowId(rowId)}
+          onDeleteRow={handleDeleteRow}
+          onMoveRowStatus={(rowId, statusFieldId, nextOptId) =>
+            updateRowCell(rowId, statusFieldId, nextOptId)
+          }
+          onCreateRowWithStatus={(statusFieldId, optionId) =>
+            createRow({ [statusFieldId]: optionId }, true)
+          }
+          onCreateDefaultStatusField={handleCreateDefaultStatusField}
         />
       )}
 
@@ -681,10 +764,12 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
         row={editingRow}
         fields={table.fields}
         enableReminders={enableReminders}
+        enableItemCover={enableItemCover}
         onClose={() => setEditingRowId(null)}
         onUpdateCell={updateRowCell}
         onToggleTag={toggleTagInRow}
         onUpdateReminder={updateRowReminder}
+        onUpdateCover={updateRowCover}
         onDeleteRow={handleDeleteRow}
       />
     </div>

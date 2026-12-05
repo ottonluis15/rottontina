@@ -55,7 +55,13 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] **VIDA EM RESUMO** (blocos livres com imagens + painel com Objetivos, Humor/Energia, Hábitos e espaço reservado para Finanças)
 - [x] Exclusões de campos, reflexões, itens e cápsulas passando por `deleteItem`
 
+## Etapa 7 (`v1.7.0`) — Seção Hobbies com Templates, Galeria e Kanban ✅
+- [x] Seção **Hobbies** no final da Página Inicial, na rota dedicada e listada na sidebar
+- [x] Botão **"+ Adicionar novo hobby"** com 6 templates prontos (Livros, Filmes/Séries, Jogos, Treino, Estudos e Em branco)
+- [x] Páginas de hobby com nome/ícone editáveis, capa opcional (`CoverBanner`), notas (`RichBlockEditor`) e múltiplas tabelas personalizáveis
+- [x] Reaproveitamento integral de `DataTableWorkspace` estendido com **Galeria** (cards com capa) e **Kanban** (colunas por status com drag-and-drop e controles mobile), mantendo busca, filtros e ordenação
+- [x] Exclusões de hobbies, tabelas e itens passando pelo serviço central `deleteItem`
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 7 (`v1.7.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis reusando `DataTableWorkspace`, templates e visualizações)
 - [ ] **Etapa 8 (`v1.8.0`):** Seção **Finanças** (Lista de compras, Calculadora mensal, integração com **Chaos Control** e preenchimento do resumo financeiro em VIDA EM RESUMO)
 - [ ] **Etapa 9 (`v1.9.0`):** Personalização avançada, Importar/Exportar backup versionado, Lixeira ativa e empacotamento final

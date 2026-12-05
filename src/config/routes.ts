@@ -82,9 +82,9 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   hobbies: {
     key: 'hobbies',
     title: 'Hobbies',
-    subtitle: 'Páginas próprias para cada hobby com capa e tabelas personalizáveis.',
+    subtitle: 'Páginas próprias com templates prontos, capa e tabelas em Tabela, Galeria e Kanban.',
     group: 'geral',
-    plannedStage: 'Próximas etapas',
+    plannedStage: 'Etapa 7',
   },
   settings: {
     key: 'settings',

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
 import { DataTableWorkspace } from '../components/data-table/DataTableWorkspace';
+import { HobbiesGridSection } from '../components/hobbies/HobbiesGridSection';
 import { ensureUpcomingTable } from '../services/tableService';
 import { useApp } from '../store/AppContext';
 import type { TableRowEntity, TableSchemaRecord } from '../types';
@@ -54,7 +55,7 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 6</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 7</span>
       </div>
 
       {/* 1. Cards de acesso às três seções principais */}
@@ -208,6 +209,9 @@ export const HomePage: React.FC = () => {
           />
         )}
       </section>
+
+      {/* 3. Seção Hobbies no final da Página Inicial */}
+      <HobbiesGridSection showHeading />
     </div>
   );
 };

@@ -17,6 +17,10 @@ interface AppContextValue {
   dbMeta: DatabaseMeta | null;
   route: RouteKey;
   setRoute: (next: RouteKey) => void;
+  activeHobbyId: string | null;
+  openHobby: (hobbyId: string | null) => void;
+  hobbiesRevision: number;
+  bumpHobbiesRevision: () => void;
   theme: ThemeConfig;
   updateTheme: (patch: Partial<ThemeConfig>) => void;
   resetTheme: () => Promise<void>;
@@ -51,8 +55,28 @@ export function sanitizeHexColor(color: string, fallback: string): string {
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [ready, setReady] = useState(false);
   const [dbMeta, setDbMeta] = useState<DatabaseMeta | null>(null);
-  const [route, setRoute] = useState<RouteKey>('home');
+  const [route, setRouteState] = useState<RouteKey>('home');
+  const [activeHobbyId, setActiveHobbyId] = useState<string | null>(null);
+  const [hobbiesRevision, setHobbiesRevision] = useState(0);
   const [theme, setTheme] = useState<ThemeConfig>(DEFAULT_THEME);
+
+  const setRoute = useCallback((next: RouteKey) => {
+    setRouteState(next);
+    if (next !== 'hobbies') {
+      setActiveHobbyId(null);
+    }
+  }, []);
+
+  const openHobby = useCallback((hobbyId: string | null) => {
+    setActiveHobbyId(hobbyId);
+    if (hobbyId) {
+      setRouteState('hobbies');
+    }
+  }, []);
+
+  const bumpHobbiesRevision = useCallback(() => {
+    setHobbiesRevision((r) => r + 1);
+  }, []);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [confirmState, setConfirmState] = useState<{
     options: ConfirmOptions;
@@ -177,6 +201,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         dbMeta,
         route,
         setRoute,
+        activeHobbyId,
+        openHobby,
+        hobbiesRevision,
+        bumpHobbiesRevision,
         theme,
         updateTheme,
         resetTheme,

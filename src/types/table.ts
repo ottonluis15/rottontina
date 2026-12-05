@@ -36,9 +36,11 @@ export interface TableRowEntity extends EntityBase {
   values: Record<string, CellValue>;
   /** Data e hora opcional de lembrete em formato ISO local (`YYYY-MM-DDTHH:mm`) */
   reminderAt: string | null;
+  /** Imagem ou GIF de capa opcional do item (usado na Galeria e no Kanban dos Hobbies) */
+  coverMediaId?: string | null;
 }
 
-export type TableViewMode = 'table' | 'calendar';
+export type TableViewMode = 'table' | 'calendar' | 'gallery' | 'kanban';
 
 export type SortDirection = 'asc' | 'desc';
 

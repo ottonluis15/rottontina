@@ -5,6 +5,25 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.7.0] - 2026-12-05
+
+### Adicionado
+
+- **Seção Hobbies** no final da Página Inicial (`HobbiesGridSection`) e na rota dedicada **Hobbies** (`HobbiesPage` + `HobbyDetailPage`), com listagem direta na sidebar.
+- Modal **"+ Adicionar novo hobby"** (`NewHobbyModal`) com **6 templates prontos**: **Livros**, **Filmes e Séries**, **Jogos**, **Treino**, **Estudos** e **Em branco** (com personalização de nome e ícone antes de criar).
+- Páginas individuais de hobby com nome e emoji editáveis, capa opcional local (`CoverBanner`), **várias tabelas personalizáveis por hobby** (criar, renomear e excluir via `deleteItem`) e bloco livre de notas/imagens/GIFs (`RichBlockEditor`).
+- **Visualizações Galeria e Kanban** adicionadas diretamente aos componentes genéricos da Etapa 2 (`GalleryView`, `KanbanView`, `RowEditModal` com capa de card e `DataTableWorkspace` com `enabledViews`), sem duplicação de código — com busca, filtro por tag/status, ordenação, drag-and-drop e botões rápidos para mover colunas no Kanban.
+
+### Alterado
+
+- Versão atualizada para `1.7.0` em `package.json`, `android/app/build.gradle`, `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+- `TableRowEntity` estendido com `coverMediaId` opcional para suportar capas de cards na Galeria e no Kanban.
+- `AppContext` e `Layout` atualizados para navegação direta entre hobbies e sincronização em tempo real na sidebar.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.6.0] - 2026-12-05
 
 ### Adicionado

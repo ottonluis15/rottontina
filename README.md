@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.6.0`
+**Versão atual:** `v1.7.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, vida, diário, hobbies e finanças — 100% em português do Brasil, sem conta e sem servidor.
 
@@ -15,14 +15,15 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Funcionalidades prontas (`v1.6.0`)
+## Funcionalidades prontas (`v1.7.0`)
 
 - Arquitetura multiplataforma base (PWA + Electron + Capacitor Android).
 - Banco local IndexedDB com `schemaVersion`, repositórios genéricos tipados e armazenamento binário local (`media`) para imagens e GIFs.
 - Serviço central `deleteItem` com diálogo de confirmação global (pronto para Lixeira futura).
 - Sistema de tema via CSS variables (padrão escuro `#191919` / `#f0efed` + cor de destaque personalizável e botão restaurar padrão).
 - Navegação responsiva com **Modo Foco / Pomodoro** discreto na barra superior e em card flutuante (tempos configuráveis, vínculo à Rotina diária ou Planejamento semanal, aviso sonoro offline e alerta visual).
-- Página inicial com os cards de acesso (**Dia a Dia**, **Vida**, **Finanças**) e a tabela **"O que vem por aí"** (Tabela + Calendário mensal, campos personalizáveis, busca, filtro por tag, ordenação e lembrete opcional).
+- Página inicial com os cards de acesso (**Dia a Dia**, **Vida**, **Finanças**), tabela **"O que vem por aí"** (Tabela + Calendário mensal, campos personalizáveis, busca, filtro por tag, ordenação e lembrete opcional) e seção **Hobbies**.
+- **Hobbies:** 6 templates prontos (**Livros**, **Filmes/Séries**, **Jogos**, **Treino**, **Estudos** e **Em branco**), capa local, notas com imagens/GIFs e múltiplas tabelas personalizáveis reutilizando a engine genérica com 3 visualizações (**Tabela**, **Galeria** com capa e **Kanban** por status com drag-and-drop).
 - **Dia a Dia:** **Planejamento semanal** (7 dias em 2 linhas, navegação entre semanas, arquivamento em 1 clique + Histórico, tarefas recorrentes e aba Rotina), **Hábitos** (Rotina diária colorida + Rastreador com mapa de calor estilo GitHub, *streak* e recorde) e **Diário** (página por dia, Humor/Energia 1–5, prompts guiados editáveis e editor rico com imagens/GIFs).
 - **Vida:** **Objetivos para o ano** (campos personalizáveis com checkbox e progresso), **Reflexão mensal** (perguntas editáveis + gráfico automático de Humor e Energia), **Antes de morrer** (memórias com foto/GIF e Galeria/Linha do tempo), **Cápsula do tempo** (lacrada até a data de desbloqueio) e **VIDA EM RESUMO** (painel integrado + blocos livres).
 - Tela de Configurações exibindo a versão atual do aplicativo e o estado do banco local.

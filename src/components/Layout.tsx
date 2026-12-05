@@ -20,9 +20,10 @@ import {
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
 import { ROUTES } from '../config/routes';
+import { listHobbies } from '../services/hobbiesService';
 import { useApp } from '../store/AppContext';
 import { FocusTopbarButton } from './focus/FocusWidget';
-import type { RouteKey } from '../types';
+import type { HobbyEntity, RouteKey } from '../types';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -53,21 +54,41 @@ const SIDEBAR_GROUPS: Array<{ label: string; keys: RouteKey[] }> = [
 
 /** Shell responsivo: sidebar retrátil no PC e menu drawer + barra inferior no celular */
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { route, setRoute } = useApp();
+  const { route, setRoute, activeHobbyId, openHobby, hobbiesRevision } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarHobbies, setSidebarHobbies] = useState<HobbyEntity[]>([]);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    let active = true;
+    listHobbies()
+      .then((list) => {
+        if (active) setSidebarHobbies(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [hobbiesRevision]);
+
+  useEffect(() => {
     if (mainRef.current) mainRef.current.scrollTop = 0;
-  }, [route]);
+  }, [route, activeHobbyId]);
 
   const navigate = (next: RouteKey) => {
+    if (next === 'hobbies') openHobby(null);
     setRoute(next);
     setMobileMenuOpen(false);
   };
 
-  const currentRouteDef = ROUTES[route];
+  const activeHobbyObj = activeHobbyId
+    ? sidebarHobbies.find((h) => h.id === activeHobbyId)
+    : null;
+  const currentTitle =
+    route === 'hobbies' && activeHobbyObj
+      ? `${activeHobbyObj.icon} ${activeHobbyObj.name}`
+      : ROUTES[route].title;
 
   return (
     <div className="app-shell">
@@ -120,13 +141,33 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <button
                   key={key}
                   type="button"
-                  className={`nav-item ${route === key ? 'active' : ''}`}
+                  className={`nav-item ${
+                    route === key && (key !== 'hobbies' || !activeHobbyId) ? 'active' : ''
+                  }`}
                   onClick={() => navigate(key)}
                 >
                   {NAV_ICONS[key]}
                   <span className="nav-truncate">{ROUTES[key].title}</span>
                 </button>
               ))}
+              {group.label === 'Pessoal' &&
+                sidebarHobbies.map((hobby) => (
+                  <button
+                    key={hobby.id}
+                    type="button"
+                    className={`nav-item ${
+                      route === 'hobbies' && activeHobbyId === hobby.id ? 'active' : ''
+                    }`}
+                    style={{ paddingLeft: 24 }}
+                    onClick={() => {
+                      openHobby(hobby.id);
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    <span style={{ fontSize: '0.92rem' }}>{hobby.icon || '✨'}</span>
+                    <span className="nav-truncate">{hobby.name}</span>
+                  </button>
+                ))}
             </div>
           ))}
         </nav>
@@ -162,7 +203,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             >
               {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <Menu size={18} />}
             </button>
-            <span className="topbar-title">{currentRouteDef.title}</span>
+            <span className="topbar-title">{currentTitle}</span>
           </div>
 
           <div className="topbar-actions">
