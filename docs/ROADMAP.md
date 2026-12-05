@@ -13,8 +13,17 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Configuração PWA básica (`manifest.webmanifest` + `sw.js`)
 - [x] Criação dos documentos vivos (`README.md`, `CHANGELOG.md`, `docs/ROADMAP.md`)
 
+## Etapa 2 (`v1.2.0`) — Tabela Reutilizável e "O que vem por aí" ✅
+- [x] Modelos genéricos (`src/types/table.ts`) e serviço de repositórios (`tables` e `table_rows`)
+- [x] Componentes reutilizáveis: `DataTableWorkspace`, `TableView`, `CalendarView`, `CellEditor` e `RowEditModal`
+- [x] Tabela **"O que vem por aí"** abaixo dos cards na Página Inicial com alternância Tabela / Calendário mensal
+- [x] Campos padrão (`Name`, `Date`, `Tags` múltiplas e coloridas) + criação/renomeação/exclusão de novos campos (`texto`, `número`, `data`, `seleção`, `tags`, `checkbox`, `link`)
+- [x] Filtro por tag, ordenação (data, nome, número, checkbox) e busca instantânea
+- [x] Criação de item ao clicar em qualquer dia do calendário com sincronização imediata
+- [x] Campo opcional de data/hora de lembrete salvo localmente por item
+- [x] Exclusões de itens passando pelo serviço central `deleteItem`
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 2 (`v1.2.0`):** Tabela reutilizável editável + campos personalizáveis + **"O que vem por aí"** (Tabela + Calendário mensal sincronizados)
 - [ ] **Etapa 3 (`v1.3.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis e visualizações)
 - [ ] **Etapa 4 (`v1.4.0`):** **Dia a Dia** — Planejamento semanal (7 dias em 2 linhas + aba Rotina) e **Hábitos** (Rotina diária colorida + múltiplas tabelas + rastreador)
 - [ ] **Etapa 5 (`v1.5.0`):** **Diário** (página por dia, editor rico em blocos, imagens e GIFs locais)

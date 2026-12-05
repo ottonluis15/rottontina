@@ -5,6 +5,28 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.2.0] - 2026-12-05
+
+### Adicionado
+
+- Arquitetura reutilizável de tabelas dinâmicas (`DataTableWorkspace`, `TableView`, `CalendarView`, `CellEditor` e `RowEditModal`) pronta para ser reutilizada nos Hobbies.
+- Tabela **"O que vem por aí"** na Página Inicial (abaixo dos cards) com alternância sincronizada entre **Tabela** e **Calendário mensal**.
+- Campos padrão `Name`, `Date` e `Tags` (múltiplas opções coloridas com gerenciador de cores e nomes).
+- Criação de novos campos personalizáveis dos tipos `Texto`, `Número`, `Data`, `Seleção`, `Tags coloridas`, `Checkbox` e `Link`, com renomeação inline e exclusão com confirmação.
+- Busca instantânea em todos os campos, filtro rápido por tag colorida e ordenação (crescente/decrescente) por data, nome, número ou checkbox.
+- Criação de item diretamente ao clicar em qualquer dia do Calendário mensal, além de faixa para itens sem data definida.
+- Campo opcional de data e hora de lembrete (`reminderAt`) salvo localmente por item (preparado para notificações futuras).
+- Camada de persistência `tableService` usando os repositórios genéricos (`tables` e `table_rows`), com toda exclusão de item passando pelo serviço central `deleteItem`.
+
+### Alterado
+
+- Versão atualizada para `1.2.0` em `package.json`, `android/app/build.gradle`, `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+- Página Inicial (`HomePage.tsx`) atualizada para exibir **"O que vem por aí"** abaixo dos cards de acesso.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.1.0] - 2026-12-05
 
 ### Adicionado

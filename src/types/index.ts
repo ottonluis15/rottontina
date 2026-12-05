@@ -87,3 +87,5 @@ declare global {
     };
   }
 }
+
+export * from './table';

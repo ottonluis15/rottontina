@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.1.0`
+**Versão atual:** `v1.2.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, vida, diário, hobbies e finanças — 100% em português do Brasil, sem conta e sem servidor.
 
@@ -15,14 +15,15 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Funcionalidades prontas (`v1.1.0`)
+## Funcionalidades prontas (`v1.2.0`)
 
 - Arquitetura multiplataforma base (PWA + Electron + Capacitor Android).
 - Banco local IndexedDB com `schemaVersion` e repositórios genéricos tipados.
 - Serviço central `deleteItem` com diálogo de confirmação global (pronto para Lixeira futura).
 - Sistema de tema via CSS variables (padrão escuro `#191919` / `#f0efed` + cor de destaque personalizável e botão restaurar padrão).
 - Navegação responsiva (sidebar retrátil no PC; menu lateral retrátil + navegação inferior no celular) com rotas de todas as seções.
-- Página inicial com os cards de acesso: **Dia a Dia**, **Vida** e **Finanças**.
+- Página inicial com os cards de acesso (**Dia a Dia**, **Vida**, **Finanças**) e a tabela **"O que vem por aí"** (alternância **Tabela** / **Calendário mensal**, campos padrão `Name`, `Date`, `Tags`, criação/renomeação/exclusão de campos, busca, filtro por tag, ordenação e data/hora de lembrete opcional).
+- Componentes genéricos de tabela e calendário reutilizáveis prontos para a seção **Hobbies**.
 - Tela de Configurações exibindo a versão atual do aplicativo e o estado do banco local.
 
 Acompanhe o plano completo de entregas em [docs/ROADMAP.md](docs/ROADMAP.md) e o histórico de versões em [CHANGELOG.md](CHANGELOG.md).

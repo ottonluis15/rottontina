@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -15,10 +15,34 @@ import {
   Wallet,
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
+import { DataTableWorkspace } from '../components/data-table/DataTableWorkspace';
+import { ensureUpcomingTable } from '../services/tableService';
 import { useApp } from '../store/AppContext';
+import type { TableRowEntity, TableSchemaRecord } from '../types';
 
 export const HomePage: React.FC = () => {
   const { setRoute } = useApp();
+  const [upcomingTable, setUpcomingTable] = useState<TableSchemaRecord | null>(null);
+  const [upcomingRows, setUpcomingRows] = useState<TableRowEntity[]>([]);
+  const [loadingTable, setLoadingTable] = useState(true);
+
+  // Carrega (ou inicializa) a tabela "O que vem por aí" diretamente do repositório local
+  useEffect(() => {
+    let active = true;
+    ensureUpcomingTable()
+      .then(({ table, rows }) => {
+        if (!active) return;
+        setUpcomingTable(table);
+        setUpcomingRows(rows);
+      })
+      .catch((err) => console.error('Erro ao carregar "O que vem por aí":', err))
+      .finally(() => {
+        if (active) setLoadingTable(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="page-container page-enter stack-lg">
@@ -29,10 +53,10 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 1</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 2</span>
       </div>
 
-      {/* Cards de acesso às três seções principais */}
+      {/* 1. Cards de acesso às três seções principais */}
       <section className="home-sections-grid" aria-label="Acesso às seções">
         {/* Card Dia a Dia */}
         <div className="section-hub-card hub-indigo">
@@ -150,6 +174,32 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
         </div>
+      </section>
+
+      {/* 2. Tabela "O que vem por aí" (Tabela + Calendário mensal sincronizados) */}
+      <section className="card stack-md" aria-label="O que vem por aí" style={{ padding: 20 }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: '1.22rem' }}>O que vem por aí</h2>
+          <p className="muted" style={{ margin: '3px 0 0', fontSize: '0.86rem' }}>
+            Eventos, compromissos e lembretes sincronizados entre Tabela editável e Calendário mensal.
+          </p>
+        </div>
+
+        {loadingTable || !upcomingTable ? (
+          <div className="placeholder-box" style={{ padding: 28 }}>
+            <span className="muted">Carregando tabela local...</span>
+          </div>
+        ) : (
+          <DataTableWorkspace
+            table={upcomingTable}
+            rows={upcomingRows}
+            onTableChange={setUpcomingTable}
+            onRowsChange={setUpcomingRows}
+            enableCalendar
+            enableReminders
+            emptyMessage="Nenhum item cadastrado ainda. Clique em '+ Novo item' ou selecione um dia no calendário."
+          />
+        )}
       </section>
     </div>
   );
