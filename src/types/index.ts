@@ -10,6 +10,7 @@ export type RouteKey =
   | 'goals'
   | 'reflection'
   | 'bucket'
+  | 'capsules'
   | 'life-summary'
   | 'shopping'
   | 'calculator'
@@ -92,3 +93,4 @@ export * from './table';
 export * from './weekly';
 export * from './habits';
 export * from './diary';
+export * from './life';

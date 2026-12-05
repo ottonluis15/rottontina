@@ -47,8 +47,15 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Botão **"Me dê uma pergunta"** com prompts guiados editáveis em português
 - [x] Componentes reutilizáveis `RichBlockEditor`, `CoverBanner` e `mediaService` (imagens e GIFs locais no IndexedDB)
 
+## Etapa 6 (`v1.6.0`) — Seção Vida Completa ✅
+- [x] **Objetivos para o ano** (campos padrão Hobbies, Viagens, Relacionamento, Saúde, Financeiro; CRUD de campos e lista com checkbox)
+- [x] **Reflexão mensal** (página por mês, perguntas editáveis + gráfico automático de Humor e Energia do Diário)
+- [x] **Antes de morrer** (checkbox, data opcional, anexo de foto/GIF local ao concluir + Galeria / Linha do tempo de memórias)
+- [x] **Cápsula do tempo** (lacrada até a data de desbloqueio; leitura após a data)
+- [x] **VIDA EM RESUMO** (blocos livres com imagens + painel com Objetivos, Humor/Energia, Hábitos e espaço reservado para Finanças)
+- [x] Exclusões de campos, reflexões, itens e cápsulas passando por `deleteItem`
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 6 (`v1.6.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis reusando `DataTableWorkspace`)
-- [ ] **Etapa 7 (`v1.7.0`):** Seção **Vida** (Objetivos do ano, Reflexão mensal, Antes de morrer e VIDA EM RESUMO)
-- [ ] **Etapa 8 (`v1.8.0`):** Seção **Finanças** (Lista de compras, Calculadora mensal e integração com **Chaos Control**)
+- [ ] **Etapa 7 (`v1.7.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis reusando `DataTableWorkspace`, templates e visualizações)
+- [ ] **Etapa 8 (`v1.8.0`):** Seção **Finanças** (Lista de compras, Calculadora mensal, integração com **Chaos Control** e preenchimento do resumo financeiro em VIDA EM RESUMO)
 - [ ] **Etapa 9 (`v1.9.0`):** Personalização avançada, Importar/Exportar backup versionado, Lixeira ativa e empacotamento final

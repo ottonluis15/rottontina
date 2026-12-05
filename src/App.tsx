@@ -10,6 +10,11 @@ import { SettingsPage } from './pages/SettingsPage';
 import { WeeklyPlanPage } from './pages/WeeklyPlanPage';
 import { HabitsPage } from './pages/HabitsPage';
 import { DiaryPage } from './pages/DiaryPage';
+import { YearGoalsPage } from './pages/YearGoalsPage';
+import { MonthlyReflectionPage } from './pages/MonthlyReflectionPage';
+import { BucketListPage } from './pages/BucketListPage';
+import { TimeCapsulePage } from './pages/TimeCapsulePage';
+import { LifeSummaryPage } from './pages/LifeSummaryPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
 const AppRouter: React.FC = () => {
@@ -35,6 +40,11 @@ const AppRouter: React.FC = () => {
     if (route === 'weekly') return <WeeklyPlanPage />;
     if (route === 'habits') return <HabitsPage />;
     if (route === 'diary') return <DiaryPage />;
+    if (route === 'goals') return <YearGoalsPage />;
+    if (route === 'reflection') return <MonthlyReflectionPage />;
+    if (route === 'bucket') return <BucketListPage />;
+    if (route === 'capsules') return <TimeCapsulePage />;
+    if (route === 'life-summary') return <LifeSummaryPage />;
     if (route === 'settings') return <SettingsPage />;
     return <SectionPlaceholderPage routeKey={route} />;
   };

@@ -398,7 +398,8 @@ input:focus-visible {
 }
 
 .input,
-.select {
+.select,
+.textarea {
   width: 100%;
   padding: 8px 11px;
   border-radius: var(--radius-sm);
@@ -409,8 +410,15 @@ input:focus-visible {
 }
 
 .input:focus,
-.select:focus {
+.select:focus,
+.textarea:focus {
   border-color: var(--accent);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 92px;
+  line-height: 1.6;
 }
 
 .select option {
@@ -1791,6 +1799,186 @@ input:focus-visible {
     width: auto;
     bottom: calc(var(--bottom-nav-height) + 12px);
   }
+}
+
+/* ---------- Seção Vida: Objetivos, Gráfico Humor/Energia, Memórias e Cápsulas (Etapa 6) ---------- */
+
+.goals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.stat-card.clickable {
+  cursor: pointer;
+}
+
+.stat-card.clickable:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.stat-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin-top: 5px;
+  letter-spacing: -0.02em;
+}
+
+.mood-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mood-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.memory-inline-thumb {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+
+.memory-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-left: 24px;
+}
+
+.memory-timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--border-strong);
+}
+
+.memory-timeline-item {
+  position: relative;
+}
+
+.memory-timeline-dot {
+  position: absolute;
+  left: -22px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--accent);
+  border: 2px solid var(--bg-base);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.memory-card-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  display: block;
+}
+
+.memory-placeholder {
+  height: 110px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 50%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.capsules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.capsule-card.is-unlocked {
+  border-color: color-mix(in srgb, var(--success) 48%, var(--border-subtle));
+}
+
+.capsule-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.capsule-status-pill.locked {
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: #fbbf24;
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+.capsule-status-pill.unlocked {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: #34d399;
+  border: 1px solid color-mix(in srgb, var(--success) 38%, transparent);
+}
+
+.capsule-sealed-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: color-mix(in srgb, var(--bg-base) 56%, transparent);
+}
+
+.capsule-letter-body {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-base) 54%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.finance-reserved-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed color-mix(in srgb, #f59e0b 40%, var(--border-subtle));
+  background: color-mix(in srgb, #f59e0b 6%, var(--bg-surface));
 }
 
 /* ---------- Placeholder das Seções (Etapa 1) ---------- */

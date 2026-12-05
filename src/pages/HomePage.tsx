@@ -7,6 +7,7 @@ import {
   CheckSquare,
   Clock,
   Compass,
+  Hourglass,
   Palette,
   ShoppingCart,
   Sparkles,
@@ -53,7 +54,7 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 5</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 6</span>
       </div>
 
       {/* 1. Cards de acesso às três seções principais */}
@@ -126,6 +127,12 @@ export const HomePage: React.FC = () => {
             <button type="button" className="hub-link-btn" onClick={() => setRoute('bucket')}>
               <span className="flex-row">
                 <CheckSquare size={15} /> Antes de morrer
+              </span>
+              <ArrowRight size={14} className="muted" />
+            </button>
+            <button type="button" className="hub-link-btn" onClick={() => setRoute('capsules')}>
+              <span className="flex-row">
+                <Hourglass size={15} /> Cápsula do tempo
               </span>
               <ArrowRight size={14} className="muted" />
             </button>

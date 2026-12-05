@@ -5,6 +5,26 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.6.0] - 2026-12-05
+
+### Adicionado
+
+- **Objetivos para o ano** (`YearGoalsPage` + `goal_fields`): campos padrão editáveis (**Hobbies**, **Viagens**, **Relacionamento**, **Saúde**, **Financeiro**), adição/renomeação/troca de cor/exclusão de campos (via `deleteItem`), lista de objetivos com checkbox, seletor de ano e barras de progresso por área e geral.
+- **Reflexão mensal** (`MonthlyReflectionPage` + `monthly_reflections`): uma página por mês com navegação entre meses, perguntas padrão editáveis (*O que foi bom*, *O que aprendi*, *O que melhorar*, *Metas do próximo mês*) e **gráfico automático de Humor e Energia do mês** alimentado pelo Diário.
+- **Gráfico reutilizável de Humor e Energia** (`MoodEnergyChart` em SVG leve e offline), exibindo médias mensais/recentes e pontos por dia.
+- **Antes de morrer** (`BucketListPage` + `bucket_list`): lista com checkbox, nota e data de conclusão opcional, anexo de **foto ou GIF local** ao concluir e visualização em **Galeria / Linha do tempo de memórias realizadas**.
+- **Cápsula do tempo** (`TimeCapsulePage` + `time_capsules`): nova rota no grupo **Vida** (Sidebar e card Vida na Home) para cartas/notas com data de desbloqueio — antes da data fica lacrada (exibindo apenas título, data e contagem regressiva) e pode ser aberta a partir da data escolhida.
+- **VIDA EM RESUMO** (`LifeSummaryPage`): capa opcional, editor livre em blocos com imagens/GIFs (`RichBlockEditor`), painel integrado com progresso dos **Objetivos do ano**, gráfico de **Humor e Energia**, resumo de **Hábitos** (hoje, sequência atual e recorde) e espaço reservado para o futuro **Resumo financeiro**.
+
+### Alterado
+
+- Versão atualizada para `1.6.0` em `package.json`, `android/app/build.gradle`, `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+- Sidebar (`Layout.tsx`) e card **Vida** na Página Inicial (`HomePage.tsx`) atualizados com a nova rota **Cápsula do tempo**.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.5.0] - 2026-12-05
 
 ### Adicionado
