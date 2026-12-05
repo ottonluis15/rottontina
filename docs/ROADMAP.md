@@ -23,11 +23,18 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Campo opcional de data/hora de lembrete salvo localmente por item
 - [x] Exclusões de itens passando pelo serviço central `deleteItem`
 
+## Etapa 3 (`v1.3.0`) — Dia a Dia: Planejamento Semanal ✅
+- [x] Quadro dos 7 dias em duas linhas com cards amplos, datas e destaque do dia atual
+- [x] Adicionar, editar inline, concluir (checkbox) e excluir tarefas via `deleteItem`
+- [x] Navegação entre semanas (anterior / atual / próxima) com progresso semanal
+- [x] Botão **"Arquivar semana"** em 1 clique e tela de **Histórico** das semanas arquivadas
+- [x] **Tarefas recorrentes** ("repetir toda semana" com seleção de dias e geração automática nas próximas semanas)
+- [x] Aba **"Rotina"** integrada com link/placeholder para a próxima etapa
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 3 (`v1.3.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis e visualizações)
-- [ ] **Etapa 4 (`v1.4.0`):** **Dia a Dia** — Planejamento semanal (7 dias em 2 linhas + aba Rotina) e **Hábitos** (Rotina diária colorida + múltiplas tabelas + rastreador)
-- [ ] **Etapa 5 (`v1.5.0`):** **Diário** (página por dia, editor rico em blocos, imagens e GIFs locais)
-- [ ] **Etapa 6 (`v1.6.0`):** Seção **Vida** (Objetivos do ano, Reflexão mensal, Antes de morrer e VIDA EM RESUMO)
-- [ ] **Etapa 7 (`v1.7.0`):** Seção **Finanças** (Lista de compras, Calculadora mensal e integração nativa/fallback com **Chaos Control**)
-- [ ] **Etapa 8 (`v1.8.0`):** Personalização completa de aparência (fonte, tamanho, papel de parede), Importar/Exportar backup versionado e Lixeira ativa
-- [ ] **Etapa 9 (`v1.9.0`):** Polimento final, testes, empacotamento Android (`.apk`) e instalador Desktop
+- [ ] **Etapa 4 (`v1.4.0`):** **Dia a Dia → Hábitos** (Rotina diária colorida por categoria, múltiplas tabelas, preenchimento rápido + rastreador de hábitos)
+- [ ] **Etapa 5 (`v1.5.0`):** **Dia a Dia → Diário** (página por dia, editor rico em blocos, imagens e GIFs locais)
+- [ ] **Etapa 6 (`v1.6.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis reusando `DataTableWorkspace`)
+- [ ] **Etapa 7 (`v1.7.0`):** Seção **Vida** (Objetivos do ano, Reflexão mensal, Antes de morrer e VIDA EM RESUMO)
+- [ ] **Etapa 8 (`v1.8.0`):** Seção **Finanças** (Lista de compras, Calculadora mensal e integração com **Chaos Control**)
+- [ ] **Etapa 9 (`v1.9.0`):** Personalização avançada, Importar/Exportar backup versionado, Lixeira ativa e empacotamento final

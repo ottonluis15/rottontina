@@ -5,6 +5,26 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.3.0] - 2026-12-05
+
+### Adicionado
+
+- Seção **Dia a Dia → Planejamento semanal** (`WeeklyPlanPage`) com quadro de 7 dias organizado em duas linhas com cards amplos (Segunda a Quinta / Sexta a Domingo), datas por dia, destaque automático de **Hoje** e barra de progresso da semana.
+- CRUD completo de tarefas por dia (adicionar, editar inline, concluir via checkbox e remover passando pelo serviço central `deleteItem`).
+- Navegação entre semanas (**anterior**, **atual** e **próxima**) com exibição do intervalo completo (`dd/mm/aaaa – dd/mm/aaaa`).
+- Botão **"Arquivar semana"** com um clique, salvando snapshot na coleção `weekly_archives`, acompanhado da aba/tela **Histórico** (`WeeklyHistoryView`) para consultar e gerenciar semanas arquivadas.
+- **Tarefas recorrentes** (`RecurringTasksModal` + `weekly_recurring`): opção "repetir toda semana" com seleção livre dos dias (atalhos Seg–Sex e Todos), gerando automaticamente as tarefas na semana atual e nas semanas seguintes sem duplicar nem recriar ocorrências já removidas.
+- Aba **"Rotina"** dentro do Planejamento semanal com link direto para a seção **Hábitos** (onde a Rotina diária entrará na próxima etapa).
+
+### Alterado
+
+- Versão atualizada para `1.3.0` em `package.json`, `android/app/build.gradle`, `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+- Roteamento principal (`App.tsx`) conectado ao componente real `WeeklyPlanPage`.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.2.0] - 2026-12-05
 
 ### Adicionado

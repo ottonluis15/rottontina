@@ -296,6 +296,10 @@ input:focus-visible {
   width: 100%;
 }
 
+.page-container.wide {
+  max-width: 1380px;
+}
+
 .page-container.narrow {
   max-width: 820px;
 }
@@ -879,6 +883,174 @@ input:focus-visible {
   filter: brightness(1.16);
 }
 
+/* ---------- Planejamento Semanal, Recorrências e Histórico (Etapa 3) ---------- */
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text-base) 11%, transparent);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 68%, #ffffff));
+  transition: width 0.25s ease;
+}
+
+.weekly-board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.weekly-row {
+  display: grid;
+  gap: 16px;
+}
+
+.weekly-row-top {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.weekly-row-bottom {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.weekly-column {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  min-height: 310px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.weekly-column:hover {
+  border-color: var(--border-strong);
+}
+
+.weekly-column.weekly-today {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-subtle));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent), var(--shadow-sm);
+}
+
+.weekly-column-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: 700;
+  font-size: 1.02rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.today-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.weekly-tasks {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.weekly-task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-base) 54%, transparent);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.14s ease;
+}
+
+.weekly-task-item:hover {
+  border-color: var(--border-strong);
+}
+
+.weekly-task-item.done .task-text {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.day-toggle-pill {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--bg-base) 55%, var(--bg-surface));
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.day-toggle-pill.small {
+  padding: 3px 9px;
+  font-size: 0.74rem;
+}
+
+.day-toggle-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.archive-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.archive-day-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg-base) 54%, transparent);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.archive-day-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 4px;
+}
+
+@media (max-width: 1120px) {
+  .weekly-row-top,
+  .weekly-row-bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .weekly-row-top,
+  .weekly-row-bottom {
+    grid-template-columns: 1fr;
+  }
+  .weekly-column {
+    min-height: 220px;
+  }
+}
+
 /* ---------- Placeholder das Seções (Etapa 1) ---------- */
 
 .placeholder-box {
@@ -905,11 +1077,17 @@ input:focus-visible {
 .modal-box {
   width: 100%;
   max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
   background: var(--bg-surface-2);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: var(--shadow-lg);
+}
+
+.modal-box.modal-wide {
+  max-width: 620px;
 }
 
 .modal-title {

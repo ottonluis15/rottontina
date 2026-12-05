@@ -89,3 +89,4 @@ declare global {
 }
 
 export * from './table';
+export * from './weekly';

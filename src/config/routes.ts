@@ -12,9 +12,9 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   weekly: {
     key: 'weekly',
     title: 'Planejamento semanal',
-    subtitle: 'Quadro dos 7 dias da semana para organizar e concluir suas tarefas.',
+    subtitle: 'Quadro dos 7 dias da semana com navegação, tarefas recorrentes, histórico e aba Rotina.',
     group: 'dia-a-dia',
-    plannedStage: 'Próximas etapas',
+    plannedStage: 'Etapa 3',
   },
   habits: {
     key: 'habits',

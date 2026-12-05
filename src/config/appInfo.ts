@@ -3,7 +3,7 @@ import type { ThemeConfig } from '../types';
 export const APP_NAME = 'Rottontina';
 
 // Versão sincronizada automaticamente com o package.json via Vite
-export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.0';
+export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.3.0';
 
 // Versão estrutural do esquema local no IndexedDB (usada para migrações futuras)
 export const SCHEMA_VERSION = 1;
