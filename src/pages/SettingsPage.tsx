@@ -1,11 +1,77 @@
-import React from 'react';
-import { Database, Info, Palette, RotateCcw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Check,
+  Database,
+  ExternalLink,
+  FolderOpen,
+  Info,
+  Landmark,
+  Palette,
+  RotateCcw,
+} from 'lucide-react';
 import { APP_NAME, APP_VERSION, DEFAULT_THEME, SCHEMA_VERSION } from '../config/appInfo';
-import { sanitizeHexColor, useApp } from '../store/AppContext';
+import {
+  CHAOS_ANDROID_PACKAGE,
+  CHAOS_LOCAL_SERVER_URL,
+  getDefaultChaosConfig,
+  getRuntimeEnvironment,
+  loadChaosConfig,
+  saveChaosConfig,
+} from '../services/chaosControlService';
 import { TRASH_ENABLED } from '../services/deleteService';
+import { sanitizeHexColor, useApp } from '../store/AppContext';
+import type { ChaosControlConfig } from '../types';
 
 export const SettingsPage: React.FC = () => {
-  const { theme, updateTheme, resetTheme, dbMeta } = useApp();
+  const { theme, updateTheme, resetTheme, dbMeta, toast, openChaosGestor } = useApp();
+  const runtimeEnv = getRuntimeEnvironment();
+
+  const [chaosConfig, setChaosConfig] = useState<ChaosControlConfig>(getDefaultChaosConfig());
+  const [savingChaos, setSavingChaos] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadChaosConfig()
+      .then((cfg) => {
+        if (active) setChaosConfig(cfg);
+      })
+      .catch((err) => console.error('Erro ao carregar configuração do Chaos Control:', err));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSaveChaosConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingChaos(true);
+    try {
+      await saveChaosConfig({
+        target: chaosConfig.target.trim(),
+        fallbackUrl: chaosConfig.fallbackUrl.trim(),
+        preferInternalWebView: chaosConfig.preferInternalWebView,
+      });
+      toast('Configuração do Chaos Control salva.', 'success');
+    } finally {
+      setSavingChaos(false);
+    }
+  };
+
+  const handlePickDesktopTarget = async (kind: 'file' | 'directory') => {
+    if (!window.rottontinaDesktop?.pickChaosTarget) return;
+    const picked = await window.rottontinaDesktop.pickChaosTarget(kind);
+    if (picked) {
+      setChaosConfig((prev) => ({ ...prev, target: picked }));
+    }
+  };
+
+  const handleTestChaosLaunch = async () => {
+    await saveChaosConfig({
+      target: chaosConfig.target.trim(),
+      fallbackUrl: chaosConfig.fallbackUrl.trim(),
+      preferInternalWebView: chaosConfig.preferInternalWebView,
+    });
+    await openChaosGestor();
+  };
 
   return (
     <div className="page-container narrow stack-lg page-enter">
@@ -13,7 +79,8 @@ export const SettingsPage: React.FC = () => {
         <div>
           <h1 className="page-title">Configurações</h1>
           <p className="page-subtitle">
-            Personalização base do tema e informações da instalação local do {APP_NAME}.
+            Aparência, integração com o Chaos Control e informações da instalação local do{' '}
+            {APP_NAME}.
           </p>
         </div>
       </div>
@@ -88,6 +155,114 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Integração com Chaos Control (Etapa 9) */}
+      <form className="card stack-md" onSubmit={handleSaveChaosConfig}>
+        <div className="flex-between flex-wrap">
+          <h2 style={{ margin: 0, fontSize: '1.1rem' }} className="flex-row">
+            <Landmark size={17} style={{ color: '#fbbf24' }} /> Integração — Chaos Control (Gestor)
+          </h2>
+          <span className="stage-badge">Somente leitura no backup</span>
+        </div>
+
+        <p className="muted" style={{ margin: 0, fontSize: '0.86rem' }}>
+          Define como o botão <strong>Gestor</strong> em Finanças abre o Chaos Control no PC
+          (executável/pasta local ou URL), no Android (pacote{' '}
+          <code>{CHAOS_ANDROID_PACKAGE}</code>, deep link ou PWA) ou na WebView interna de fallback.
+        </p>
+
+        <div className="field-group">
+          <label className="field-label" htmlFor="chaos-target-input">
+            Caminho/URL/pacote do Chaos Control
+          </label>
+          <input
+            id="chaos-target-input"
+            type="text"
+            className="input"
+            placeholder="Ex.: C:\...\Chaos Control.exe, br.com.chaoscontrol.financeiro ou http://localhost:4173"
+            value={chaosConfig.target}
+            onChange={(e) => setChaosConfig((prev) => ({ ...prev, target: e.target.value }))}
+          />
+        </div>
+
+        <div className="flex-row flex-wrap" style={{ gap: 6 }}>
+          {runtimeEnv === 'electron' && (
+            <>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => handlePickDesktopTarget('file')}
+              >
+                <FolderOpen size={14} /> Escolher executável (.exe)
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => handlePickDesktopTarget('directory')}
+              >
+                <FolderOpen size={14} /> Escolher pasta do projeto
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="filter-chip"
+            onClick={() =>
+              setChaosConfig((prev) => ({ ...prev, target: CHAOS_ANDROID_PACKAGE }))
+            }
+          >
+            Pacote Android ({CHAOS_ANDROID_PACKAGE})
+          </button>
+          <button
+            type="button"
+            className="filter-chip"
+            onClick={() =>
+              setChaosConfig((prev) => ({ ...prev, target: CHAOS_LOCAL_SERVER_URL }))
+            }
+          >
+            Servidor local ({CHAOS_LOCAL_SERVER_URL})
+          </button>
+        </div>
+
+        <div className="field-group">
+          <label className="field-label" htmlFor="chaos-fallback-input">
+            URL de fallback (WebView interna ou link externo)
+          </label>
+          <input
+            id="chaos-fallback-input"
+            type="url"
+            className="input"
+            placeholder="Ex.: http://localhost:4173 ou https://seu-chaos-control.app"
+            value={chaosConfig.fallbackUrl}
+            onChange={(e) =>
+              setChaosConfig((prev) => ({ ...prev, fallbackUrl: e.target.value }))
+            }
+          />
+        </div>
+
+        <label className="flex-row" style={{ cursor: 'pointer', fontSize: '0.88rem' }}>
+          <input
+            type="checkbox"
+            checked={chaosConfig.preferInternalWebView}
+            onChange={(e) =>
+              setChaosConfig((prev) => ({
+                ...prev,
+                preferInternalWebView: e.target.checked,
+              }))
+            }
+          />
+          <span>Preferir WebView interna quando abrir por URL ou fallback</span>
+        </label>
+
+        <div className="flex-row flex-wrap" style={{ gap: 8 }}>
+          <button type="submit" className="btn btn-primary" disabled={savingChaos}>
+            <Check size={15} /> {savingChaos ? 'Salvando...' : 'Salvar configuração'}
+          </button>
+          <button type="button" className="btn" onClick={handleTestChaosLaunch}>
+            <ExternalLink size={15} /> Testar abertura (Gestor)
+          </button>
+        </div>
+      </form>
 
       {/* Banco local e arquitetura */}
       <section className="card stack-sm">

@@ -70,5 +70,11 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Preenchimento ao vivo do card **Resumo financeiro** em **VIDA EM RESUMO**
 - [x] Exclusões de itens de compra e lançamentos financeiros passando pelo serviço central `deleteItem`
 
+## Etapa 9 (`v1.9.0`) — Integração com Chaos Control (Gestor + Backup Somente Leitura) ✅
+- [x] Análise técnica completa do `chaosControl.rar` (Chaos Control `2.0.0`, Electron 39 + Capacitor 7 `br.com.chaoscontrol.financeiro`, backup JSON `Version: 1` em centavos)
+- [x] Botão **"Gestor"** em Finanças abrindo o Chaos Control no PC (executável/projeto/URL), Android (pacote/deep link/PWA) ou fallback em **WebView interna** / link externo
+- [x] Campo editável **"Caminho/URL/pacote do Chaos Control"** nas Configurações (+ seletor de arquivo/pasta no Electron e URL de fallback)
+- [x] Importação **somente leitura** do JSON de backup do Chaos Control (parser nativo + mapeamento de campos configurável) exibindo saldo/resumo na **Página Inicial** e em **VIDA EM RESUMO**, sem jamais alterar os dados do Chaos Control
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 9 (`v1.9.0`):** Integração com o **Chaos Control**, personalização avançada, lembretes/notificações, Importar/Exportar backup versionado, Lixeira ativa e empacotamento final
+- [ ] **Etapa 10 (`v1.10.0`):** Personalização avançada (fontes, temas salvos), lembretes/notificações do sistema, Importar/Exportar backup completo versionado do Rottontina, ativação da tela de **Lixeira** (`TRASH_ENABLED = true`) e empacotamento final (Desktop/Android)

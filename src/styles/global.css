@@ -2563,6 +2563,113 @@ input:focus-visible {
   }
 }
 
+/* ---------- Integração Chaos Control / Gestor (Etapa 9) ---------- */
+
+.chaos-hub-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.chaos-home-banner {
+  border-color: color-mix(in srgb, #f59e0b 38%, var(--border-subtle));
+  background: color-mix(in srgb, #f59e0b 5%, var(--bg-surface));
+}
+
+.chaos-lifesummary-box {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, #f59e0b 34%, var(--border-subtle));
+  background: color-mix(in srgb, #f59e0b 5%, var(--bg-base));
+}
+
+.chaos-config-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 52%, var(--bg-surface));
+}
+
+.chaos-readonly-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--success) 38%, var(--border-subtle));
+  background: color-mix(in srgb, var(--success) 8%, var(--bg-surface));
+  font-size: 0.83rem;
+}
+
+.chaos-mapper-box {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: color-mix(in srgb, var(--bg-base) 56%, var(--bg-surface));
+}
+
+.chaos-mapper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.chaos-path-chip {
+  font-size: 0.74rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.chaos-pockets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.chaos-pocket-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 48%, var(--bg-surface));
+}
+
+.chaos-webview-modal {
+  max-width: min(1080px, 96vw) !important;
+  width: 100%;
+}
+
+.chaos-webview-urlbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+}
+
+.chaos-webview-frame-wrap {
+  width: 100%;
+  height: min(68vh, 620px);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #111;
+}
+
+.chaos-webview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
 /* ---------- Placeholder das Seções (Etapa 1) ---------- */
 
 .placeholder-box {

@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  ExternalLink,
   Flame,
   Hourglass,
+  Landmark,
+  Lock,
   Target,
   Trophy,
   Wallet,
@@ -10,6 +13,7 @@ import {
 import { RichBlockEditor } from '../components/editor/RichBlockEditor';
 import { MoodEnergyChart } from '../components/life/MoodEnergyChart';
 import { CoverBanner } from '../components/media/CoverBanner';
+import { loadChaosSnapshot } from '../services/chaosControlService';
 import { listDiaryEntries } from '../services/diaryService';
 import { listFinanceEntries, loadPiggyBankGoal } from '../services/financeService';
 import { loadHabits } from '../services/habitsService';
@@ -23,6 +27,7 @@ import {
 import { useApp } from '../store/AppContext';
 import type {
   BucketListItemEntity,
+  ChaosSnapshotEntity,
   DiaryEntryEntity,
   FinanceEntryEntity,
   GoalFieldEntity,
@@ -36,7 +41,7 @@ import { computeHabitStreaks } from '../utils/habitUtils';
 import { getTodayIso } from '../utils/tableUtils';
 
 export const LifeSummaryPage: React.FC = () => {
-  const { setRoute } = useApp();
+  const { setRoute, openChaosGestor, chaosRevision } = useApp();
   const todayIso = getTodayIso();
 
   const [summary, setSummary] = useState<LifeSummaryConfig | null>(null);
@@ -51,6 +56,7 @@ export const LifeSummaryPage: React.FC = () => {
     name: 'Reserva pessoal',
     targetAmount: 5000,
   });
+  const [chaosSnapshot, setChaosSnapshot] = useState<ChaosSnapshotEntity | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -64,8 +70,9 @@ export const LifeSummaryPage: React.FC = () => {
       loadTimeCapsules(),
       listFinanceEntries(),
       loadPiggyBankGoal(),
+      loadChaosSnapshot(),
     ])
-      .then(([sum, goals, diary, habs, bucket, caps, finEntries, finGoal]) => {
+      .then(([sum, goals, diary, habs, bucket, caps, finEntries, finGoal, chaosSnap]) => {
         if (!active) return;
         setSummary(sum);
         setGoalsYear(goals.year);
@@ -76,6 +83,7 @@ export const LifeSummaryPage: React.FC = () => {
         setCapsules(caps);
         setFinanceEntries(finEntries);
         setPiggyGoal(finGoal);
+        setChaosSnapshot(chaosSnap);
       })
       .catch((err) => console.error('Erro ao carregar VIDA EM RESUMO:', err))
       .finally(() => {
@@ -84,7 +92,7 @@ export const LifeSummaryPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [chaosRevision]);
 
   const updateSummary = (patch: Partial<LifeSummaryConfig>) => {
     setSummary((prev) => {
@@ -371,6 +379,91 @@ export const LifeSummaryPage: React.FC = () => {
               />
             </div>
           </div>
+        </div>
+
+        {/* Subpainel Chaos Control (backup JSON somente leitura) */}
+        <div className="chaos-lifesummary-box stack-sm">
+          <div className="flex-between flex-wrap">
+            <div className="flex-row" style={{ gap: 6 }}>
+              <Landmark size={15} style={{ color: '#fbbf24' }} />
+              <strong style={{ fontSize: '0.92rem' }}>Chaos Control</strong>
+              <span className="stage-badge flex-row" style={{ gap: 4 }}>
+                <Lock size={10} /> Somente leitura
+              </span>
+            </div>
+
+            <div className="flex-row flex-wrap" style={{ gap: 6 }}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => openChaosGestor()}
+              >
+                <ExternalLink size={13} /> Abrir Gestor
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost"
+                onClick={() => setRoute('gestor')}
+              >
+                {chaosSnapshot ? 'Atualizar backup JSON' : 'Importar backup JSON'}{' '}
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+
+          {chaosSnapshot ? (
+            <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+              <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+                <div className="stat-label">Saldo total</div>
+                <div
+                  className="stat-value finance-stat-value"
+                  style={{
+                    color:
+                      chaosSnapshot.totalBalance > 0
+                        ? '#10b981'
+                        : chaosSnapshot.totalBalance < 0
+                        ? '#ef4444'
+                        : 'var(--text-base)',
+                  }}
+                >
+                  {formatCurrencyBRL(chaosSnapshot.totalBalance)}
+                </div>
+              </div>
+              <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+                <div className="stat-label">Disponível livre</div>
+                <div className="stat-value finance-stat-value" style={{ color: '#10b981' }}>
+                  {formatCurrencyBRL(chaosSnapshot.availableBalance)}
+                </div>
+              </div>
+              <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+                <div className="stat-label">Caixinhas</div>
+                <div className="stat-value finance-stat-value" style={{ color: '#fbbf24' }}>
+                  {formatCurrencyBRL(chaosSnapshot.reservedBalance)}
+                </div>
+              </div>
+              <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+                <div className="stat-label">Resultado ({chaosSnapshot.referenceMonthKey})</div>
+                <div
+                  className="stat-value finance-stat-value"
+                  style={{
+                    color:
+                      chaosSnapshot.monthResult > 0
+                        ? '#10b981'
+                        : chaosSnapshot.monthResult < 0
+                        ? '#ef4444'
+                        : 'var(--text-base)',
+                  }}
+                >
+                  {formatCurrencyBRL(chaosSnapshot.monthResult)}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+              Nenhum backup JSON do Chaos Control importado ainda. Clique em{' '}
+              <strong>Importar backup JSON</strong> para exibir seu saldo consolidado aqui.
+            </p>
+          )}
         </div>
       </section>
 

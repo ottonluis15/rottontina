@@ -79,6 +79,13 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
     group: 'financas',
     plannedStage: 'Etapa 8',
   },
+  gestor: {
+    key: 'gestor',
+    title: 'Gestor',
+    subtitle: 'Abertura rápida do Chaos Control (PC, Android ou WebView) e importação somente leitura do backup JSON.',
+    group: 'financas',
+    plannedStage: 'Etapa 9',
+  },
   hobbies: {
     key: 'hobbies',
     title: 'Hobbies',

@@ -14,6 +14,7 @@ export type RouteKey =
   | 'life-summary'
   | 'shopping'
   | 'calculator'
+  | 'gestor'
   | 'hobbies'
   | 'settings';
 
@@ -85,6 +86,12 @@ declare global {
     rottontinaDesktop?: {
       isElectron: boolean;
       platform: string;
+      openChaosControl?: (target: string) => Promise<{
+        ok: boolean;
+        mode: 'executable' | 'project' | 'external' | 'none';
+        message?: string;
+      }>;
+      pickChaosTarget?: (kind: 'file' | 'directory') => Promise<string | null>;
     };
   }
 }
@@ -96,3 +103,4 @@ export * from './diary';
 export * from './life';
 export * from './hobbies';
 export * from './finance';
+export * from './chaosControl';

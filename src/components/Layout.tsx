@@ -8,6 +8,7 @@ import {
   Compass,
   Home,
   Hourglass,
+  Landmark,
   Menu,
   Palette,
   PanelLeftClose,
@@ -41,6 +42,7 @@ const NAV_ICONS: Record<RouteKey, React.ReactNode> = {
   'life-summary': <Compass size={16} />,
   shopping: <ShoppingCart size={16} />,
   calculator: <Calculator size={16} />,
+  gestor: <Landmark size={16} />,
   hobbies: <Palette size={16} />,
   settings: <Settings size={16} />,
 };
@@ -48,7 +50,7 @@ const NAV_ICONS: Record<RouteKey, React.ReactNode> = {
 const SIDEBAR_GROUPS: Array<{ label: string; keys: RouteKey[] }> = [
   { label: 'Dia a Dia', keys: ['weekly', 'habits', 'diary'] },
   { label: 'Vida', keys: ['goals', 'reflection', 'bucket', 'capsules', 'life-summary'] },
-  { label: 'Finanças', keys: ['shopping', 'calculator'] },
+  { label: 'Finanças', keys: ['shopping', 'calculator', 'gestor'] },
   { label: 'Pessoal', keys: ['hobbies'] },
 ];
 
@@ -264,7 +266,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <button
           type="button"
           className={`mobile-nav-btn ${
-            route === 'shopping' || route === 'calculator' ? 'active' : ''
+            route === 'shopping' || route === 'calculator' || route === 'gestor' ? 'active' : ''
           }`}
           onClick={() => navigate('calculator')}
         >

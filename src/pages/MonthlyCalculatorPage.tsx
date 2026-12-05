@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Edit3,
+  ExternalLink,
+  Landmark,
   PiggyBank,
   Plus,
   Target,
@@ -73,7 +75,7 @@ const TYPE_META: Record<
 };
 
 export const MonthlyCalculatorPage: React.FC = () => {
-  const { removeEntity, toast } = useApp();
+  const { removeEntity, toast, openChaosGestor } = useApp();
   const currentMonthKey = getCurrentMonthKey();
 
   const [monthKey, setMonthKey] = useState<string>(currentMonthKey);
@@ -303,6 +305,15 @@ export const MonthlyCalculatorPage: React.FC = () => {
               Mês atual
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => openChaosGestor()}
+            title="Abrir Chaos Control (Gestor)"
+          >
+            <Landmark size={14} style={{ color: '#fbbf24' }} /> Gestor
+            <ExternalLink size={12} className="muted" />
+          </button>
         </div>
       </div>
 

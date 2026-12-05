@@ -1,11 +1,160 @@
 // Processo principal do Electron (base desktop do Rottontina)
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { spawn } = require('node:child_process');
+const { existsSync, readFileSync, statSync } = require('node:fs');
 const path = require('node:path');
 
 app.setName('Rottontina');
 
 const isDev = process.argv.includes('--dev');
 let mainWindow = null;
+
+/** Caminhos comuns de instalação do Chaos Control no Windows (instalador NSIS) */
+function findInstalledChaosControlWindows() {
+  if (process.platform !== 'win32') return null;
+  const candidates = [
+    process.env.LOCALAPPDATA &&
+      path.join(process.env.LOCALAPPDATA, 'Programs', 'Chaos Control', 'Chaos Control.exe'),
+    process.env.LOCALAPPDATA &&
+      path.join(process.env.LOCALAPPDATA, 'Programs', 'chaos-control', 'Chaos Control.exe'),
+    process.env.ProgramFiles &&
+      path.join(process.env.ProgramFiles, 'Chaos Control', 'Chaos Control.exe'),
+    process.env['ProgramFiles(x86)'] &&
+      path.join(process.env['ProgramFiles(x86)'], 'Chaos Control', 'Chaos Control.exe'),
+  ].filter(Boolean);
+
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+/** Abre o Chaos Control a partir de executável, projeto local ou URL */
+async function openChaosControlTarget(rawTarget) {
+  const target = String(rawTarget || '').trim();
+
+  // 1. Sem destino informado: tenta autodetectar o executável instalado no Windows
+  if (!target) {
+    const autoDetected = findInstalledChaosControlWindows();
+    if (autoDetected) {
+      const errMsg = await shell.openPath(autoDetected);
+      if (!errMsg) {
+        return {
+          ok: true,
+          mode: 'executable',
+          message: `Chaos Control aberto automaticamente (${autoDetected}).`,
+        };
+      }
+      return { ok: false, mode: 'none', message: errMsg };
+    }
+    return {
+      ok: false,
+      mode: 'none',
+      message: 'Nenhum caminho ou URL configurado para o Chaos Control.',
+    };
+  }
+
+  // 2. URL web ou deep link (http://, https:// ou esquema customizado tipo chaos://)
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(target)) {
+    try {
+      await shell.openExternal(target);
+      return { ok: true, mode: 'external', message: 'Chaos Control aberto externamente.' };
+    } catch (error) {
+      return {
+        ok: false,
+        mode: 'none',
+        message: error instanceof Error ? error.message : 'Falha ao abrir URL externa.',
+      };
+    }
+  }
+
+  // 3. Caminho local (arquivo executável ou pasta do projeto Chaos Control)
+  const resolved = path.resolve(target);
+  if (!existsSync(resolved)) {
+    return {
+      ok: false,
+      mode: 'none',
+      message: `Caminho não encontrado no computador: ${resolved}`,
+    };
+  }
+
+  const stat = statSync(resolved);
+
+  if (stat.isFile()) {
+    const errMsg = await shell.openPath(resolved);
+    if (errMsg) {
+      return { ok: false, mode: 'none', message: errMsg };
+    }
+    return {
+      ok: true,
+      mode: 'executable',
+      message: 'Chaos Control iniciado a partir do executável local.',
+    };
+  }
+
+  if (stat.isDirectory()) {
+    // Verifica executável empacotado dentro da pasta
+    const directExe = path.join(resolved, 'Chaos Control.exe');
+    if (existsSync(directExe)) {
+      const errMsg = await shell.openPath(directExe);
+      if (!errMsg) {
+        return { ok: true, mode: 'executable', message: 'Chaos Control aberto da pasta local.' };
+      }
+    }
+
+    // Verifica projeto Node/Electron do Chaos Control (package.json com script "desktop")
+    const pkgPath = path.join(resolved, 'package.json');
+    if (existsSync(pkgPath)) {
+      try {
+        const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+        const hasDesktopScript = Boolean(pkg?.scripts?.desktop);
+        if (hasDesktopScript) {
+          const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+          const child = spawn(npmBin, ['run', 'desktop'], {
+            cwd: resolved,
+            detached: true,
+            stdio: 'ignore',
+            windowsHide: true,
+          });
+          child.unref();
+          return {
+            ok: true,
+            mode: 'project',
+            message: 'Projeto local do Chaos Control iniciado (npm run desktop).',
+          };
+        }
+      } catch (error) {
+        return {
+          ok: false,
+          mode: 'none',
+          message:
+            error instanceof Error ? error.message : 'Não foi possível ler o package.json do projeto.',
+        };
+      }
+    }
+
+    // Último recurso local: abrir www/index.html se existir
+    const wwwIndex = path.join(resolved, 'www', 'index.html');
+    if (existsSync(wwwIndex)) {
+      const errMsg = await shell.openPath(wwwIndex);
+      if (!errMsg) {
+        return {
+          ok: true,
+          mode: 'executable',
+          message: 'Interface local do Chaos Control aberta (www/index.html).',
+        };
+      }
+    }
+
+    return {
+      ok: false,
+      mode: 'none',
+      message: 'Pasta encontrada, mas não contém executável nem projeto Chaos Control reconhecido.',
+    };
+  }
+
+  return { ok: false, mode: 'none', message: 'Destino local não suportado.' };
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -51,6 +200,31 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(() => {
+    ipcMain.handle('chaos-control:open', async (_event, target) => {
+      return openChaosControlTarget(target);
+    });
+
+    ipcMain.handle('chaos-control:pick-target', async (_event, kind) => {
+      const properties =
+        kind === 'directory' ? ['openDirectory'] : ['openFile'];
+      const result = await dialog.showOpenDialog(mainWindow || undefined, {
+        title:
+          kind === 'directory'
+            ? 'Selecionar pasta do projeto Chaos Control'
+            : 'Selecionar executável do Chaos Control',
+        properties,
+        filters:
+          kind === 'directory'
+            ? undefined
+            : [
+                { name: 'Executáveis', extensions: ['exe', 'lnk', 'AppImage', 'app', 'bat', 'sh'] },
+                { name: 'Todos os arquivos', extensions: ['*'] },
+              ],
+      });
+      if (result.canceled || !result.filePaths.length) return null;
+      return result.filePaths[0];
+    });
+
     createMainWindow();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createMainWindow();

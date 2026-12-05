@@ -5,6 +5,29 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.9.0] - 2026-12-05
+
+### Adicionado
+
+- **Botão "Gestor" em Finanças** (Sidebar, card Finanças na Página Inicial, Calculadora mensal e tela dedicada [ChaosManagerPage.tsx](src/pages/ChaosManagerPage.tsx)) para abrir o **Chaos Control**:
+  - **PC (Desktop Electron):** IPC segura (`chaos-control:open` e `chaos-control:pick-target`) em `electron/main.cjs` e `electron/preload.cjs` suportando autodetecção do executável NSIS no Windows (`Chaos Control.exe`), caminho de executável local, pasta do projeto local (`npm run desktop` / `www/index.html`) ou URL externa.
+  - **Android (Capacitor):** abertura via `@capacitor/app-launcher` usando o package name real do Chaos Control (`br.com.chaoscontrol.financeiro`), deep link ou URL/PWA.
+  - **Fallback automático:** `ChaosWebViewModal` com **WebView interna** (`<iframe>` + barra de endereço) e botão para **abrir link externo** quando não for possível abrir nativamente.
+- **Configurações — Integração Chaos Control:** campo editável **"Caminho/URL/pacote do Chaos Control"**, seletor nativo de executável/pasta no Electron, atalhos rápidos (`br.com.chaoscontrol.financeiro` e `http://localhost:4173`), campo de URL de fallback, preferência de WebView interna e botão **Testar abertura**.
+- **Importação somente leitura de backup JSON do Chaos Control** (`chaosControlParser.ts` + coleção local `chaos_snapshots`):
+  - Parser fiel ao formato real do Chaos Control 2.0.0 (`ChaosControl-AAAA-MM-DD.json`, `Version: 1`, valores em centavos `Cents`, `Movements`, `Pockets`, `Transfers`, `Cards`, `Bank`), calculando exatamente **Saldo total**, **Reservado em Caixinhas**, **Disponível livre**, **Resultado do mês** e **Contas pendentes**, sem nunca modificar os dados do Chaos Control.
+  - **Mapeamento de campos configurável** como fallback para JSONs fora do formato padrão, salvo localmente.
+  - Exibição do resumo importado na **Página Inicial** e no painel de **VIDA EM RESUMO**, com remoção controlada pelo serviço central `deleteItem`.
+
+### Alterado
+
+- Versão atualizada para `1.9.0` em `package.json`, `package-lock.json`, `android/app/build.gradle` (`versionCode 9`), `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+- `android/app/src/main/AndroidManifest.xml` atualizado com permissão de consulta `<queries>` também para URLs `http` (além de `https` e `br.com.chaoscontrol.financeiro`).
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.8.0] - 2026-12-05
 
 ### Adicionado

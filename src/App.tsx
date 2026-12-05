@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { ToastStack } from './components/ToastStack';
 import { FocusFloatingOverlays } from './components/focus/FocusWidget';
+import { ChaosWebViewModal } from './components/finance/ChaosWebViewModal';
 import { HomePage } from './pages/HomePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { WeeklyPlanPage } from './pages/WeeklyPlanPage';
@@ -18,6 +19,7 @@ import { LifeSummaryPage } from './pages/LifeSummaryPage';
 import { HobbiesPage } from './pages/HobbiesPage';
 import { ShoppingListPage } from './pages/ShoppingListPage';
 import { MonthlyCalculatorPage } from './pages/MonthlyCalculatorPage';
+import { ChaosManagerPage } from './pages/ChaosManagerPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
 const AppRouter: React.FC = () => {
@@ -50,6 +52,7 @@ const AppRouter: React.FC = () => {
     if (route === 'life-summary') return <LifeSummaryPage />;
     if (route === 'shopping') return <ShoppingListPage />;
     if (route === 'calculator') return <MonthlyCalculatorPage />;
+    if (route === 'gestor') return <ChaosManagerPage />;
     if (route === 'hobbies') return <HobbiesPage />;
     if (route === 'settings') return <SettingsPage />;
     return <SectionPlaceholderPage routeKey={route} />;
@@ -59,6 +62,7 @@ const AppRouter: React.FC = () => {
     <Layout>
       {renderPage()}
       <FocusFloatingOverlays />
+      <ChaosWebViewModal />
       <ConfirmDialog />
       <ToastStack />
     </Layout>

@@ -7,26 +7,32 @@ import {
   CheckSquare,
   Clock,
   Compass,
+  ExternalLink,
   Hourglass,
-  Palette,
+  Landmark,
+  Lock,
   ShoppingCart,
   Sparkles,
   Sun,
   Target,
+  Upload,
   Wallet,
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
 import { DataTableWorkspace } from '../components/data-table/DataTableWorkspace';
 import { HobbiesGridSection } from '../components/hobbies/HobbiesGridSection';
+import { loadChaosSnapshot } from '../services/chaosControlService';
 import { ensureUpcomingTable } from '../services/tableService';
 import { useApp } from '../store/AppContext';
-import type { TableRowEntity, TableSchemaRecord } from '../types';
+import type { ChaosSnapshotEntity, TableRowEntity, TableSchemaRecord } from '../types';
+import { formatCurrencyBRL } from '../utils/currency';
 
 export const HomePage: React.FC = () => {
-  const { setRoute } = useApp();
+  const { setRoute, openChaosGestor, chaosRevision } = useApp();
   const [upcomingTable, setUpcomingTable] = useState<TableSchemaRecord | null>(null);
   const [upcomingRows, setUpcomingRows] = useState<TableRowEntity[]>([]);
   const [loadingTable, setLoadingTable] = useState(true);
+  const [chaosSnapshot, setChaosSnapshot] = useState<ChaosSnapshotEntity | null>(null);
 
   // Carrega (ou inicializa) a tabela "O que vem por aí" diretamente do repositório local
   useEffect(() => {
@@ -46,6 +52,19 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
+  // Carrega resumo somente leitura do Chaos Control (quando importado)
+  useEffect(() => {
+    let active = true;
+    loadChaosSnapshot()
+      .then((snap) => {
+        if (active) setChaosSnapshot(snap);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [chaosRevision]);
+
   return (
     <div className="page-container page-enter stack-lg">
       <div className="page-header" style={{ marginBottom: 0 }}>
@@ -55,7 +74,7 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 8</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 9</span>
       </div>
 
       {/* 1. Cards de acesso às três seções principais */}
@@ -174,15 +193,116 @@ export const HomePage: React.FC = () => {
               </span>
               <ArrowRight size={14} className="muted" />
             </button>
-            <button type="button" className="hub-link-btn" onClick={() => setRoute('hobbies')}>
-              <span className="flex-row">
-                <Palette size={15} /> Hobbies
-              </span>
-              <ArrowRight size={14} className="muted" />
-            </button>
+            <div className="chaos-hub-action-row">
+              <button
+                type="button"
+                className="hub-link-btn"
+                style={{ flex: 1 }}
+                onClick={() => openChaosGestor()}
+                title="Abrir Chaos Control diretamente"
+              >
+                <span className="flex-row">
+                  <Landmark size={15} style={{ color: '#fbbf24' }} /> Gestor (Chaos Control)
+                </span>
+                <ExternalLink size={14} className="muted" />
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setRoute('gestor')}
+                title="Abrir painel do Gestor e backup JSON"
+              >
+                <Upload size={13} /> JSON
+              </button>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Resumo somente leitura do Chaos Control na Página Inicial (quando importado) */}
+      {chaosSnapshot && (
+        <section
+          className="card chaos-home-banner stack-sm"
+          aria-label="Resumo financeiro do Chaos Control"
+        >
+          <div className="flex-between flex-wrap">
+            <div className="flex-row" style={{ gap: 8 }}>
+              <Landmark size={18} style={{ color: '#fbbf24' }} />
+              <strong>Chaos Control — Resumo financeiro</strong>
+              <span className="stage-badge flex-row" style={{ gap: 4 }}>
+                <Lock size={11} /> Somente leitura
+              </span>
+            </div>
+
+            <div className="flex-row flex-wrap" style={{ gap: 6 }}>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => openChaosGestor()}
+              >
+                <ExternalLink size={13} /> Abrir Gestor
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setRoute('gestor')}
+              >
+                Detalhes / Atualizar JSON
+              </button>
+            </div>
+          </div>
+
+          <div className="finance-summary-grid">
+            <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+              <div className="stat-label">Saldo total</div>
+              <div
+                className="stat-value finance-stat-value"
+                style={{
+                  color:
+                    chaosSnapshot.totalBalance > 0
+                      ? '#10b981'
+                      : chaosSnapshot.totalBalance < 0
+                      ? '#ef4444'
+                      : 'var(--text-base)',
+                }}
+              >
+                {formatCurrencyBRL(chaosSnapshot.totalBalance)}
+              </div>
+            </div>
+
+            <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+              <div className="stat-label">Disponível livre</div>
+              <div className="stat-value finance-stat-value" style={{ color: '#10b981' }}>
+                {formatCurrencyBRL(chaosSnapshot.availableBalance)}
+              </div>
+            </div>
+
+            <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+              <div className="stat-label">Caixinhas</div>
+              <div className="stat-value finance-stat-value" style={{ color: '#fbbf24' }}>
+                {formatCurrencyBRL(chaosSnapshot.reservedBalance)}
+              </div>
+            </div>
+
+            <div className="stat-card clickable" onClick={() => setRoute('gestor')}>
+              <div className="stat-label">Resultado ({chaosSnapshot.referenceMonthKey})</div>
+              <div
+                className="stat-value finance-stat-value"
+                style={{
+                  color:
+                    chaosSnapshot.monthResult > 0
+                      ? '#10b981'
+                      : chaosSnapshot.monthResult < 0
+                      ? '#ef4444'
+                      : 'var(--text-base)',
+                }}
+              >
+                {formatCurrencyBRL(chaosSnapshot.monthResult)}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 2. Tabela "O que vem por aí" (Tabela + Calendário mensal sincronizados) */}
       <section className="card stack-md" aria-label="O que vem por aí" style={{ padding: 20 }}>

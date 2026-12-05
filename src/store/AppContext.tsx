@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { DEFAULT_THEME } from '../config/appInfo';
 import { initializeDatabase } from '../db/database';
 import { getSettingValue, setSettingValue } from '../db/repository';
+import { launchChaosControl, loadChaosConfig } from '../services/chaosControlService';
 import { deleteItem, type DeleteItemResult } from '../services/deleteService';
 import type {
   ConfirmOptions,
@@ -21,6 +22,11 @@ interface AppContextValue {
   openHobby: (hobbyId: string | null) => void;
   hobbiesRevision: number;
   bumpHobbiesRevision: () => void;
+  chaosRevision: number;
+  bumpChaosRevision: () => void;
+  chaosModal: { url: string | null; message: string } | null;
+  closeChaosModal: () => void;
+  openChaosGestor: (options?: { forceWebView?: boolean }) => Promise<void>;
   theme: ThemeConfig;
   updateTheme: (patch: Partial<ThemeConfig>) => void;
   resetTheme: () => Promise<void>;
@@ -58,6 +64,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [route, setRouteState] = useState<RouteKey>('home');
   const [activeHobbyId, setActiveHobbyId] = useState<string | null>(null);
   const [hobbiesRevision, setHobbiesRevision] = useState(0);
+  const [chaosRevision, setChaosRevision] = useState(0);
+  const [chaosModal, setChaosModal] = useState<{ url: string | null; message: string } | null>(
+    null
+  );
   const [theme, setTheme] = useState<ThemeConfig>(DEFAULT_THEME);
 
   const setRoute = useCallback((next: RouteKey) => {
@@ -76,6 +86,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const bumpHobbiesRevision = useCallback(() => {
     setHobbiesRevision((r) => r + 1);
+  }, []);
+
+  const bumpChaosRevision = useCallback(() => {
+    setChaosRevision((r) => r + 1);
+  }, []);
+
+  const closeChaosModal = useCallback(() => {
+    setChaosModal(null);
   }, []);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [confirmState, setConfirmState] = useState<{
@@ -168,6 +186,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toast('Tema padrão restaurado.', 'success');
   }, [confirm, toast]);
 
+  const openChaosGestor = useCallback(
+    async (options?: { forceWebView?: boolean }) => {
+      try {
+        const config = await loadChaosConfig();
+        const outcome = await launchChaosControl(config, options);
+        if (outcome.status === 'opened-native' || outcome.status === 'opened-external') {
+          toast(outcome.message, 'success');
+          return;
+        }
+        if (outcome.status === 'open-webview' && outcome.url) {
+          setChaosModal({ url: outcome.url, message: outcome.message });
+          return;
+        }
+        setChaosModal({ url: outcome.url ?? null, message: outcome.message });
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : 'Não foi possível abrir o Chaos Control.';
+        toast(msg, 'danger');
+      }
+    },
+    [toast]
+  );
+
   // Atalho conveniente que delega toda exclusão ao serviço central `deleteItem`
   const removeEntity = useCallback(
     async <T extends EntityBase>(params: {
@@ -205,6 +246,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         openHobby,
         hobbiesRevision,
         bumpHobbiesRevision,
+        chaosRevision,
+        bumpChaosRevision,
+        chaosModal,
+        closeChaosModal,
+        openChaosGestor,
         theme,
         updateTheme,
         resetTheme,
