@@ -1,100 +1,48 @@
 # Rottontina
 
-Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, diário com imagens e GIFs, objetivos de vida, hobbies personalizáveis e finanças integradas ao **[Chaos Control](https://github.com/ottonluis15/chaosControl)**.
+**Versão atual:** `v0.1.0`
+
+Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, vida, diário, hobbies e finanças — 100% em português do Brasil, sem conta e sem servidor.
 
 ---
 
-## Funcionalidades
+## Stack escolhida
 
-- **Página Inicial:** cards de acesso rápido (**Dia a Dia**, **Vida**, **Finanças**), tabela **"O que vem por aí"** com alternância sincronizada entre **Tabela** e **Calendário mensal** + campos personalizáveis, e seção **Hobbies**.
-- **Dia a Dia:**
-  - **Planejamento semanal:** quadro com os 7 dias da semana e aba **Rotina** integrada.
-  - **Hábitos (Rotina diária):** grade de horários na vertical × dias da semana na horizontal com células coloridas por categoria, múltiplas tabelas de rotina, pincel de categoria, copiar/colar (`Ctrl+C`/`Ctrl+V`) e arrastar para preencher.
-  - **Diário:** uma página por data, busca, capa opcional e editor rico em blocos com imagens e GIFs salvos localmente.
-- **Vida:** **Objetivos para o ano** (campos personalizáveis + barras de progresso), **Reflexão mensal** (perguntas padrão editáveis), **Antes de morrer** (com data de conclusão opcional) e **VIDA EM RESUMO** (painel automático + blocos livres).
-- **Finanças:** **Lista de compras**, **Calculadora mensal** (Renda, Despesa, Cofrinho, saldo do mês e acumulado geral no Cofrinho) e botão **Gestor (Chaos Control)**.
-- **Personalização & Backup offline:** tema escuro padrão (`#191919` / `#f0efed`) totalmente customizável (cores, fonte, tamanho e papel de parede local) + **Exportar / Importar `.json` versionado** com todas as imagens/GIFs em base64 (substituir ou mesclar).
-- **Atalhos:** `Ctrl+K` abre a paleta de busca e navegação rápida em qualquer tela.
+- **Interface / PWA:** React 19 + TypeScript + Vite 6 + Lucide React + Service Worker (`public/sw.js`) e `manifest.webmanifest`.
+- **Banco local:** IndexedDB (`idb`) com versionamento (`schemaVersion`), repositórios genéricos por coleção (`createRepository<T>`) e store dedicada para Lixeira (`trash`) e mídias binárias (`media`).
+- **Desktop (Windows/Linux/macOS):** Electron + `electron-builder` (dispensa toolchain Rust/MSVC no Windows e compartilha o mesmo ecossistema Node/JS já usado no Chaos Control).
+- **Android (`.apk`):** Capacitor 7 (`@capacitor/core`, `@capacitor/android`, `@capacitor/app-launcher`).
 
 ---
 
-## Stack
+## Funcionalidades prontas (`v0.1.0`)
 
-- **Frontend / PWA:** React 19 + TypeScript + Vite 6 + Lucide React + Service Worker
-- **Armazenamento local:** IndexedDB (`idb`) para estado estruturado e `Blob` de imagens/GIFs
-- **Desktop:** Electron + electron-builder
-- **Android:** Capacitor 7 + `@capacitor/app-launcher`
+- Arquitetura multiplataforma base (PWA + Electron + Capacitor Android).
+- Banco local IndexedDB com `schemaVersion` e repositórios genéricos tipados.
+- Serviço central `deleteItem` com diálogo de confirmação global (pronto para Lixeira futura).
+- Sistema de tema via CSS variables (padrão escuro `#191919` / `#f0efed` + cor de destaque personalizável e botão restaurar padrão).
+- Navegação responsiva (sidebar retrátil no PC; menu lateral retrátil + navegação inferior no celular) com rotas de todas as seções.
+- Página inicial com os cards de acesso: **Dia a Dia**, **Vida** e **Finanças**.
+- Tela de Configurações exibindo a versão atual do aplicativo e o estado do banco local.
 
----
-
-## Gerar APK e Instalador pelo GitHub Actions
-
-O repositório já vem com workflows prontos em `.github/workflows/`:
-
-1. **CI — Verificação e Build** (`ci.yml`): executa automaticamente a cada `push` ou `pull request` na branch `main`.
-2. **Gerar APK Android** (`android.yml`): acesse **Actions → Gerar APK Android → Run workflow** e baixe o artefato **`Rottontina-Android`** (`app-debug.apk`).
-3. **Gerar Instalador Desktop (Windows)** (`desktop.yml`): acesse **Actions → Gerar Instalador Desktop (Windows) → Run workflow** e baixe o artefato **`Rottontina-Windows-Installer`** (`Rottontina-Setup-*.exe`).
+Acompanhe o plano completo de entregas em [docs/ROADMAP.md](docs/ROADMAP.md) e o histórico de versões em [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Rodar e compilar localmente
+## Como rodar
 
-> No Windows PowerShell, se a execução de scripts `.ps1` estiver restrita, substitua `npm` por `npm.cmd`.
-
-### Desenvolvimento e Desktop (PC)
+> No Windows PowerShell com política restrita, use `npm.cmd` no lugar de `npm`.
 
 ```powershell
-npm ci
+# Instalar dependências
+npm install
 
-# Modo navegador (http://localhost:5173):
+# Rodar em modo desenvolvimento (http://localhost:5173)
 npm run dev
 
-# Modo aplicativo Desktop (Electron):
+# Verificar tipos e gerar build de produção
+npm run build
+
+# Rodar como aplicativo Desktop (Electron)
 npm run desktop
 ```
-
-### Gerar instaladores Desktop
-
-```powershell
-# Windows (.exe NSIS em release/):
-npm run dist:win
-
-# Linux (AppImage e .deb em release/):
-npm run dist:linux
-
-# macOS (.dmg em release/):
-npm run dist:mac
-```
-
-### Compilar Android (`.apk`) localmente
-
-Pré-requisitos: Node.js 24, JDK 21 e Android SDK 35.
-
-```powershell
-npm ci
-npm run android:sync
-.\android\gradlew.bat -p android assembleDebug
-# APK gerado em: android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-Para abrir no Android Studio e gerar APK/AAB assinado de release:
-
-```powershell
-npm run android:open
-```
-
----
-
-## Integração com o Chaos Control
-
-O botão **Gestor (Chaos Control)** funciona em todas as plataformas e é configurável em **Configurações → Integração — Chaos Control**:
-
-- **Android:** já configurado com o pacote oficial `br.com.chaoscontrol.financeiro` e `<queries>` declarado no `AndroidManifest.xml`.
-- **Desktop (Windows / Linux / Mac):** clique em **Procurar arquivo...** nas Configurações para apontar para o `Chaos Control.exe` ou para a pasta `www/` do projeto. No Windows, se deixar o campo vazio, o Rottontina tenta detectar automaticamente o executável instalado nas pastas padrão.
-- **Web / PWA (fallback):** informe a URL onde o Chaos Control está rodando (ex.: `http://localhost:4173` ou endereço HTTPS da PWA) e escolha abrir em nova aba ou em janela interna.
-
----
-
-## Licença
-
-Distribuído sob a licença [MIT](LICENSE).

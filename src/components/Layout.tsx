@@ -8,143 +8,88 @@ import {
   Compass,
   Home,
   Menu,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
-  Plus,
-  Search,
   Settings,
   ShoppingCart,
   Sparkles,
   Target,
-  Wallet,
   X,
 } from 'lucide-react';
+import { APP_NAME, APP_VERSION } from '../config/appInfo';
+import { ROUTES } from '../config/routes';
 import { useApp } from '../store/AppContext';
-import type { NavRoute } from '../types';
-import { useMediaUrl } from '../hooks/useMediaUrl';
-import { createId } from '../data/defaults';
+import type { RouteKey } from '../types';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
-function getRouteTitle(route: NavRoute, hobbies: { id: string; name: string }[]): string {
-  switch (route.section) {
-    case 'home':
-      return 'Página Inicial';
-    case 'hobby': {
-      const h = hobbies.find((item) => item.id === route.hobbyId);
-      return h ? `Hobby — ${h.name}` : 'Hobby';
-    }
-    case 'weekly':
-      return 'Planejamento semanal';
-    case 'habits':
-      return 'Hábitos — Rotina diária';
-    case 'diary':
-      return 'Diário';
-    case 'goals':
-      return 'Objetivos para o ano';
-    case 'reflection':
-      return 'Reflexão mensal';
-    case 'bucket':
-      return 'Antes de morrer';
-    case 'life-summary':
-      return 'VIDA EM RESUMO';
-    case 'shopping':
-      return 'Lista de compras';
-    case 'calculator':
-      return 'Calculadora mensal';
-    case 'settings':
-      return 'Configurações';
-  }
-}
+const NAV_ICONS: Record<RouteKey, React.ReactNode> = {
+  home: <Home size={16} />,
+  weekly: <CalendarDays size={16} />,
+  habits: <Clock size={16} />,
+  diary: <BookOpen size={16} />,
+  goals: <Target size={16} />,
+  reflection: <Sparkles size={16} />,
+  bucket: <CheckSquare size={16} />,
+  'life-summary': <Compass size={16} />,
+  shopping: <ShoppingCart size={16} />,
+  calculator: <Calculator size={16} />,
+  hobbies: <Palette size={16} />,
+  settings: <Settings size={16} />,
+};
 
+const SIDEBAR_GROUPS: Array<{ label: string; keys: RouteKey[] }> = [
+  { label: 'Dia a Dia', keys: ['weekly', 'habits', 'diary'] },
+  { label: 'Vida', keys: ['goals', 'reflection', 'bucket', 'life-summary'] },
+  { label: 'Finanças', keys: ['shopping', 'calculator'] },
+  { label: 'Pessoal', keys: ['hobbies'] },
+];
+
+/** Shell responsivo: sidebar retrátil no PC e menu drawer + barra inferior no celular */
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { data, route, setRoute, updateData, setQuickSearchOpen, handleOpenChaosControl } = useApp();
+  const { route, setRoute } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const mainContentRef = useRef<HTMLElement>(null);
-  const wallpaperUrl = useMediaUrl(data.theme.backgroundImageId);
+  const mainRef = useRef<HTMLElement>(null);
 
-  // Volta o scroll para o topo ao trocar de página
   useEffect(() => {
-    if (mainContentRef.current) {
-      mainContentRef.current.scrollTop = 0;
-    }
+    if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [route]);
 
-  const navigate = (next: NavRoute) => {
+  const navigate = (next: RouteKey) => {
     setRoute(next);
     setMobileMenuOpen(false);
   };
 
-  const handleQuickAddHobby = () => {
-    const id = createId('hobby');
-    const now = new Date().toISOString();
-    updateData((prev) => ({
-      ...prev,
-      hobbies: [
-        ...prev.hobbies,
-        {
-          id,
-          name: 'Novo Hobby',
-          icon: '✨',
-          coverImageId: null,
-          blocks: [{ id: createId('blk'), type: 'paragraph', html: '' }],
-          tables: [
-            {
-              id: createId('tbl'),
-              name: 'Tabela principal',
-              columns: [
-                { id: createId('col'), name: 'Item', type: 'text' },
-                { id: createId('col'), name: 'Status', type: 'text' },
-              ],
-              rows: [],
-            },
-          ],
-          createdAt: now,
-          updatedAt: now,
-        },
-      ],
-    }));
-    navigate({ section: 'hobby', hobbyId: id });
-  };
-
-  const pageTitle = getRouteTitle(route, data.hobbies);
+  const currentRouteDef = ROUTES[route];
 
   return (
     <div className="app-shell">
-      {wallpaperUrl && (
-        <div
-          className="app-bg-wallpaper"
-          style={{ backgroundImage: `url("${wallpaperUrl}")` }}
-        />
-      )}
-
-      {/* Overlay do drawer mobile */}
+      {/* Sobreposição para fechar o menu retrátil no celular */}
       <div
         className={`mobile-drawer-overlay ${mobileMenuOpen ? 'visible' : ''}`}
         onClick={() => setMobileMenuOpen(false)}
       />
 
-      {/* Sidebar (desktop retrátil / mobile drawer) */}
+      {/* Sidebar (Desktop retrátil / Mobile drawer) */}
       <aside
         className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${
           mobileMenuOpen ? 'mobile-open' : ''
         }`}
       >
         <div className="sidebar-header">
-          <button
-            type="button"
-            className="brand-btn"
-            onClick={() => navigate({ section: 'home' })}
-          >
+          <button type="button" className="brand-btn" onClick={() => navigate('home')}>
             <span className="brand-badge">RT</span>
-            <span>Rottontina</span>
+            <span>{APP_NAME}</span>
           </button>
+
           <button
             type="button"
             className="btn btn-ghost btn-icon"
+            aria-label="Recolher menu"
             title="Recolher menu"
             onClick={() => {
               if (mobileMenuOpen) setMobileMenuOpen(false);
@@ -155,174 +100,55 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </button>
         </div>
 
-        <button
-          type="button"
-          className="sidebar-search-btn"
-          onClick={() => {
-            setMobileMenuOpen(false);
-            setQuickSearchOpen(true);
-          }}
-        >
-          <span className="flex-row" style={{ gap: 6 }}>
-            <Search size={14} /> Busca rápida
-          </span>
-          <span className="kbd-hint">Ctrl+K</span>
-        </button>
-
         <nav className="sidebar-scroll" aria-label="Navegação principal">
           <button
             type="button"
-            className={`nav-item ${route.section === 'home' ? 'active' : ''}`}
-            onClick={() => navigate({ section: 'home' })}
+            className={`nav-item ${route === 'home' ? 'active' : ''}`}
+            onClick={() => navigate('home')}
           >
-            <Home size={16} />
-            <span className="nav-truncate">Página Inicial</span>
+            {NAV_ICONS.home}
+            <span className="nav-truncate">{ROUTES.home.title}</span>
           </button>
 
-          <div className="nav-group">
-            <div className="nav-group-label">Dia a Dia</div>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'weekly' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'weekly', tab: 'planejamento' })}
-            >
-              <CalendarDays size={16} />
-              <span className="nav-truncate">Planejamento semanal</span>
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'habits' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'habits' })}
-            >
-              <Clock size={16} />
-              <span className="nav-truncate">Hábitos (Rotina)</span>
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'diary' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'diary' })}
-            >
-              <BookOpen size={16} />
-              <span className="nav-truncate">Diário</span>
-            </button>
-          </div>
-
-          <div className="nav-group">
-            <div className="nav-group-label">Vida</div>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'goals' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'goals' })}
-            >
-              <Target size={16} />
-              <span className="nav-truncate">Objetivos para o ano</span>
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'reflection' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'reflection' })}
-            >
-              <Sparkles size={16} />
-              <span className="nav-truncate">Reflexão mensal</span>
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'bucket' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'bucket' })}
-            >
-              <CheckSquare size={16} />
-              <span className="nav-truncate">Antes de morrer</span>
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'life-summary' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'life-summary' })}
-            >
-              <Compass size={16} />
-              <span className="nav-truncate">VIDA EM RESUMO</span>
-            </button>
-          </div>
-
-          <div className="nav-group">
-            <div className="nav-group-label">Finanças</div>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'shopping' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'shopping' })}
-            >
-              <ShoppingCart size={16} />
-              <span className="nav-truncate">Lista de compras</span>
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${route.section === 'calculator' ? 'active' : ''}`}
-              onClick={() => navigate({ section: 'calculator' })}
-            >
-              <Calculator size={16} />
-              <span className="nav-truncate">Calculadora mensal</span>
-            </button>
-            <button
-              type="button"
-              className="nav-item"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                handleOpenChaosControl();
-              }}
-            >
-              <Wallet size={16} style={{ color: 'var(--accent)' }} />
-              <span className="nav-truncate">Gestor (Chaos Control)</span>
-            </button>
-          </div>
-
-          <div className="nav-group">
-            <div className="nav-group-label">
-              <span>Hobbies</span>
-              <button
-                type="button"
-                className="btn btn-ghost btn-icon"
-                style={{ width: 22, height: 22, padding: 2 }}
-                title="Adicionar hobby"
-                onClick={handleQuickAddHobby}
-              >
-                <Plus size={13} />
-              </button>
+          {SIDEBAR_GROUPS.map((group) => (
+            <div key={group.label} className="nav-group">
+              <div className="nav-group-label">{group.label}</div>
+              {group.keys.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`nav-item ${route === key ? 'active' : ''}`}
+                  onClick={() => navigate(key)}
+                >
+                  {NAV_ICONS[key]}
+                  <span className="nav-truncate">{ROUTES[key].title}</span>
+                </button>
+              ))}
             </div>
-            {data.hobbies.map((hobby) => (
-              <button
-                key={hobby.id}
-                type="button"
-                className={`nav-item ${
-                  route.section === 'hobby' && route.hobbyId === hobby.id ? 'active' : ''
-                }`}
-                onClick={() => navigate({ section: 'hobby', hobbyId: hobby.id })}
-              >
-                <span style={{ fontSize: '0.95rem' }}>{hobby.icon || '✨'}</span>
-                <span className="nav-truncate">{hobby.name}</span>
-              </button>
-            ))}
-          </div>
+          ))}
         </nav>
 
         <div className="sidebar-footer">
           <button
             type="button"
-            className={`nav-item ${route.section === 'settings' ? 'active' : ''}`}
-            onClick={() => navigate({ section: 'settings' })}
+            className={`nav-item ${route === 'settings' ? 'active' : ''}`}
+            onClick={() => navigate('settings')}
           >
-            <Settings size={16} />
-            <span className="nav-truncate">Configurações</span>
+            {NAV_ICONS.settings}
+            <span className="nav-truncate">{ROUTES.settings.title}</span>
+            <span className="version-pill">v{APP_VERSION}</span>
           </button>
         </div>
       </aside>
 
-      {/* Conteúdo principal */}
+      {/* Área principal */}
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-left">
             <button
               type="button"
               className="btn btn-ghost btn-icon"
-              aria-label="Abrir menu"
+              aria-label="Alternar menu lateral"
               onClick={() => {
                 if (window.innerWidth <= 768) {
                   setMobileMenuOpen((v) => !v);
@@ -333,46 +159,33 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             >
               {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <Menu size={18} />}
             </button>
-            <span className="topbar-title">{pageTitle}</span>
+            <span className="topbar-title">{currentRouteDef.title}</span>
           </div>
 
           <div className="topbar-actions">
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              onClick={() => setQuickSearchOpen(true)}
-              title="Busca rápida (Ctrl+K)"
+              onClick={() => navigate('settings')}
+              title="Abrir Configurações"
             >
-              <Search size={15} />
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => handleOpenChaosControl()}
-              title="Abrir Chaos Control"
-            >
-              <Wallet size={15} /> Gestor
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-icon"
-              title="Configurações"
-              onClick={() => navigate({ section: 'settings' })}
-            >
-              <Settings size={17} />
+              <Settings size={15} />
+              <span className="hide-xs">Configurações</span>
             </button>
           </div>
         </header>
 
-        <main ref={mainContentRef} className="main-content">{children}</main>
+        <main ref={mainRef} className="main-content">
+          {children}
+        </main>
       </div>
 
-      {/* Navegação inferior responsiva (Mobile / Android) */}
+      {/* Navegação inferior responsiva para celular/Android */}
       <nav className="mobile-bottom-nav" aria-label="Navegação rápida mobile">
         <button
           type="button"
-          className={`mobile-nav-btn ${route.section === 'home' ? 'active' : ''}`}
-          onClick={() => navigate({ section: 'home' })}
+          className={`mobile-nav-btn ${route === 'home' ? 'active' : ''}`}
+          onClick={() => navigate('home')}
         >
           <Home size={19} />
           <span>Início</span>
@@ -380,26 +193,24 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <button
           type="button"
           className={`mobile-nav-btn ${
-            route.section === 'weekly' || route.section === 'habits' || route.section === 'diary'
-              ? 'active'
-              : ''
+            route === 'weekly' || route === 'habits' || route === 'diary' ? 'active' : ''
           }`}
-          onClick={() => navigate({ section: 'habits' })}
+          onClick={() => navigate('weekly')}
         >
-          <Clock size={19} />
-          <span>Rotina</span>
+          <CalendarDays size={19} />
+          <span>Dia a Dia</span>
         </button>
         <button
           type="button"
           className={`mobile-nav-btn ${
-            route.section === 'goals' ||
-            route.section === 'reflection' ||
-            route.section === 'bucket' ||
-            route.section === 'life-summary'
+            route === 'goals' ||
+            route === 'reflection' ||
+            route === 'bucket' ||
+            route === 'life-summary'
               ? 'active'
               : ''
           }`}
-          onClick={() => navigate({ section: 'goals' })}
+          onClick={() => navigate('goals')}
         >
           <Target size={19} />
           <span>Vida</span>
@@ -407,9 +218,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <button
           type="button"
           className={`mobile-nav-btn ${
-            route.section === 'calculator' || route.section === 'shopping' ? 'active' : ''
+            route === 'shopping' || route === 'calculator' ? 'active' : ''
           }`}
-          onClick={() => navigate({ section: 'calculator' })}
+          onClick={() => navigate('calculator')}
         >
           <Calculator size={19} />
           <span>Finanças</span>

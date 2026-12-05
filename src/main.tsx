@@ -3,11 +3,11 @@ import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './styles/global.css';
 
-// Registra Service Worker para uso offline quando executado como PWA em HTTP/HTTPS
+// Registra o Service Worker básico para funcionamento offline da PWA
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http') && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Ignora silenciosamente se o ambiente não suportar SW
+      // Ignora caso o ambiente não suporte registro de Service Worker
     });
   });
 }

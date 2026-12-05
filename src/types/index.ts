@@ -1,0 +1,89 @@
+// Tipos centrais da arquitetura do Rottontina (Etapa 1 - v0.1.0)
+
+export type RouteGroup = 'geral' | 'dia-a-dia' | 'vida' | 'financas' | 'sistema';
+
+export type RouteKey =
+  | 'home'
+  | 'weekly'
+  | 'habits'
+  | 'diary'
+  | 'goals'
+  | 'reflection'
+  | 'bucket'
+  | 'life-summary'
+  | 'shopping'
+  | 'calculator'
+  | 'hobbies'
+  | 'settings';
+
+export interface RouteDefinition {
+  key: RouteKey;
+  title: string;
+  subtitle: string;
+  group: RouteGroup;
+  plannedStage: string;
+}
+
+export interface ThemeConfig {
+  bgColor: string;
+  textColor: string;
+  accentColor: string;
+  fontSize: number;
+}
+
+/** Contrato base de toda entidade persistida nos repositórios genéricos */
+export interface EntityBase {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Registro armazenado na object store unificada `entities` do IndexedDB */
+export interface StoredEntityRecord<T extends EntityBase = EntityBase> {
+  key: string; // Formato `${collection}:${id}`
+  collection: string;
+  id: string;
+  data: T;
+  updatedAt: string;
+}
+
+/** Registro preparado para a Lixeira futura (soft-delete) */
+export interface TrashRecord<T extends EntityBase = EntityBase> {
+  id: string;
+  collection: string;
+  label: string;
+  data: T;
+  deletedAt: string;
+}
+
+/** Metadados de versionamento do banco local para suportar migrações */
+export interface DatabaseMeta {
+  key: 'schema';
+  schemaVersion: number;
+  appVersion: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConfirmOptions {
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+}
+
+export interface ToastMessage {
+  id: string;
+  text: string;
+  tone: 'info' | 'success' | 'warning' | 'danger';
+}
+
+declare global {
+  interface Window {
+    rottontinaDesktop?: {
+      isElectron: boolean;
+      platform: string;
+    };
+  }
+}

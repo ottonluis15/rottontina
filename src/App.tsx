@@ -1,25 +1,16 @@
 import React from 'react';
 import { AppProvider, useApp } from './store/AppContext';
 import { Layout } from './components/Layout';
-import { GlobalOverlays } from './components/ConfirmDialog';
-import { QuickSearchModal } from './components/QuickSearchModal';
+import { ConfirmDialog } from './components/ConfirmDialog';
+import { ToastStack } from './components/ToastStack';
 import { HomePage } from './pages/HomePage';
-import { HobbyPage } from './pages/HobbyPage';
-import { WeeklyPlanPage } from './pages/WeeklyPlanPage';
-import { RoutinePage } from './pages/RoutinePage';
-import { DiaryPage } from './pages/DiaryPage';
-import { YearGoalsPage } from './pages/YearGoalsPage';
-import { MonthlyReflectionPage } from './pages/MonthlyReflectionPage';
-import { BucketListPage } from './pages/BucketListPage';
-import { LifeSummaryPage } from './pages/LifeSummaryPage';
-import { ShoppingListPage } from './pages/ShoppingListPage';
-import { MonthlyCalculatorPage } from './pages/MonthlyCalculatorPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
 const AppRouter: React.FC = () => {
-  const { route, loading } = useApp();
+  const { ready, route } = useApp();
 
-  if (loading) {
+  if (!ready) {
     return (
       <div
         style={{
@@ -35,39 +26,16 @@ const AppRouter: React.FC = () => {
   }
 
   const renderPage = () => {
-    switch (route.section) {
-      case 'home':
-        return <HomePage />;
-      case 'hobby':
-        return <HobbyPage hobbyId={route.hobbyId} />;
-      case 'weekly':
-        return <WeeklyPlanPage initialTab={route.tab} />;
-      case 'habits':
-        return <RoutinePage />;
-      case 'diary':
-        return <DiaryPage initialDate={route.date} />;
-      case 'goals':
-        return <YearGoalsPage />;
-      case 'reflection':
-        return <MonthlyReflectionPage initialMonthKey={route.monthKey} />;
-      case 'bucket':
-        return <BucketListPage />;
-      case 'life-summary':
-        return <LifeSummaryPage />;
-      case 'shopping':
-        return <ShoppingListPage />;
-      case 'calculator':
-        return <MonthlyCalculatorPage />;
-      case 'settings':
-        return <SettingsPage />;
-    }
+    if (route === 'home') return <HomePage />;
+    if (route === 'settings') return <SettingsPage />;
+    return <SectionPlaceholderPage routeKey={route} />;
   };
 
   return (
     <Layout>
       {renderPage()}
-      <QuickSearchModal />
-      <GlobalOverlays />
+      <ConfirmDialog />
+      <ToastStack />
     </Layout>
   );
 };

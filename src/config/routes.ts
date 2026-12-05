@@ -1,0 +1,91 @@
+import type { RouteDefinition, RouteKey } from '../types';
+
+/** Mapa central de todas as rotas/seções do Rottontina */
+export const ROUTES: Record<RouteKey, RouteDefinition> = {
+  home: {
+    key: 'home',
+    title: 'Página Inicial',
+    subtitle: 'Central de acesso às seções do seu dia a dia, vida, finanças e hobbies.',
+    group: 'geral',
+    plannedStage: 'Etapa 1',
+  },
+  weekly: {
+    key: 'weekly',
+    title: 'Planejamento semanal',
+    subtitle: 'Quadro dos 7 dias da semana para organizar e concluir suas tarefas.',
+    group: 'dia-a-dia',
+    plannedStage: 'Próximas etapas',
+  },
+  habits: {
+    key: 'habits',
+    title: 'Hábitos',
+    subtitle: 'Rotina diária em grade por horários e rastreador de hábitos.',
+    group: 'dia-a-dia',
+    plannedStage: 'Próximas etapas',
+  },
+  diary: {
+    key: 'diary',
+    title: 'Diário',
+    subtitle: 'Uma página por dia com editor rico e suporte a imagens e GIFs locais.',
+    group: 'dia-a-dia',
+    plannedStage: 'Próximas etapas',
+  },
+  goals: {
+    key: 'goals',
+    title: 'Objetivos para o ano',
+    subtitle: 'Metas anuais organizadas por áreas personalizáveis da sua vida.',
+    group: 'vida',
+    plannedStage: 'Próximas etapas',
+  },
+  reflection: {
+    key: 'reflection',
+    title: 'Reflexão mensal',
+    subtitle: 'Revisão de cada mês com perguntas padrão editáveis.',
+    group: 'vida',
+    plannedStage: 'Próximas etapas',
+  },
+  bucket: {
+    key: 'bucket',
+    title: 'Antes de morrer',
+    subtitle: 'Lista de experiências e sonhos para viver, com data de conclusão opcional.',
+    group: 'vida',
+    plannedStage: 'Próximas etapas',
+  },
+  'life-summary': {
+    key: 'life-summary',
+    title: 'VIDA EM RESUMO',
+    subtitle: 'Visão geral da vida com blocos livres, imagens e painel de progresso.',
+    group: 'vida',
+    plannedStage: 'Próximas etapas',
+  },
+  shopping: {
+    key: 'shopping',
+    title: 'Lista de compras',
+    subtitle: 'Itens com checkbox, quantidade e categoria opcionais.',
+    group: 'financas',
+    plannedStage: 'Próximas etapas',
+  },
+  calculator: {
+    key: 'calculator',
+    title: 'Calculadora mensal',
+    subtitle: 'Controle simples de Renda, Despesa e Cofrinho com saldo mensal e acumulado.',
+    group: 'financas',
+    plannedStage: 'Próximas etapas',
+  },
+  hobbies: {
+    key: 'hobbies',
+    title: 'Hobbies',
+    subtitle: 'Páginas próprias para cada hobby com capa e tabelas personalizáveis.',
+    group: 'geral',
+    plannedStage: 'Próximas etapas',
+  },
+  settings: {
+    key: 'settings',
+    title: 'Configurações',
+    subtitle: 'Aparência, informações do aplicativo, dados locais e futuras integrações.',
+    group: 'sistema',
+    plannedStage: 'Etapa 1',
+  },
+};
+
+export const ROUTE_LIST: RouteDefinition[] = Object.values(ROUTES);

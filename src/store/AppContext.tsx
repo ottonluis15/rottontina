@@ -1,169 +1,113 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { AppData, FontFamilyOption, NavRoute } from '../types';
-import { createInitialAppData } from '../data/defaults';
-import { loadAppData, saveAppData } from '../db/storage';
-import { launchChaosControl } from '../services/chaosControl';
-import { sanitizeHexColor } from '../utils/format';
-
-export interface ToastMessage {
-  id: string;
-  text: string;
-  tone: 'info' | 'success' | 'warning' | 'danger';
-}
-
-export interface ConfirmOptions {
-  title: string;
-  description: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  danger?: boolean;
-}
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { DEFAULT_THEME } from '../config/appInfo';
+import { initializeDatabase } from '../db/database';
+import { getSettingValue, setSettingValue } from '../db/repository';
+import { deleteItem, type DeleteItemResult } from '../services/deleteService';
+import type {
+  ConfirmOptions,
+  DatabaseMeta,
+  EntityBase,
+  RouteKey,
+  ThemeConfig,
+  ToastMessage,
+} from '../types';
 
 interface AppContextValue {
-  data: AppData;
-  loading: boolean;
-  route: NavRoute;
-  setRoute: (route: NavRoute) => void;
-  updateData: (updater: (prev: AppData) => AppData) => void;
-  replaceAllData: (next: AppData) => void;
-  toast: (text: string, tone?: ToastMessage['tone']) => void;
-  toasts: ToastMessage[];
-  dismissToast: (id: string) => void;
+  ready: boolean;
+  dbMeta: DatabaseMeta | null;
+  route: RouteKey;
+  setRoute: (next: RouteKey) => void;
+  theme: ThemeConfig;
+  updateTheme: (patch: Partial<ThemeConfig>) => void;
+  resetTheme: () => Promise<void>;
   confirm: (options: ConfirmOptions) => Promise<boolean>;
   confirmState: { options: ConfirmOptions; resolve: (value: boolean) => void } | null;
-  handleOpenChaosControl: () => Promise<void>;
-  chaosModalUrl: string | null;
-  setChaosModalUrl: (url: string | null) => void;
-  quickSearchOpen: boolean;
-  setQuickSearchOpen: (open: boolean) => void;
+  toasts: ToastMessage[];
+  toast: (text: string, tone?: ToastMessage['tone']) => void;
+  dismissToast: (id: string) => void;
+  removeEntity: <T extends EntityBase>(params: {
+    collection: string;
+    id: string;
+    label: string;
+    description?: string;
+    onDeleted?: (item?: T) => void;
+  }) => Promise<DeleteItemResult>;
 }
+
+const THEME_STORAGE_KEY = 'theme_config';
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const FONT_STACKS: Record<FontFamilyOption, string> = {
-  sans: "'Segoe UI Variable', Inter, 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-  serif: "Georgia, 'Merriweather', 'Times New Roman', serif",
-  mono: "'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace",
-  rounded: "'Nunito', 'Segoe UI Rounded', 'Quicksand', system-ui, sans-serif",
-};
+/** Garante formato hexadecimal válido (#rrggbb) antes de aplicar nas CSS variables */
+export function sanitizeHexColor(color: string, fallback: string): string {
+  const trimmed = (color || '').trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed;
+  if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+    return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`;
+  }
+  return fallback;
+}
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [data, setData] = useState<AppData>(() => createInitialAppData());
-  const [loading, setLoading] = useState(true);
-  const [route, setRoute] = useState<NavRoute>({ section: 'home' });
+  const [ready, setReady] = useState(false);
+  const [dbMeta, setDbMeta] = useState<DatabaseMeta | null>(null);
+  const [route, setRoute] = useState<RouteKey>('home');
+  const [theme, setTheme] = useState<ThemeConfig>(DEFAULT_THEME);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [confirmState, setConfirmState] = useState<{
     options: ConfirmOptions;
     resolve: (value: boolean) => void;
   } | null>(null);
-  const [chaosModalUrl, setChaosModalUrl] = useState<string | null>(null);
-  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
 
-  const hydratedRef = useRef(false);
-  const latestDataRef = useRef<AppData>(data);
-  const saveTimerRef = useRef<number | null>(null);
-
-  latestDataRef.current = data;
-
-  // Carrega estado salvo do IndexedDB na inicialização
+  // Inicializa banco IndexedDB e carrega tema persistido
   useEffect(() => {
-    let mounted = true;
-    loadAppData()
-      .then((loaded) => {
-        if (!mounted) return;
-        setData(loaded);
-        latestDataRef.current = loaded;
-        hydratedRef.current = true;
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Erro ao carregar banco local:', err);
-        hydratedRef.current = true;
-        setLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  // Persiste alterações no IndexedDB com debounce suave e flush seguro ao ocultar/fechar aba
-  useEffect(() => {
-    if (!hydratedRef.current) return;
-    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(() => {
-      saveTimerRef.current = null;
-      saveAppData(latestDataRef.current).catch((err) =>
-        console.error('Erro ao salvar dados locais:', err)
-      );
-    }, 150);
-    return () => {
-      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    };
-  }, [data]);
-
-  useEffect(() => {
-    const flushNow = () => {
-      if (!hydratedRef.current) return;
-      if (saveTimerRef.current) {
-        window.clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
+    let active = true;
+    (async () => {
+      try {
+        const meta = await initializeDatabase();
+        const savedTheme = await getSettingValue<ThemeConfig>(THEME_STORAGE_KEY, DEFAULT_THEME);
+        if (!active) return;
+        setDbMeta(meta);
+        setTheme({ ...DEFAULT_THEME, ...savedTheme });
+      } catch (err) {
+        console.error('Erro ao inicializar banco local do Rottontina:', err);
+      } finally {
+        if (active) setReady(true);
       }
-      saveAppData(latestDataRef.current).catch(() => {});
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') flushNow();
-    };
-    window.addEventListener('pagehide', flushNow);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    })();
     return () => {
-      window.removeEventListener('pagehide', flushNow);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      active = false;
     };
   }, []);
 
-  // Aplica customização de tema em variáveis CSS globais com validação segura de cor
+  // Aplica CSS variables globais sempre que o tema mudar
   useEffect(() => {
     const root = document.documentElement;
-    const safeBg = sanitizeHexColor(data.theme.bgColor, '#191919');
-    const safeText = sanitizeHexColor(data.theme.textColor, '#f0efed');
-    const safeAccent = sanitizeHexColor(data.theme.accentColor, '#7c6af7');
+    const bg = sanitizeHexColor(theme.bgColor, DEFAULT_THEME.bgColor);
+    const text = sanitizeHexColor(theme.textColor, DEFAULT_THEME.textColor);
+    const accent = sanitizeHexColor(theme.accentColor, DEFAULT_THEME.accentColor);
 
-    root.style.setProperty('--bg-base', safeBg);
-    root.style.setProperty('--text-base', safeText);
-    root.style.setProperty('--accent', safeAccent);
-    root.style.setProperty('--font-family', FONT_STACKS[data.theme.fontFamily] || FONT_STACKS.sans);
-    root.style.setProperty('--font-size-base', `${data.theme.fontSize}px`);
-    root.style.setProperty('--bg-image-opacity', String(data.theme.backgroundOpacity ?? 0.16));
+    root.style.setProperty('--bg-base', bg);
+    root.style.setProperty('--text-base', text);
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--font-size-base', `${theme.fontSize}px`);
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', safeBg);
-  }, [data.theme]);
-
-  // Atalho global Ctrl+K / Cmd+K para busca rápida e navegação
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setQuickSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    if (metaTheme) metaTheme.setAttribute('content', bg);
+  }, [theme]);
 
   const toast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
     const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev.slice(-3), { id, text, tone }]);
     window.setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 4200);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3800);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((item) => item.id !== id));
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Corrigido: fecha o diálogo (setConfirmState(null)) sempre que o usuário confirmar ou cancelar
   const confirm = useCallback((options: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
       let settled = false;
@@ -177,51 +121,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
-  const updateData = useCallback((updater: (prev: AppData) => AppData) => {
-    setData((prev) => updater(prev));
+  const updateTheme = useCallback((patch: Partial<ThemeConfig>) => {
+    setTheme((prev) => {
+      const next = { ...prev, ...patch };
+      setSettingValue(THEME_STORAGE_KEY, next).catch((err) =>
+        console.error('Erro ao salvar tema local:', err)
+      );
+      return next;
+    });
   }, []);
 
-  const replaceAllData = useCallback((next: AppData) => {
-    setData(next);
-    latestDataRef.current = next;
-    saveAppData(next).catch((err) => console.error('Erro ao salvar dados restaurados:', err));
-  }, []);
+  const resetTheme = useCallback(async () => {
+    const ok = await confirm({
+      title: 'Restaurar tema padrão?',
+      description:
+        'As cores voltarão para o tema escuro padrão (#191919 fundo, #f0efed texto e destaque padrão).',
+      confirmLabel: 'Restaurar padrão',
+    });
+    if (!ok) return;
+    setTheme(DEFAULT_THEME);
+    await setSettingValue(THEME_STORAGE_KEY, DEFAULT_THEME);
+    toast('Tema padrão restaurado.', 'success');
+  }, [confirm, toast]);
 
-  const handleOpenChaosControl = useCallback(async () => {
-    const result = await launchChaosControl(data.chaosControl);
-    if (result.openInternalUrl) {
-      setChaosModalUrl(result.openInternalUrl);
-      return;
-    }
-    if (result.ok) {
-      toast(result.message, 'success');
-      return;
-    }
-    toast(result.message, 'warning');
-    if (result.needsSetup) {
-      setRoute({ section: 'settings' });
-    }
-  }, [data.chaosControl, toast]);
+  // Atalho conveniente que delega toda exclusão ao serviço central `deleteItem`
+  const removeEntity = useCallback(
+    async <T extends EntityBase>(params: {
+      collection: string;
+      id: string;
+      label: string;
+      description?: string;
+      onDeleted?: (item?: T) => void;
+    }): Promise<DeleteItemResult> => {
+      const result = await deleteItem<T>({
+        ...params,
+        confirm,
+      });
+      if (result.deleted) {
+        toast(
+          result.movedToTrash
+            ? `"${params.label}" movido para a Lixeira.`
+            : `"${params.label}" excluído.`,
+          'info'
+        );
+      }
+      return result;
+    },
+    [confirm, toast]
+  );
 
   return (
     <AppContext.Provider
       value={{
-        data,
-        loading,
+        ready,
+        dbMeta,
         route,
         setRoute,
-        updateData,
-        replaceAllData,
-        toast,
-        toasts,
-        dismissToast,
+        theme,
+        updateTheme,
+        resetTheme,
         confirm,
         confirmState,
-        handleOpenChaosControl,
-        chaosModalUrl,
-        setChaosModalUrl,
-        quickSearchOpen,
-        setQuickSearchOpen,
+        toasts,
+        toast,
+        dismissToast,
+        removeEntity,
       }}
     >
       {children}
@@ -231,6 +195,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
 export function useApp(): AppContextValue {
   const ctx = useContext(AppContext);
-  if (!ctx) throw new Error('useApp deve ser usado dentro de AppProvider');
+  if (!ctx) throw new Error('useApp deve ser utilizado dentro de AppProvider.');
   return ctx;
 }
