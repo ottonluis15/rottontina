@@ -3,9 +3,9 @@
 Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
-e este projeto segue o versionamento incremental por etapas (`+0.1.0` a cada etapa).
+e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
-## [0.1.0] - 2026-12-05
+## [1.1.0] - 2026-12-05
 
 ### Adicionado
 
@@ -16,13 +16,13 @@ e este projeto segue o versionamento incremental por etapas (`+0.1.0` a cada eta
 - Layout responsivo (`src/components/Layout.tsx`) com sidebar retrátil no PC, drawer retrátil e barra de navegação inferior no celular.
 - Roteamento completo para todas as seções do mapa do app (páginas iniciais com título e descrição como placeholder para as próximas etapas).
 - Página inicial (`HomePage`) com os cards de acesso às seções **Dia a Dia**, **Vida** e **Finanças**.
-- Tela de Configurações (`SettingsPage`) exibindo a versão sincronizada do app (`v0.1.0`), versão do esquema do banco local e personalização básica de cores do tema com restauração para o padrão.
+- Tela de Configurações (`SettingsPage`) exibindo a versão sincronizada do app (`v1.1.0`), versão do esquema do banco local e personalização básica de cores do tema com restauração para o padrão.
 - Configuração PWA básica (`public/manifest.webmanifest` e `public/sw.js`).
 - Documentação viva inicial: `README.md`, `CHANGELOG.md` e `docs/ROADMAP.md`.
 
 ### Alterado
 
-- Versão do projeto definida para `0.1.0` em `package.json` e `android/app/build.gradle`, injetada automaticamente no front-end via Vite (`__APP_VERSION__`).
+- Versão do projeto ajustada para o padrão `1.x` (`1.1.0`) em `package.json` e `android/app/build.gradle`, injetada automaticamente no front-end via Vite (`__APP_VERSION__`).
 
 ### Corrigido
 

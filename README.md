@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v0.1.0`
+**Versão atual:** `v1.1.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, vida, diário, hobbies e finanças — 100% em português do Brasil, sem conta e sem servidor.
 
@@ -15,7 +15,7 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Funcionalidades prontas (`v0.1.0`)
+## Funcionalidades prontas (`v1.1.0`)
 
 - Arquitetura multiplataforma base (PWA + Electron + Capacitor Android).
 - Banco local IndexedDB com `schemaVersion` e repositórios genéricos tipados.
