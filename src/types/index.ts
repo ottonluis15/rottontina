@@ -90,3 +90,4 @@ declare global {
 
 export * from './table';
 export * from './weekly';
+export * from './habits';

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
-  ArrowRight,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { createEntityId } from '../config/appInfo';
+import { RoutineWorkspace } from '../components/habits/RoutineWorkspace';
 import { RecurringTasksModal } from '../components/weekly/RecurringTasksModal';
 import { WeeklyHistoryView } from '../components/weekly/WeeklyHistoryView';
 import {
@@ -44,7 +44,7 @@ import {
 type WeeklyTab = 'planejamento' | 'historico' | 'rotina';
 
 export const WeeklyPlanPage: React.FC = () => {
-  const { setRoute, removeEntity, toast } = useApp();
+  const { removeEntity, toast } = useApp();
 
   const currentWeekKey = getCurrentWeekKey();
   const todayIso = getTodayIso();
@@ -459,25 +459,8 @@ export const WeeklyPlanPage: React.FC = () => {
         <WeeklyHistoryView archives={archives} onDeleteArchive={handleDeleteArchive} />
       )}
 
-      {/* ABA 3: ROTINA (placeholder / link para a Rotina diária da Etapa 4) */}
-      {activeTab === 'rotina' && (
-        <div className="placeholder-box stack-md" style={{ alignItems: 'center' }}>
-          <span className="stage-badge">Próxima etapa • v1.4.0</span>
-          <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Rotina diária</h2>
-          <p className="muted" style={{ margin: 0, maxWidth: 480 }}>
-            A grade completa de <strong>Rotina diária</strong> (horas na vertical, dias da semana na
-            horizontal, categorias coloridas e múltiplas tabelas) entrará na próxima etapa e ficará
-            acessível tanto aqui quanto em <strong>Hábitos</strong>.
-          </p>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setRoute('habits')}
-          >
-            Ir para Hábitos <ArrowRight size={15} />
-          </button>
-        </div>
-      )}
+      {/* ABA 3: ROTINA (conectada diretamente à Rotina diária da Etapa 4) */}
+      {activeTab === 'rotina' && <RoutineWorkspace />}
 
       {/* Modal de Tarefas Recorrentes */}
       <RecurringTasksModal

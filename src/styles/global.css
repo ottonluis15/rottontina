@@ -1051,6 +1051,386 @@ input:focus-visible {
   }
 }
 
+/* ---------- Rotina Diária (Estilo Notion Dark fiel à referência) & Rastreador (Etapa 4) ---------- */
+
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.routine-live-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border-subtle));
+  box-shadow: var(--shadow-sm);
+}
+
+.routine-live-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.routine-live-divider {
+  width: 1px;
+  height: 34px;
+  background: var(--border-subtle);
+}
+
+.live-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: livePulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.routine-editor-bar {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-base) 58%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border-subtle));
+}
+
+.tag-filter-chip.active-brush {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.routine-notion-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #1d1d1d;
+  user-select: none;
+  box-shadow: var(--shadow-md);
+}
+
+.routine-notion-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+  table-layout: fixed;
+}
+
+.routine-notion-table th {
+  padding: 11px 13px;
+  text-align: left;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f0efed;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.routine-notion-table th:first-child {
+  width: 92px;
+}
+
+/* Cabeçalhos idênticos à imagem de referência: azul-petróleo nos dias úteis, verde-escuro no fim de semana */
+.routine-head-weekday {
+  background: #22364a;
+}
+
+.routine-head-weekend {
+  background: #24382c;
+}
+
+.routine-head-today {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.today-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  margin-left: 7px;
+  vertical-align: middle;
+}
+
+.routine-notion-table td {
+  height: 40px;
+  padding: 0;
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+}
+
+.routine-current-hour-row td {
+  border-top: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.routine-notion-time {
+  background: #222222;
+  padding: 0 8px 0 12px !important;
+  font-weight: 500;
+  font-size: 0.87rem;
+  color: #f0efed;
+}
+
+.routine-time-inner {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.routine-time-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.87rem;
+  color: inherit;
+  outline: none;
+}
+
+.routine-row-remove {
+  width: 20px !important;
+  height: 20px !important;
+  padding: 1px !important;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.routine-notion-time:hover .routine-row-remove {
+  opacity: 0.85;
+}
+
+.routine-notion-cell {
+  background: #222222;
+  color: #f0efed;
+  cursor: pointer;
+  transition: filter 0.1s ease;
+}
+
+.routine-notion-cell:hover {
+  filter: brightness(1.12);
+}
+
+.routine-cell-content {
+  min-height: 40px;
+  padding: 8px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 450;
+  text-align: left;
+  word-break: break-word;
+}
+
+.routine-now-cell {
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent);
+  z-index: 2;
+}
+
+.routine-next-cell {
+  box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.72);
+}
+
+.routine-now-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.routine-notion-cell.selected {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+  z-index: 3;
+}
+
+.routine-notion-cell.fill-preview {
+  outline: 2px dashed #ffffff;
+  outline-offset: -2px;
+  filter: brightness(1.18);
+}
+
+.routine-fill-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #ffffff;
+  border: 1.5px solid #191919;
+  cursor: crosshair;
+  z-index: 5;
+}
+
+/* ---------- Rastreador de Hábitos (Mapa de Calor estilo GitHub) ---------- */
+
+.heatmap-consolidated-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+}
+
+.heatmap-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-faint);
+}
+
+.heatmap-weekdays.compact {
+  gap: 5px;
+  font-size: 0.69rem;
+  margin-bottom: 5px;
+}
+
+.heatmap-grid-lg {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.heatmap-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.heatmap-cell.is-today,
+.heatmap-day-btn.is-today {
+  outline: 2px solid var(--text-base);
+  outline-offset: 1px;
+}
+
+.heatmap-cell.level-0,
+.heatmap-legend-box.level-0 {
+  background: color-mix(in srgb, var(--text-base) 6%, var(--bg-base));
+}
+
+.heatmap-cell.level-1,
+.heatmap-legend-box.level-1 {
+  background: #14532d;
+  color: #dcfce7;
+}
+
+.heatmap-cell.level-2,
+.heatmap-legend-box.level-2 {
+  background: #15803d;
+  color: #ecfdf5;
+}
+
+.heatmap-cell.level-3,
+.heatmap-legend-box.level-3 {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.heatmap-cell.level-4,
+.heatmap-legend-box.level-4 {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  margin-top: 2px;
+}
+
+.heatmap-legend-box {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+  display: inline-block;
+}
+
+.habits-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  background: color-mix(in srgb, var(--bg-base) 56%, var(--bg-surface));
+  border: 1px solid var(--border-subtle);
+}
+
+.heatmap-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.heatmap-cell-empty {
+  aspect-ratio: 1 / 1;
+}
+
+.heatmap-day-btn {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--text-base) 5.5%, var(--bg-base));
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.1s ease, filter 0.12s ease, background 0.14s ease;
+}
+
+.heatmap-day-btn:hover {
+  filter: brightness(1.18);
+  transform: scale(1.04);
+}
+
+@media (max-width: 720px) {
+  .routine-live-divider {
+    display: none;
+  }
+}
+
 /* ---------- Placeholder das Seções (Etapa 1) ---------- */
 
 .placeholder-box {

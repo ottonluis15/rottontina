@@ -31,8 +31,15 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] **Tarefas recorrentes** ("repetir toda semana" com seleção de dias e geração automática nas próximas semanas)
 - [x] Aba **"Rotina"** integrada com link/placeholder para a próxima etapa
 
+## Etapa 4 (`v1.4.0`) — Dia a Dia: Hábitos (Rotina Diária + Rastreador) ✅
+- [x] Tabela **Rotina diária** fiel à referência escura (horas na vertical, Segunda a Domingo na horizontal, cores suaves por categoria)
+- [x] Gerenciamento de categorias/cores, múltiplas tabelas de rotina, linhas de hora editáveis, copiar/colar, pincel e arrastar para preencher
+- [x] Destaque automático da hora atual (linha + célula) e indicação da próxima atividade do dia
+- [x] Conexão direta da aba **"Rotina"** no Planejamento semanal à Rotina diária
+- [x] **Rastreador de hábitos** com mapa de calor mensal estilo GitHub, sequência atual (*streak*) e recorde por hábito
+- [x] Exclusões de rotinas, categorias e hábitos passando pelo serviço central `deleteItem`
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 4 (`v1.4.0`):** **Dia a Dia → Hábitos** (Rotina diária colorida por categoria, múltiplas tabelas, preenchimento rápido + rastreador de hábitos)
 - [ ] **Etapa 5 (`v1.5.0`):** **Dia a Dia → Diário** (página por dia, editor rico em blocos, imagens e GIFs locais)
 - [ ] **Etapa 6 (`v1.6.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis reusando `DataTableWorkspace`)
 - [ ] **Etapa 7 (`v1.7.0`):** Seção **Vida** (Objetivos do ano, Reflexão mensal, Antes de morrer e VIDA EM RESUMO)

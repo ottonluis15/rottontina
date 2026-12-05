@@ -5,6 +5,26 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.4.0] - 2026-12-05
+
+### Adicionado
+
+- Seção **Dia a Dia → Hábitos** (`HabitsPage`) com duas abas integradas: **Rotina diária** e **Rastreador de hábitos**.
+- **Rotina diária** (`RoutineWorkspace`) fiel à referência visual escura estilo Notion (horas na vertical, Segunda a Domingo na horizontal, cabeçalhos azul-petróleo nos dias úteis e verde-musgo em Sábado/Domingo, e paleta dark suave por categoria).
+- Gerenciamento completo de categorias e cores da rotina (criar, editar nome/cor, pincel rápido e excluir via `deleteItem`), múltiplas tabelas de rotina (adicionar, renomear, duplicar e excluir via `deleteItem`), adicionar/remover linhas de hora, copiar/colar células (`Ctrl+C`/`Ctrl+V`), preenchimento rápido (`Abaixo` / `Seg–Sex`) e arrastar para preencher.
+- **Destaque automático da hora atual** na linha e na célula exata de hoje (`Agora`), acompanhado de faixa ao vivo indicando a atividade atual e a próxima atividade agendada do dia.
+- **Rastreador de hábitos** (`HabitTrackerView`) com mapa de calor mensal consolidado estilo GitHub (5 níveis de intensidade), criação/edição/exclusão de hábitos (via `deleteItem`), grade mensal clicável por hábito, marcação rápida de hoje, **sequência atual (streak)** e **recorde histórico**.
+- Repositórios locais `routine_categories`, `routine_tables` e `habits` integrados ao IndexedDB.
+
+### Alterado
+
+- Aba **"Rotina"** dentro do **Planejamento semanal** conectada diretamente à `RoutineWorkspace` real (substituindo o placeholder da Etapa 3).
+- Versão atualizada para `1.4.0` em `package.json`, `android/app/build.gradle`, `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.3.0] - 2026-12-05
 
 ### Adicionado

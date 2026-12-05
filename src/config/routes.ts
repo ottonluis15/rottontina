@@ -19,9 +19,9 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   habits: {
     key: 'habits',
     title: 'Hábitos',
-    subtitle: 'Rotina diária em grade por horários e rastreador de hábitos.',
+    subtitle: 'Rotina diária colorida por categoria e rastreador de hábitos com mapa de calor.',
     group: 'dia-a-dia',
-    plannedStage: 'Próximas etapas',
+    plannedStage: 'Etapa 4',
   },
   diary: {
     key: 'diary',

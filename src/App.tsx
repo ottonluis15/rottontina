@@ -6,6 +6,7 @@ import { ToastStack } from './components/ToastStack';
 import { HomePage } from './pages/HomePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { WeeklyPlanPage } from './pages/WeeklyPlanPage';
+import { HabitsPage } from './pages/HabitsPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
 const AppRouter: React.FC = () => {
@@ -29,6 +30,7 @@ const AppRouter: React.FC = () => {
   const renderPage = () => {
     if (route === 'home') return <HomePage />;
     if (route === 'weekly') return <WeeklyPlanPage />;
+    if (route === 'habits') return <HabitsPage />;
     if (route === 'settings') return <SettingsPage />;
     return <SectionPlaceholderPage routeKey={route} />;
   };
