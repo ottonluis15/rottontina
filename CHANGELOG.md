@@ -5,6 +5,27 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.5.0] - 2026-12-05
+
+### Adicionado
+
+- **Modo Foco / Pomodoro** (`FocusContext` + `FocusWidget`): pílula discreta na barra superior com cronômetro e play/pause rápido + card flutuante expansível com tempos configuráveis de foco e pausa (salvos localmente), contador de ciclos e persistência contínua ao navegar entre telas.
+- Vinculação do Modo Foco a blocos de hoje da **Rotina diária** ou tarefas pendentes do **Planejamento semanal**, tanto pelo seletor interno do card flutuante quanto por botões de atalho direto (`Focar`) na Rotina diária e em cada tarefa semanal.
+- Aviso ao fim de cada ciclo com toque suave offline via Web Audio API (`src/utils/sound.ts`, com opção mudo) + modal de alerta visual na tela para iniciar a pausa ou o próximo ciclo de foco.
+- Seção **Dia a Dia → Diário** (`DiaryPage` + `diary_entries`): uma página por dia (`YYYY-MM-DD`), lista lateral por data com busca, seletor de data e botão **"Página de hoje"**, com exclusões passando pelo serviço central `deleteItem`.
+- Registro de **Humor (1–5)** e **Energia (1–5)** com 1 clique no topo da página do dia (e visualização resumida na lista lateral).
+- Botão **"Me dê uma pergunta"** com prompts guiados em português (ex.: *"Pelo que sou grato hoje?"*), inserção direta na página do dia e modal para editar, adicionar, remover ou restaurar perguntas.
+- Componentes reutilizáveis **Editor de texto rico em blocos** (`RichBlockEditor`), **Capa de página** (`CoverBanner`) e **Serviço local de mídias** (`mediaService` + `useMediaUrl`), guardando imagens e GIFs animados localmente como `Blob` no IndexedDB.
+
+### Alterado
+
+- Versão atualizada para `1.5.0` em `package.json`, `android/app/build.gradle`, `src/config/appInfo.ts` e exibida automaticamente nas Configurações.
+- Barra superior (`Layout.tsx`) atualizada com o indicador do Modo Foco / Pomodoro.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.4.0] - 2026-12-05
 
 ### Adicionado

@@ -20,6 +20,7 @@ import {
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
 import { ROUTES } from '../config/routes';
 import { useApp } from '../store/AppContext';
+import { FocusTopbarButton } from './focus/FocusWidget';
 import type { RouteKey } from '../types';
 
 interface LayoutProps {
@@ -163,6 +164,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           <div className="topbar-actions">
+            <FocusTopbarButton />
             <button
               type="button"
               className="btn btn-ghost btn-sm"

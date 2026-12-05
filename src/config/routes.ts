@@ -26,9 +26,9 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   diary: {
     key: 'diary',
     title: 'Diário',
-    subtitle: 'Uma página por dia com editor rico e suporte a imagens e GIFs locais.',
+    subtitle: 'Uma página por dia com humor, energia, perguntas guiadas e imagens/GIFs locais.',
     group: 'dia-a-dia',
-    plannedStage: 'Próximas etapas',
+    plannedStage: 'Etapa 5',
   },
   goals: {
     key: 'goals',

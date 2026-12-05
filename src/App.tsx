@@ -1,12 +1,15 @@
 import React from 'react';
 import { AppProvider, useApp } from './store/AppContext';
+import { FocusProvider } from './store/FocusContext';
 import { Layout } from './components/Layout';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { ToastStack } from './components/ToastStack';
+import { FocusFloatingOverlays } from './components/focus/FocusWidget';
 import { HomePage } from './pages/HomePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { WeeklyPlanPage } from './pages/WeeklyPlanPage';
 import { HabitsPage } from './pages/HabitsPage';
+import { DiaryPage } from './pages/DiaryPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
 const AppRouter: React.FC = () => {
@@ -31,6 +34,7 @@ const AppRouter: React.FC = () => {
     if (route === 'home') return <HomePage />;
     if (route === 'weekly') return <WeeklyPlanPage />;
     if (route === 'habits') return <HabitsPage />;
+    if (route === 'diary') return <DiaryPage />;
     if (route === 'settings') return <SettingsPage />;
     return <SectionPlaceholderPage routeKey={route} />;
   };
@@ -38,6 +42,7 @@ const AppRouter: React.FC = () => {
   return (
     <Layout>
       {renderPage()}
+      <FocusFloatingOverlays />
       <ConfirmDialog />
       <ToastStack />
     </Layout>
@@ -47,7 +52,9 @@ const AppRouter: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <AppProvider>
-      <AppRouter />
+      <FocusProvider>
+        <AppRouter />
+      </FocusProvider>
     </AppProvider>
   );
 };

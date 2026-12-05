@@ -39,8 +39,15 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] **Rastreador de hábitos** com mapa de calor mensal estilo GitHub, sequência atual (*streak*) e recorde por hábito
 - [x] Exclusões de rotinas, categorias e hábitos passando pelo serviço central `deleteItem`
 
+## Etapa 5 (`v1.5.0`) — Modo Foco / Pomodoro e Dia a Dia: Diário ✅
+- [x] **Modo Foco / Pomodoro** global na barra superior + card flutuante com foco/pausa configuráveis, som offline e alerta visual ao fim de cada ciclo
+- [x] Vinculação do Pomodoro a blocos da **Rotina diária** ou tarefas do **Planejamento semanal** (com atalhos diretos nas telas)
+- [x] **Diário** (página por data, lista lateral com busca, botão "Página de hoje", exclusão via `deleteItem`)
+- [x] Registro de **Humor (1–5)** e **Energia (1–5)** com 1 clique no topo do dia
+- [x] Botão **"Me dê uma pergunta"** com prompts guiados editáveis em português
+- [x] Componentes reutilizáveis `RichBlockEditor`, `CoverBanner` e `mediaService` (imagens e GIFs locais no IndexedDB)
+
 ## Próximas etapas (planejado)
-- [ ] **Etapa 5 (`v1.5.0`):** **Dia a Dia → Diário** (página por dia, editor rico em blocos, imagens e GIFs locais)
 - [ ] **Etapa 6 (`v1.6.0`):** Seção **Hobbies** (páginas com capa local, múltiplas tabelas personalizáveis reusando `DataTableWorkspace`)
 - [ ] **Etapa 7 (`v1.7.0`):** Seção **Vida** (Objetivos do ano, Reflexão mensal, Antes de morrer e VIDA EM RESUMO)
 - [ ] **Etapa 8 (`v1.8.0`):** Seção **Finanças** (Lista de compras, Calculadora mensal e integração com **Chaos Control**)

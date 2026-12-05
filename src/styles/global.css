@@ -1431,6 +1431,368 @@ input:focus-visible {
   }
 }
 
+/* ---------- Modo Foco / Pomodoro (Barra superior + Card flutuante) (Etapa 5) ---------- */
+
+.focus-topbar-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.focus-topbar-pill.is-running {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.focus-topbar-pill.is-break.is-running {
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+}
+
+.focus-topbar-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.focus-topbar-trigger:hover {
+  background: var(--bg-hover);
+}
+
+.focus-clock-mono {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-weight: 700;
+}
+
+.focus-topbar-label {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.focus-topbar-play {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-left: 1px solid var(--border-subtle);
+  background: transparent;
+  cursor: pointer;
+}
+
+.focus-topbar-play:hover {
+  background: var(--bg-hover);
+}
+
+.focus-floating-card {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 332px;
+  max-width: calc(100vw - 24px);
+  z-index: 55;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+.focus-clock-display {
+  text-align: center;
+  padding: 10px 8px 6px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-base) 58%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.focus-clock-big {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 2.35rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.focus-linked-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-active);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+/* ---------- Capa, Editor Rico em Blocos e Diário (Etapa 5) ---------- */
+
+.page-cover {
+  position: relative;
+  width: 100%;
+  height: 195px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.page-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.page-cover-actions {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.block-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.block-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-base) 56%, var(--bg-surface));
+  border: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  backdrop-filter: blur(8px);
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-subtle);
+  margin: 0 4px;
+}
+
+.block-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  transition: background 0.12s ease;
+}
+
+.block-row:hover {
+  background: color-mix(in srgb, var(--text-base) 3.5%, transparent);
+}
+
+.block-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0.25;
+  transition: opacity 0.14s ease;
+  padding-top: 4px;
+}
+
+.block-row:hover .block-controls {
+  opacity: 1;
+}
+
+.block-editable {
+  flex: 1;
+  min-height: 28px;
+  outline: none;
+  word-break: break-word;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.block-editable:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.block-editable.heading1 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.28;
+}
+
+.block-editable.heading2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.32;
+}
+
+.block-editable.heading3 {
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+
+.block-editable.quote {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.block-image-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.block-image-card img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  display: block;
+}
+
+.diary-layout {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.diary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100vh - 240px);
+  overflow-y: auto;
+}
+
+.diary-list-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 50%, var(--bg-surface));
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.diary-list-item:hover {
+  border-color: var(--border-strong);
+}
+
+.diary-list-item.active {
+  border-color: var(--accent);
+  background: var(--bg-active);
+}
+
+.diary-vitals-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-base) 52%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.diary-vital-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diary-vital-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 72px;
+}
+
+.rating-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.13s ease, border-color 0.13s ease, transform 0.1s ease;
+}
+
+.rating-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-base);
+  transform: translateY(-1px);
+}
+
+.rating-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.rating-btn.energy.active {
+  background: #d97706;
+  border-color: #f59e0b;
+  color: #ffffff;
+}
+
+.rating-num {
+  font-size: 0.74rem;
+}
+
+.diary-prompt-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+@media (max-width: 960px) {
+  .diary-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .focus-floating-card {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: calc(var(--bottom-nav-height) + 12px);
+  }
+}
+
 /* ---------- Placeholder das Seções (Etapa 1) ---------- */
 
 .placeholder-box {

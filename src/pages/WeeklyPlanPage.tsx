@@ -8,6 +8,7 @@ import {
   History,
   Plus,
   Repeat,
+  Timer,
   Trash2,
 } from 'lucide-react';
 import { createEntityId } from '../config/appInfo';
@@ -26,6 +27,7 @@ import {
   WEEKLY_TASKS_COLLECTION,
 } from '../services/weeklyService';
 import { useApp } from '../store/AppContext';
+import { useFocus } from '../store/FocusContext';
 import type {
   DayOfWeekKey,
   RecurringWeeklyRule,
@@ -45,6 +47,7 @@ type WeeklyTab = 'planejamento' | 'historico' | 'rotina';
 
 export const WeeklyPlanPage: React.FC = () => {
   const { removeEntity, toast } = useApp();
+  const { startFocusOnTarget } = useFocus();
 
   const currentWeekKey = getCurrentWeekKey();
   const todayIso = getTodayIso();
@@ -391,6 +394,22 @@ export const WeeklyPlanPage: React.FC = () => {
                                   <Repeat size={13} />
                                 </span>
                               )}
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-icon"
+                                style={{ width: 26, height: 26, padding: 3 }}
+                                onClick={() =>
+                                  startFocusOnTarget({
+                                    kind: 'weekly',
+                                    id: task.id,
+                                    label: task.text || 'Tarefa semanal',
+                                    detail: `Planejamento (${day.short})`,
+                                  })
+                                }
+                                title="Iniciar Modo Foco nesta tarefa"
+                              >
+                                <Timer size={13} />
+                              </button>
                               <button
                                 type="button"
                                 className="btn btn-ghost btn-icon"

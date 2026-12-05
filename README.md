@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.4.0`
+**Versão atual:** `v1.5.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, vida, diário, hobbies e finanças — 100% em português do Brasil, sem conta e sem servidor.
 
@@ -15,17 +15,17 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Funcionalidades prontas (`v1.4.0`)
+## Funcionalidades prontas (`v1.5.0`)
 
 - Arquitetura multiplataforma base (PWA + Electron + Capacitor Android).
-- Banco local IndexedDB com `schemaVersion` e repositórios genéricos tipados.
+- Banco local IndexedDB com `schemaVersion`, repositórios genéricos tipados e armazenamento binário local (`media`) para imagens e GIFs.
 - Serviço central `deleteItem` com diálogo de confirmação global (pronto para Lixeira futura).
 - Sistema de tema via CSS variables (padrão escuro `#191919` / `#f0efed` + cor de destaque personalizável e botão restaurar padrão).
-- Navegação responsiva (sidebar retrátil no PC; menu lateral retrátil + navegação inferior no celular) com rotas de todas as seções.
-- Página inicial com os cards de acesso (**Dia a Dia**, **Vida**, **Finanças**) e a tabela **"O que vem por aí"** (alternância **Tabela** / **Calendário mensal**, campos padrão `Name`, `Date`, `Tags`, criação/renomeação/exclusão de campos, busca, filtro por tag, ordenação e data/hora de lembrete opcional).
-- **Dia a Dia → Planejamento semanal** com 7 dias em duas linhas, navegação entre semanas (anterior/atual/próxima), arquivamento em 1 clique com tela de **Histórico**, **tarefas recorrentes** por dias da semana (geração automática nas semanas seguintes) e aba **Rotina** conectada à Rotina diária.
-- **Dia a Dia → Hábitos:** **Rotina diária** em tema escuro (horas × Segunda a Domingo, cores por categoria editáveis, múltiplas tabelas, copiar/arrastar para preencher, destaque automático da hora atual e indicação da próxima atividade) + **Rastreador de hábitos** com mapa de calor mensal estilo GitHub, sequência atual (*streak*) e recorde.
-- Componentes genéricos de tabela e calendário reutilizáveis prontos para a seção **Hobbies**.
+- Navegação responsiva (sidebar retrátil no PC; menu lateral retrátil + navegação inferior no celular) com **Modo Foco / Pomodoro** discreto na barra superior e em card flutuante (tempos configuráveis, vínculo à Rotina diária ou Planejamento semanal, aviso sonoro offline e alerta visual ao fim do ciclo).
+- Página inicial com os cards de acesso (**Dia a Dia**, **Vida**, **Finanças**) e a tabela **"O que vem por aí"** (Tabela + Calendário mensal, campos personalizáveis, busca, filtro por tag, ordenação e lembrete opcional).
+- **Dia a Dia → Planejamento semanal** com 7 dias em duas linhas, navegação entre semanas, arquivamento em 1 clique + **Histórico**, **tarefas recorrentes** e aba **Rotina** conectada à Rotina diária.
+- **Dia a Dia → Hábitos:** **Rotina diária** em tema escuro (cores por categoria editáveis, múltiplas tabelas, copiar/arrastar para preencher, destaque automático da hora atual e próxima atividade) + **Rastreador de hábitos** (mapa de calor mensal estilo GitHub, *streak* e recorde).
+- **Dia a Dia → Diário:** uma página por dia, busca, botão "Página de hoje", registro rápido de **Humor (1–5)** e **Energia (1–5)**, prompts guiados editáveis (**"Me dê uma pergunta"**) e editor de texto rico em blocos com capa, imagens e GIFs locais.
 - Tela de Configurações exibindo a versão atual do aplicativo e o estado do banco local.
 
 Acompanhe o plano completo de entregas em [docs/ROADMAP.md](docs/ROADMAP.md) e o histórico de versões em [CHANGELOG.md](CHANGELOG.md).

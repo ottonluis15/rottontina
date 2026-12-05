@@ -12,6 +12,7 @@ import {
   Plus,
   Settings2,
   Sparkles,
+  Timer,
   Trash2,
   X,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ import {
   setActiveRoutineTableId,
 } from '../../services/habitsService';
 import { sanitizeHexColor, useApp } from '../../store/AppContext';
+import { useFocus } from '../../store/FocusContext';
 import type {
   DayOfWeekKey,
   RoutineCategoryEntity,
@@ -48,6 +50,7 @@ interface CellCoord {
  */
 export const RoutineWorkspace: React.FC = () => {
   const { confirm, removeEntity, toast } = useApp();
+  const { startFocusOnTarget } = useFocus();
 
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<RoutineCategoryEntity[]>([]);
@@ -634,6 +637,23 @@ export const RoutineWorkspace: React.FC = () => {
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              title="Iniciar Modo Foco vinculado a este bloco da rotina"
+              onClick={() => {
+                const row = activeTable.rows[selected.rowIndex];
+                const day = WEEK_DAYS[selected.colIndex];
+                startFocusOnTarget({
+                  kind: 'routine',
+                  id: `${activeTable.id}:${row.id}:${day.key}`,
+                  label: `${row.timeLabel} — ${selectedCell.text.trim() || day.label}`,
+                  detail: `${activeTable.name} (${day.label})`,
+                });
+              }}
+            >
+              <Timer size={14} /> Focar
+            </button>
             <button type="button" className="btn btn-sm" title="Preencher hora abaixo" onClick={fillNextRowDown}>
               <ArrowDownToLine size={14} /> Abaixo
             </button>
