@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION, DEFAULT_THEME, SCHEMA_VERSION } from '../config/appInfo';
+import { ThemePreferences } from '../components/settings/ThemePreferences';
 import { Stage10SettingsSections } from '../components/settings/Stage10SettingsSections';
 import {
   CHAOS_ANDROID_PACKAGE,
@@ -97,10 +98,12 @@ export const SettingsPage: React.FC = () => {
           </button>
         </div>
 
+        <ThemePreferences />
+
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))',
             gap: 14,
           }}
         >

@@ -1,3 +1,4 @@
+import { useSearchAnchor } from '../search/useSearchAnchor';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
@@ -60,7 +61,8 @@ const CapsuleImagePreview: React.FC<{ mediaId: string | null }> = ({ mediaId }) 
 };
 
 export const TimeCapsulePage: React.FC = () => {
-  const { removeEntity, toast } = useApp();
+  const { removeEntity, toast, searchTarget } = useApp();
+  const anchor = useSearchAnchor();
   const todayIso = getTodayIso();
 
   const [capsules, setCapsules] = useState<TimeCapsuleEntity[]>([]);
@@ -156,6 +158,15 @@ export const TimeCapsulePage: React.FC = () => {
     setReadingCapsule(nextCapsule);
   };
 
+  // Uma cápsula lacrada recebe foco no cartão. A disponível usa a mesma abertura do botão.
+  const openedFromSearch = useRef(false);
+  useEffect(() => {
+    const selected = capsules.find(c => c.id === searchTarget?.id);
+    if (!selected || selected.unlockDate > todayIso || openedFromSearch.current) return;
+    openedFromSearch.current = true;
+    void handleOpenCapsule(selected).catch(() => toast('Não foi possível abrir a cápsula.', 'danger'));
+  }, [capsules, searchTarget, todayIso]);
+
   const handleDeleteCapsule = async (capsule: TimeCapsuleEntity) => {
     await removeEntity<TimeCapsuleEntity>({
       collection: TIME_CAPSULES_COLLECTION,
@@ -210,6 +221,7 @@ export const TimeCapsulePage: React.FC = () => {
             return (
               <div
                 key={capsule.id}
+                {...anchor(capsule.id)}
                 className={`card capsule-card stack-md ${locked ? 'is-locked' : 'is-unlocked'}`}
               >
                 <div className="flex-between">

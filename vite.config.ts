@@ -7,7 +7,19 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'rottontina-precache',
+      apply: 'build',
+      generateBundle(_, bundle) {
+        // Inclui também as telas abertas pela primeira vez por um resultado offline.
+        const assets = Object.keys(bundle).filter(file => /\.(js|css)$/.test(file));
+        this.emitFile({ type: 'asset', fileName: 'precache-assets.js',
+          source: 'self.rottontinaAssets = ' + JSON.stringify(assets) + ';' });
+      },
+    },
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

@@ -92,12 +92,19 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 
 ---
 
-## Melhorias futuras sugeridas (pós-`v1.11.0`)
+## Etapa 12 (`v1.12.0`) — Busca global e aparência ✅
 
-1. **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
-2. **Busca global instantânea (`Ctrl+K` / paleta de comandos):** pesquisar simultaneamente em tarefas semanais, Diário, Objetivos, "O que vem por aí", Hobbies e Lixeira a partir de qualquer tela.
-3. **Presets de temas, fontes e densidade visual:** biblioteca de temas prontos (Claro, Sépia, AMOLED Preto Puro, Nord), escolha de família tipográfica e controle de tamanho da fonte nas Configurações.
-4. **Widgets para tela inicial do Android e ícone na bandeja (Tray) no Desktop:** visualizar rapidamente a atividade atual da Rotina, marcar hábitos do dia e controlar o Pomodoro sem abrir a janela principal.
-5. **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.
-6. **Testes automatizados (unitários + E2E):** cobertura com Vitest para os serviços críticos (`chaosControlParser`, `backupService`, `securityService`, `trashService`, `habitUtils`) e Playwright para fluxos principais.
-7. **Assinatura de release (Android Keystore + Code Signing Desktop) e atualizações automáticas:** configurar assinatura de APK release (`.aab`/`.apk`) e assinatura digital no Windows/macOS para eliminar alertas do SmartScreen/Gatekeeper.
+- [x] Índice local em segundo plano com atualização após edição, exclusão, restauração e importação de backup.
+- [x] Paleta com nove grupos de resultados, navegação por teclado e abertura direta do item.
+- [x] Busca por título de cápsulas e respeito ao bloqueio do Diário.
+- [x] Cinco temas, densidade compacta ou confortável, tamanho da fonte e restauração do padrão.
+- [x] Teste de integração em sessão isolada com dados fictícios.
+
+## Melhorias futuras sugeridas (pós-`v1.12.0`)
+
+- [ ] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
+- [ ] Escolha de família tipográfica nas Configurações.
+- [ ] **Widgets para tela inicial do Android e ícone na bandeja (Tray) no Desktop:** visualizar rapidamente a atividade atual da Rotina, marcar hábitos do dia e controlar o Pomodoro sem abrir a janela principal.
+- [ ] **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.
+- [ ] **Testes automatizados (unitários + E2E):** cobertura com Vitest para os serviços críticos (`chaosControlParser`, `backupService`, `securityService`, `trashService`, `habitUtils`) e Playwright para fluxos principais.
+- [ ] **Assinatura de release (Android Keystore + Code Signing Desktop) e atualizações automáticas:** configurar assinatura de APK release (`.aab`/`.apk`) e assinatura digital no Windows/macOS para eliminar alertas do SmartScreen/Gatekeeper.

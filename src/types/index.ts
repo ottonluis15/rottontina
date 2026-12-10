@@ -32,6 +32,7 @@ export interface ThemeConfig {
   textColor: string;
   accentColor: string;
   fontSize: number;
+  density: 'compact' | 'comfortable';
 }
 
 /** Contrato base de toda entidade persistida nos repositórios genéricos */

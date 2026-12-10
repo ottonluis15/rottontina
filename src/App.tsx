@@ -69,6 +69,7 @@ const AppRouter: React.FC = () => {
     ready,
     route,
     dataRevision,
+    searchNavigation,
     securityConfig,
     isAppLocked,
     isDiaryLocked,
@@ -128,7 +129,7 @@ const AppRouter: React.FC = () => {
   return (
     <Layout>
       <Suspense fallback={<PageLoadingFallback />}>
-        <React.Fragment key={dataRevision}>{renderPage()}</React.Fragment>
+        <React.Fragment key={`${dataRevision}-${searchNavigation}`}>{renderPage()}</React.Fragment>
       </Suspense>
       <FocusFloatingOverlays />
       <ChaosWebViewModal />

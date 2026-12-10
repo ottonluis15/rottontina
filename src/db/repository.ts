@@ -1,3 +1,4 @@
+import { notifyCollections } from './changes';
 import { getDatabase } from './database';
 import type { EntityBase, StoredEntityRecord, TrashRecord } from '../types';
 
@@ -53,6 +54,7 @@ export function createRepository<T extends EntityBase>(collection: string): Gene
         updatedAt: now,
       };
       await db.put('entities', record);
+      notifyCollections(collection);
       return normalized;
     },
 
@@ -75,6 +77,7 @@ export function createRepository<T extends EntityBase>(collection: string): Gene
       const existing = await db.get('entities', key);
       if (!existing) return false;
       await db.delete('entities', key);
+      notifyCollections(collection);
       return true;
     },
 
@@ -96,6 +99,7 @@ export function createRepository<T extends EntityBase>(collection: string): Gene
       await tx.objectStore('trash').put(trashEntry);
       await tx.objectStore('entities').delete(key);
       await tx.done;
+      notifyCollections(collection, 'trash');
 
       return trashEntry;
     },
@@ -119,6 +123,7 @@ export function createRepository<T extends EntityBase>(collection: string): Gene
       await tx.objectStore('entities').put(record);
       await tx.objectStore('trash').delete(trashId);
       await tx.done;
+      notifyCollections(collection, 'trash');
 
       return record.data;
     },
@@ -133,6 +138,7 @@ export function createRepository<T extends EntityBase>(collection: string): Gene
         cursor = await cursor.continue();
       }
       await tx.done;
+      notifyCollections(collection);
     },
   };
 }

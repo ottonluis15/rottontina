@@ -1,3 +1,4 @@
+import { useSearchAnchor } from '../search/useSearchAnchor';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
@@ -53,6 +54,7 @@ const MemoryThumb: React.FC<{ mediaId: string | null; large?: boolean }> = ({
 
 export const BucketListPage: React.FC = () => {
   const { removeEntity, toast } = useApp();
+  const anchor = useSearchAnchor();
   const todayIso = getTodayIso();
 
   const [items, setItems] = useState<BucketListItemEntity[]>([]);
@@ -249,7 +251,7 @@ export const BucketListPage: React.FC = () => {
               </div>
             ) : (
               visibleList.map((item) => (
-                <div key={item.id} className="card stack-sm">
+                <div key={item.id} {...anchor(item.id)} className="card stack-sm">
                   <div className="flex-row flex-wrap">
                     <input
                       type="checkbox"

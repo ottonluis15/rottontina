@@ -78,7 +78,7 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
   enableItemCover = false,
   emptyMessage = 'Nenhum item encontrado.',
 }) => {
-  const { confirm, removeEntity, toast } = useApp();
+  const { confirm, removeEntity, toast, searchTarget } = useApp();
 
   const availableViews: TableViewMode[] = useMemo(() => {
     if (enabledViews && enabledViews.length > 0) return enabledViews;
@@ -102,7 +102,9 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
   const [tagPickerCell, setTagPickerCell] = useState<{ rowId: string; fieldId: string } | null>(
     null
   );
-  const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  const [editingRowId, setEditingRowId] = useState<string | null>(
+    searchTarget?.tableId === table.id ? searchTarget.id : null
+  );
 
   useEffect(() => {
     if (!availableViews.includes(viewMode)) {

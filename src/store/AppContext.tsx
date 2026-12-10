@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { getContrastColor } from '../utils/tableUtils';
 import { DEFAULT_THEME } from '../config/appInfo';
 import { initializeDatabase } from '../db/database';
 import { getSettingValue, setSettingValue } from '../db/repository';
@@ -20,7 +21,12 @@ import type {
   ToastMessage,
 } from '../types';
 
+import type { SearchTarget } from '../search/types';
+
 interface AppContextValue {
+  searchTarget: SearchTarget | null;
+  searchNavigation: number;
+  openSearchTarget: (target: SearchTarget) => void;
   ready: boolean;
   dbMeta: DatabaseMeta | null;
   route: RouteKey;
@@ -76,10 +82,25 @@ export function sanitizeHexColor(color: string, fallback: string): string {
   return fallback;
 }
 
+function restorePreferences(saved: Partial<ThemeConfig> | null): ThemeConfig {
+  const color = (value: unknown, fallback: string) =>
+    typeof value === 'string' ? sanitizeHexColor(value, fallback) : fallback;
+  return {
+    bgColor: color(saved?.bgColor, DEFAULT_THEME.bgColor),
+    textColor: color(saved?.textColor, DEFAULT_THEME.textColor),
+    accentColor: color(saved?.accentColor, DEFAULT_THEME.accentColor),
+    fontSize: typeof saved?.fontSize === 'number' && Number.isFinite(saved.fontSize)
+      ? Math.max(12, Math.min(22, Math.round(saved.fontSize))) : DEFAULT_THEME.fontSize,
+    density: saved?.density === 'compact' ? 'compact' : 'comfortable',
+  };
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [ready, setReady] = useState(false);
   const [dbMeta, setDbMeta] = useState<DatabaseMeta | null>(null);
   const [route, setRouteState] = useState<RouteKey>('home');
+  const [searchTarget, setSearchTarget] = useState<SearchTarget | null>(null);
+  const [searchNavigation, setSearchNavigation] = useState(0);
   const [activeHobbyId, setActiveHobbyId] = useState<string | null>(null);
   const [hobbiesRevision, setHobbiesRevision] = useState(0);
   const [chaosRevision, setChaosRevision] = useState(0);
@@ -94,6 +115,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [theme, setTheme] = useState<ThemeConfig>(DEFAULT_THEME);
 
   const setRoute = useCallback((next: RouteKey) => {
+    setSearchTarget(null);
     setRouteState(next);
     if (next !== 'hobbies') {
       setActiveHobbyId(null);
@@ -101,10 +123,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const openHobby = useCallback((hobbyId: string | null) => {
+    setSearchTarget(null);
     setActiveHobbyId(hobbyId);
     if (hobbyId) {
       setRouteState('hobbies');
     }
+  }, []);
+
+  const openSearchTarget = useCallback((target: SearchTarget) => {
+    setActiveHobbyId(target.hobbyId ?? null);
+    setSearchTarget(target);
+    setSearchNavigation(n => n + 1);
+    setRouteState(target.route);
   }, []);
 
   const bumpHobbiesRevision = useCallback(() => {
@@ -175,7 +205,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await purgeExpiredTrashItems().catch(() => {});
         if (!active) return;
         setDbMeta(meta);
-        setTheme({ ...DEFAULT_THEME, ...savedTheme });
+        setTheme(restorePreferences(savedTheme));
         setSecurityConfig(secCfg);
         if (secCfg.pinHash && secCfg.scope === 'app') {
           setIsAppLocked(true);
@@ -193,6 +223,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
+  // Uma restauração de backup pode trazer preferências de versões anteriores.
+  useEffect(() => {
+    if (!dataRevision) return;
+    let active = true;
+    getSettingValue<ThemeConfig>(THEME_STORAGE_KEY, DEFAULT_THEME)
+      .then(saved => { if (active) setTheme(restorePreferences(saved)); })
+      .catch(err => console.error('Erro ao restaurar aparência:', err));
+    return () => { active = false; };
+  }, [dataRevision]);
+
   // Aplica CSS variables globais sempre que o tema mudar
   useEffect(() => {
     const root = document.documentElement;
@@ -200,6 +240,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const text = sanitizeHexColor(theme.textColor, DEFAULT_THEME.textColor);
     const accent = sanitizeHexColor(theme.accentColor, DEFAULT_THEME.accentColor);
 
+    root.dataset.density = theme.density;
+    root.dataset.black = String(bg.toLowerCase() === '#000000');
+    root.style.colorScheme = getContrastColor(bg) === '#141414' ? 'light' : 'dark';
+    root.style.setProperty('--on-accent', getContrastColor(accent));
     root.style.setProperty('--bg-base', bg);
     root.style.setProperty('--text-base', text);
     root.style.setProperty('--accent', accent);
@@ -260,7 +304,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const ok = await confirm({
       title: 'Restaurar tema padrão?',
       description:
-        'As cores voltarão para o tema escuro padrão (#191919 fundo, #f0efed texto e destaque padrão).',
+        'O aplicativo voltará ao tema Escuro padrão, com densidade confortável e fonte de 15 px.',
       confirmLabel: 'Restaurar padrão',
     });
     if (!ok) return;
@@ -326,6 +370,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         dbMeta,
         route,
         setRoute,
+        searchTarget,
+        searchNavigation,
+        openSearchTarget,
         activeHobbyId,
         openHobby,
         hobbiesRevision,

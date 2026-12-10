@@ -5,6 +5,24 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.12.0] - 2026-12-10
+
+### Adicionado
+
+- Busca global offline com atalho Ctrl+K ou ⌘K, lupa no celular, resultados agrupados e navegação por teclado. A seleção abre a semana, a página, o cartão ou a linha de tabela correspondente.
+- Indexação local em um Web Worker para tarefas ativas e arquivadas, Diário, objetivos, compromissos, hobbies e seus itens, experiências, títulos de cápsulas e Lixeira.
+- Cinco temas prontos, dois níveis de densidade e ajuste da fonte entre 12 e 22 px.
+- Teste de integração com dados fictícios para a busca, o bloqueio do Diário e as preferências visuais.
+
+### Alterado
+
+- As Configurações preservam as cores personalizadas de versões anteriores. Restaurar o padrão também redefine a fonte e a densidade.
+- O cache da PWA inclui as telas carregadas sob demanda para permitir a primeira abertura de um resultado offline.
+
+### Corrigido
+
+- O ajuste de fonte agora alcança os componentes dimensionados em `rem`. O contraste do texto sobre a cor de destaque acompanha a escolha do tema.
+
 ## [1.11.0] - 2026-12-05
 
 ### Adicionado

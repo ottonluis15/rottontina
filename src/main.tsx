@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './styles/global.css';
+import './styles/appearance.css';
 
 // Registra o Service Worker básico para funcionamento offline da PWA
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http') && import.meta.env.PROD) {

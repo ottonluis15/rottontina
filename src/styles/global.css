@@ -358,7 +358,7 @@ input:focus-visible {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
 }
 
 .btn-primary:hover {
@@ -604,7 +604,7 @@ input:focus-visible {
 
 .segmented-btn.active {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
 }
 
 .search-input-wrap {
@@ -860,7 +860,7 @@ input:focus-visible {
 
 .calendar-day.today .calendar-day-num {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
 }
 
 .calendar-day-num {
@@ -964,7 +964,7 @@ input:focus-visible {
   padding: 2px 8px;
   border-radius: 99px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
 }
 
 .weekly-tasks {
@@ -1015,7 +1015,7 @@ input:focus-visible {
 .day-toggle-pill.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
 }
 
 .archive-days-grid {
@@ -1265,7 +1265,7 @@ input:focus-visible {
   padding: 1px 6px;
   border-radius: 99px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
   flex-shrink: 0;
 }
 
@@ -1766,7 +1766,7 @@ input:focus-visible {
 .rating-btn.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
 }
 
 .rating-btn.energy.active {
@@ -2766,7 +2766,7 @@ input:focus-visible {
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent, #fff);
   font-weight: 700;
   font-size: 0.86rem;
   text-decoration: none;

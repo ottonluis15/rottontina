@@ -1,3 +1,4 @@
+import { notifyCollections } from '../db/changes';
 import { getDatabase } from '../db/database';
 import {
   createRepository,
@@ -61,6 +62,7 @@ export async function saveTrashConfig(config: TrashConfig): Promise<TrashConfig>
     retentionDays: clampRetentionDays(config.retentionDays),
   };
   await setSettingValue(TRASH_CONFIG_KV_KEY, normalized);
+  notifyCollections('trash');
   return normalized;
 }
 
@@ -81,6 +83,7 @@ export async function purgeExpiredTrashItems(): Promise<number> {
     }
   }
   await tx.done;
+  if (removed) notifyCollections('trash');
   return removed;
 }
 
@@ -103,12 +106,14 @@ export async function restoreTrashEntry(entry: TrashRecord): Promise<boolean> {
 export async function permanentlyDeleteTrashEntry(trashId: string): Promise<void> {
   const db = await getDatabase();
   await db.delete('trash', trashId);
+  notifyCollections('trash');
 }
 
 export async function emptyAllTrash(): Promise<number> {
   const db = await getDatabase();
   const count = await db.count('trash');
   await db.clear('trash');
+  notifyCollections('trash');
   return count;
 }
 

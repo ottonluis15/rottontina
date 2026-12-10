@@ -1,3 +1,4 @@
+import { useSearchAnchor } from '../search/useSearchAnchor';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarPlus,
@@ -67,14 +68,15 @@ function formatFullDiaryDate(iso: string): string {
 }
 
 export const DiaryPage: React.FC = () => {
-  const { removeEntity, toast } = useApp();
+  const { removeEntity, toast, searchTarget } = useApp();
+  const anchor = useSearchAnchor();
   const todayIso = getTodayIso();
 
   const [entries, setEntries] = useState<DiaryEntryEntity[]>([]);
   const [prompts, setPrompts] = useState<string[]>(DEFAULT_DIARY_PROMPTS);
   const [loading, setLoading] = useState(true);
 
-  const [selectedDate, setSelectedDate] = useState<string>(todayIso);
+  const [selectedDate, setSelectedDate] = useState<string>(searchTarget?.id ?? todayIso);
   const [search, setSearch] = useState('');
 
   // Prompt sorteado + modal de edição das perguntas
@@ -281,7 +283,7 @@ export const DiaryPage: React.FC = () => {
         </aside>
 
         {/* Página do dia selecionado */}
-        <section className="card stack-md">
+        <section className="card stack-md" {...(currentEntry ? anchor(currentEntry.date) : {})}>
           {!currentEntry ? (
             <div className="placeholder-box stack-md" style={{ alignItems: 'center', padding: 42 }}>
               <div>

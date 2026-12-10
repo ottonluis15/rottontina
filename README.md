@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.11.0`
+**Versão atual:** `v1.12.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
 
@@ -16,7 +16,15 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.11.0`)
+## Tudo o que existe no aplicativo (`v1.12.0`)
+
+### Busca global e aparência
+
+Abra a lupa na barra superior ou pressione **Ctrl+K** no PC (**⌘K** no Mac). Pesquise com ou sem acentos. Use **↑** e **↓** para navegar, **Enter** para abrir o item e **Esc** para fechar. Em buscas amplas, **Mostrar mais resultados** expande a lista.
+
+A busca agrupa tarefas semanais (inclusive as arquivadas), páginas do Diário, objetivos, compromissos de **O que vem por aí**, hobbies, itens de hobbies, experiências de **Antes de morrer**, cápsulas e itens da Lixeira. Uma tarefa leva à semana correta e uma linha de tabela abre seu editor. Cápsulas entram pelo título. Bloquear o Diário também oculta suas páginas na busca. O índice é reconstruído no dispositivo em segundo plano e acompanha as alterações locais.
+
+Em **Configurações → Tema e Cores**, escolha **Escuro padrão**, **Claro**, **Sépia**, **AMOLED** ou **Nord**. A densidade e a fonte (12 a 22 px) são independentes das cores. **Restaurar padrão** recupera o fundo `#191919`, o texto `#f0efed`, o destaque original, a densidade confortável e a fonte de 15 px.
 
 ### Página Inicial
 - Cards de acesso rápido às 3 grandes áreas (**Dia a Dia**, **Vida** e **Finanças**).
@@ -76,6 +84,9 @@ npm run desktop
 
 # 4. Verificar tipos TypeScript e gerar build de produção (dist/)
 npm run build
+
+# 5. Verificar a busca e a aparência em uma sessão de teste isolada
+npm run test:etapa12
 ```
 
 ---
@@ -89,11 +100,11 @@ npm run assets:brand
 Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.png`, `build/icon.ico`, todos os mipmaps Android (`mdpi`..`xxxhdpi`) e as splash screens escuras `#191919`.
 
 ### 2. Empacotamento Desktop (Electron — Windows, Linux e macOS)
-- **Windows (`.exe` NSIS x64)** — *testado localmente*:
+- **Windows (`.exe` NSIS x64)**
   ```powershell
   npm run dist:win
   ```
-  Saída gerada em `release/Rottontina-Setup-1.11.0-x64.exe`.
+  O comando gera `release/Rottontina-Setup-1.12.0-x64.exe`.
 - **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
   ```bash
   npm run dist:linux

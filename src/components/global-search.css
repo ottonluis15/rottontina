@@ -1,0 +1,46 @@
+.search-trigger { gap: 6px; }
+.search-trigger kbd, .search-dialog kbd {
+  font: inherit;
+  font-size: .72rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.search-dialog {
+  color: var(--text-base);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  width: min(580px, calc(100% - 24px));
+  max-height: 80dvh;
+  margin: min(12vh, 96px) auto auto;
+  box-shadow: var(--shadow-lg);
+}
+.search-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.search-panel { display: flex; flex-direction: column; max-height: 78dvh; }
+.search-heading, .search-dialog footer { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.search-heading { border-bottom: 1px solid var(--border-subtle); }
+.search-heading input { min-width: 0; flex: 1; background: transparent; border: 0; padding: 6px; }
+.search-scroll { padding: 8px 12px 14px; overflow-y: auto; overscroll-behavior: contain; }
+.search-status, .search-dialog h3, .search-dialog footer { font-size: .82rem; color: var(--text-muted); }
+.search-status, .search-dialog h3 { margin: 8px 8px 4px; }
+.search-dialog h3 { margin-top: 14px; color: var(--text-base); }
+.search-dialog [role=option] {
+  border: 1px solid transparent; background: transparent; width: 100%; cursor: pointer;
+  display: flex; flex-direction: column; text-align: left; padding: 8px; border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.search-dialog [role=option]:hover { background: var(--bg-hover); }
+.search-dialog [role=option][aria-selected=true] { background: var(--bg-active); border-color: var(--accent); }
+.search-dialog small { color: var(--text-muted); }
+.search-dialog footer { border-top: 1px solid var(--border-subtle); flex-wrap: wrap; }
+[data-search-anchor]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topbar-left { min-width: 0; }
+.topbar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 768px) {
+  .search-trigger kbd, .search-dialog footer { display: none; }
+  .search-dialog { margin-top: max(12px, env(safe-area-inset-top)); }
+  .search-dialog [role=option], .search-trigger { min-height: 40px; }
+  .search-trigger { min-width: 40px; }
+}

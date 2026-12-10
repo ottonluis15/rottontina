@@ -1,3 +1,5 @@
+import { useApp } from '../../store/AppContext';
+import { useSearchAnchor } from '../../search/useSearchAnchor';
 import React, { useState } from 'react';
 import { Archive, CheckCircle2, ChevronDown, ChevronUp, Circle, Repeat, Trash2 } from 'lucide-react';
 import type { WeeklyArchiveEntity } from '../../types';
@@ -13,7 +15,9 @@ export const WeeklyHistoryView: React.FC<WeeklyHistoryViewProps> = ({
   archives,
   onDeleteArchive,
 }) => {
-  const [expandedId, setExpandedId] = useState<string | null>(archives[0]?.id ?? null);
+  const { searchTarget } = useApp();
+  const anchor = useSearchAnchor();
+  const [expandedId, setExpandedId] = useState<string | null>(searchTarget?.archiveId ?? archives[0]?.id ?? null);
 
   if (archives.length === 0) {
     return (
@@ -102,6 +106,7 @@ export const WeeklyHistoryView: React.FC<WeeklyHistoryViewProps> = ({
                           {dayTasks.map((t) => (
                             <div
                               key={t.id}
+                              {...(archive.id === searchTarget?.archiveId ? anchor(t.id) : {})}
                               className="flex-row"
                               style={{
                                 alignItems: 'flex-start',

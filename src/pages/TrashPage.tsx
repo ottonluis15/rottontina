@@ -1,3 +1,4 @@
+import { useSearchAnchor } from '../search/useSearchAnchor';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Clock,
@@ -40,6 +41,7 @@ export const TrashPage: React.FC = () => {
     bumpTrashRevision,
     trashRevision,
   } = useApp();
+  const anchor = useSearchAnchor();
 
   const [items, setItems] = useState<TrashRecord[]>([]);
   const [config, setConfig] = useState<TrashConfig>(DEFAULT_TRASH_CONFIG);
@@ -217,7 +219,7 @@ export const TrashPage: React.FC = () => {
           {visibleItems.map((entry) => {
             const remainingDays = computeDaysRemaining(entry.deletedAt, config.retentionDays);
             return (
-              <div key={entry.id} className="trash-item-row">
+              <div key={entry.id} {...anchor(entry.id)} className="trash-item-row">
                 <div className="stack-sm" style={{ gap: 4, minWidth: 0, flex: 1 }}>
                   <div className="flex-row flex-wrap" style={{ gap: 8 }}>
                     <strong style={{ wordBreak: 'break-word' }}>{entry.label}</strong>

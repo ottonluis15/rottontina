@@ -26,6 +26,7 @@ import { ROUTES } from '../config/routes';
 import { listHobbies } from '../services/hobbiesService';
 import { listActiveTrashItems } from '../services/trashService';
 import { useApp } from '../store/AppContext';
+import { GlobalSearch } from './GlobalSearch';
 import { FocusTopbarButton } from './focus/FocusWidget';
 import type { HobbyEntity, RouteKey } from '../types';
 
@@ -67,6 +68,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     openHobby,
     hobbiesRevision,
     trashRevision,
+    isDiaryLocked,
     securityConfig,
     lockNow,
   } = useApp();
@@ -248,6 +250,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           <div className="topbar-actions">
+            <GlobalSearch key={String(isDiaryLocked)} diaryLocked={isDiaryLocked} />
             <FocusTopbarButton />
             {securityConfig.scope !== 'off' && securityConfig.pinHash && (
               <button

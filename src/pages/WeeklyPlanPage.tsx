@@ -1,3 +1,4 @@
+import { useSearchAnchor } from '../search/useSearchAnchor';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
@@ -46,14 +47,15 @@ import {
 type WeeklyTab = 'planejamento' | 'historico' | 'rotina';
 
 export const WeeklyPlanPage: React.FC = () => {
-  const { removeEntity, toast } = useApp();
+  const { removeEntity, toast, searchTarget } = useApp();
+  const anchor = useSearchAnchor();
   const { startFocusOnTarget } = useFocus();
 
   const currentWeekKey = getCurrentWeekKey();
   const todayIso = getTodayIso();
 
-  const [activeTab, setActiveTab] = useState<WeeklyTab>('planejamento');
-  const [weekKey, setWeekKey] = useState<string>(currentWeekKey);
+  const [activeTab, setActiveTab] = useState<WeeklyTab>(searchTarget?.archiveId ? 'historico' : 'planejamento');
+  const [weekKey, setWeekKey] = useState<string>(searchTarget?.weekKey ?? currentWeekKey);
   const [tasks, setTasks] = useState<WeeklyTaskEntity[]>([]);
   const [rules, setRules] = useState<RecurringWeeklyRule[]>([]);
   const [archives, setArchives] = useState<WeeklyArchiveEntity[]>([]);
@@ -365,6 +367,7 @@ export const WeeklyPlanPage: React.FC = () => {
                           {dayTasks.map((task) => (
                             <div
                               key={task.id}
+                              {...anchor(task.id)}
                               className={`weekly-task-item ${task.done ? 'done' : ''}`}
                             >
                               <input

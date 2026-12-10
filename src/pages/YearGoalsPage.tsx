@@ -1,3 +1,4 @@
+import { useSearchAnchor } from '../search/useSearchAnchor';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { createEntityId } from '../config/appInfo';
@@ -13,6 +14,7 @@ import { TAG_PRESET_COLORS } from '../utils/tableUtils';
 
 export const YearGoalsPage: React.FC = () => {
   const { confirm, removeEntity, toast } = useApp();
+  const anchor = useSearchAnchor();
 
   const [year, setYear] = useState<number>(new Date().getFullYear());
   const [fields, setFields] = useState<GoalFieldEntity[]>([]);
@@ -230,7 +232,7 @@ export const YearGoalsPage: React.FC = () => {
 
                 <div className="stack-sm">
                   {field.items.map((item) => (
-                    <div key={item.id} className="flex-row">
+                    <div key={item.id} {...anchor(item.id)} className="flex-row">
                       <input
                         type="checkbox"
                         checked={item.done}

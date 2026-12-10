@@ -73,6 +73,7 @@ export const RowEditModal: React.FC<RowEditModalProps> = ({
             type="button"
             className="btn btn-ghost btn-icon"
             aria-label="Fechar"
+            autoFocus
             onClick={onClose}
           >
             <X size={16} />

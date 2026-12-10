@@ -1,3 +1,4 @@
+import { useSearchAnchor } from '../search/useSearchAnchor';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { DataTableWorkspace } from '../components/data-table/DataTableWorkspace';
@@ -25,6 +26,7 @@ interface HobbyDetailPageProps {
 
 export const HobbyDetailPage: React.FC<HobbyDetailPageProps> = ({ hobbyId }) => {
   const { setRoute, openHobby, removeEntity, bumpHobbiesRevision, toast } = useApp();
+  const anchor = useSearchAnchor();
 
   const [hobby, setHobby] = useState<HobbyEntity | null>(null);
   const [tables, setTables] = useState<TableSchemaRecord[]>([]);
@@ -157,7 +159,7 @@ export const HobbyDetailPage: React.FC<HobbyDetailPageProps> = ({ hobbyId }) => 
   }
 
   return (
-    <div className="page-container wide page-enter stack-lg">
+    <div className="page-container wide page-enter stack-lg" {...anchor(hobby.id)}>
       <div>
         <div className="flex-between" style={{ marginBottom: 12 }}>
           <button
