@@ -100,7 +100,14 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Cinco temas, densidade compacta ou confortável, tamanho da fonte e restauração do padrão.
 - [x] Teste de integração em sessão isolada com dados fictícios.
 
-## Melhorias futuras sugeridas (pós-`v1.12.0`)
+## Etapa 13 (`v1.13.0`) — Atalhos de aplicativos
+
+- [x] Cadastro com imagem ou emoji e destinos por plataforma.
+- [x] Vínculos em blocos e hábitos, criação rápida, abertura nativa e reserva web.
+- [x] Autorização local de executáveis e portabilidade dos atalhos por backup.
+- [ ] Validar abertura com apps instalados em Android físico, Linux e macOS.
+
+## Melhorias futuras sugeridas (pós-`v1.13.0`)
 
 - [ ] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.

@@ -5,6 +5,23 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.13.0] - 2026-12-10
+
+### Adicionado
+
+- Cadastro de atalhos em Configurações, com emoji ou imagem local, pacote ou deep link Android, aplicativo desktop e endereço web de reserva.
+- Criação rápida na célula da rotina, botão no bloco atual e vínculo individual por hábito.
+- Lista de executáveis permitidos por instalação e validação de destino no processo principal do Electron.
+
+### Alterado
+
+- O backup completo inclui a coleção de atalhos, suas mídias e os vínculos. A restauração em outro computador exige autorização local para executáveis.
+- A visibilidade de pacotes Android inclui aplicativos com atividade inicial.
+
+### Corrigido
+
+- Pintar a categoria de uma célula preserva seu atalho.
+
 ## [1.12.0] - 2026-12-10
 
 ### Adicionado

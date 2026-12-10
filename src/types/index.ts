@@ -87,6 +87,9 @@ declare global {
   interface Window {
     rottontinaDesktop?: {
       isElectron: boolean;
+      pickShortcut: () => Promise<string | null>;
+      openShortcut: (target: string) => Promise<boolean>;
+      openShortcutWeb: (url: string) => Promise<boolean>;
       platform: string;
       openChaosControl?: (target: string) => Promise<{
         ok: boolean;

@@ -31,6 +31,7 @@ export const COLLECTION_LABELS: Record<string, string> = {
   bucket_list: 'Antes de morrer',
   time_capsules: 'Cápsula do tempo',
   hobbies: 'Hobby',
+  app_shortcuts: 'Atalho de aplicativo',
   shopping_items: 'Lista de compras',
   finance_entries: 'Calculadora mensal',
   chaos_snapshots: 'Resumo Chaos Control',

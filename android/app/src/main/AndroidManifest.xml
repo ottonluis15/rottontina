@@ -45,6 +45,10 @@
 
     <!-- Permite abrir o Chaos Control nativamente no Android 11+ -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <package android:name="br.com.chaoscontrol.financeiro" />
         <intent>
             <action android:name="android.intent.action.VIEW" />

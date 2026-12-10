@@ -1,3 +1,4 @@
+import { LaunchButton, ShortcutBinding, useShortcuts } from '../shortcuts/AppShortcuts';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -52,6 +53,7 @@ export const RoutineWorkspace: React.FC = () => {
   const { confirm, removeEntity, toast } = useApp();
   const { startFocusOnTarget } = useFocus();
 
+  const appShortcuts = useShortcuts();
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<RoutineCategoryEntity[]>([]);
   const [tables, setTables] = useState<RoutineTableEntity[]>([]);
@@ -191,6 +193,7 @@ export const RoutineWorkspace: React.FC = () => {
   // Atalhos de teclado: Ctrl+C, Ctrl+V, Delete, Enter, Setas e Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest('dialog[open], button')) return;
       if (showCatModal && e.key === 'Escape') {
         setShowCatModal(false);
         return;
@@ -486,6 +489,7 @@ export const RoutineWorkspace: React.FC = () => {
             </div>
           </div>
 
+          <LaunchButton item={appShortcuts.find(s => s.id === activeTable.rows[liveStatus.currentRowIndex]?.cells[liveStatus.todayKey]?.shortcutId)} />
           <div className="routine-live-divider" />
 
           <div className="routine-live-item">
@@ -622,6 +626,8 @@ export const RoutineWorkspace: React.FC = () => {
               value={selectedCell.text}
               onChange={(e) => setCellAt(selected, { ...selectedCell, text: e.target.value })}
             />
+            <ShortcutBinding quick items={appShortcuts} id={selectedCell.shortcutId}
+              change={shortcutId => setCellAt(selected, { ...selectedCell, shortcutId })} />
             <select
               className="select"
               style={{ width: 190, padding: '6px 10px' }}
@@ -803,6 +809,7 @@ export const RoutineWorkspace: React.FC = () => {
                             setCellAt(
                               { rowIndex, colIndex },
                               {
+                                ...cell,
                                 text: cell.text || brushCat?.name || '',
                                 categoryId: brushCategoryId,
                               }
@@ -821,6 +828,8 @@ export const RoutineWorkspace: React.FC = () => {
                         <div className="routine-cell-content">
                           <span>{cell.text}</span>
                           {isNowCell && <span className="routine-now-tag">Agora</span>}
+                          {isNowCell && cell.shortcutId &&
+                            <LaunchButton item={appShortcuts.find(s => s.id === cell.shortcutId)} />}
                         </div>
 
                         {isSelected && (

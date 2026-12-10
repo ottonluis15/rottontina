@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.12.0`
+**Versão atual:** `v1.13.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
 
@@ -16,7 +16,17 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.12.0`)
+## Tudo o que existe no aplicativo (`v1.13.0`)
+
+### Atalhos de aplicativos
+
+Em **Configurações → Atalhos**, cadastre um aplicativo com nome, emoji ou imagem local. Informe os destinos disponíveis. No Android, use o nome do pacote (por exemplo, `com.duolingo`) ou um deep link do aplicativo. No PC, escolha um executável ou a raiz de um protocolo de aplicativo, como `spotify:` ou `steam://`. O endereço web de reserva aceita HTTP ou HTTPS.
+
+Em **Hábitos → Rotina diária**, selecione uma célula e escolha o atalho. **Novo atalho** cria e vincula o aplicativo à célula em uma ação. O painel **Agora** mostra o botão no horário correspondente. No **Rastreador**, cada hábito tem seu próprio seletor e botão para abrir o aplicativo. A PWA usa o destino web. Se a abertura nativa falhar, o Rottontina tenta o endereço de reserva e exibe uma mensagem discreta.
+
+**Permissões no desktop.** Um programa iniciado recebe as permissões do usuário e pode ler ou alterar arquivos. Selecione apenas aplicativos instalados de origem conhecida. Use **Selecionar e permitir aplicativo neste PC** para autorizar o caminho exato no seletor do sistema. O Electron verifica essa lista no processo principal a cada abertura. Executáveis são iniciados sem argumentos ou interpretador de comandos. Spotify e Steam têm protocolos pré-permitidos. Para outros protocolos registrados, a primeira abertura pede autorização no PC. Somente o protocolo sem parâmetros é aceito. Substituir o binário no caminho autorizado também muda o programa aberto. [Orientações de segurança do Electron](https://www.electronjs.org/docs/latest/tutorial/security)
+
+O backup ZIP inclui os atalhos, as imagens e os vínculos da rotina e dos hábitos. A lista de executáveis autorizados pertence à instalação local. Depois de restaurar em outro PC, edite o atalho e selecione novamente o aplicativo instalado.
 
 ### Busca global e aparência
 
@@ -87,6 +97,9 @@ npm run build
 
 # 5. Verificar a busca e a aparência em uma sessão de teste isolada
 npm run test:etapa12
+
+# 6. Verificar atalhos, vínculos e backup
+npm run test:etapa13
 ```
 
 ---
@@ -104,7 +117,7 @@ Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.p
   ```powershell
   npm run dist:win
   ```
-  O comando gera `release/Rottontina-Setup-1.12.0-x64.exe`.
+  O comando gera `release/Rottontina-Setup-1.13.0-x64.exe`.
 - **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
   ```bash
   npm run dist:linux

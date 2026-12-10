@@ -200,6 +200,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(() => {
+    require('./shortcuts.cjs').registerShortcuts({ app, dialog, ipcMain, shell }, () => mainWindow, isDev);
     ipcMain.handle('chaos-control:open', async (_event, target) => {
       return openChaosControlTarget(target);
     });

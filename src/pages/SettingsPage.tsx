@@ -1,3 +1,4 @@
+import { ShortcutSettings } from '../components/shortcuts/AppShortcuts';
 import React, { useEffect, useState } from 'react';
 import {
   Check,
@@ -26,6 +27,7 @@ import type { ChaosControlConfig } from '../types';
 
 export const SettingsPage: React.FC = () => {
   const { theme, updateTheme, resetTheme, dbMeta, toast, openChaosGestor } = useApp();
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const runtimeEnv = getRuntimeEnvironment();
 
   const [chaosConfig, setChaosConfig] = useState<ChaosControlConfig>(getDefaultChaosConfig());
@@ -75,6 +77,7 @@ export const SettingsPage: React.FC = () => {
     await openChaosGestor();
   };
 
+  if (showShortcuts) return <ShortcutSettings back={() => setShowShortcuts(false)} />;
   return (
     <div className="page-container narrow stack-lg page-enter">
       <div className="page-header" style={{ marginBottom: 0 }}>
@@ -86,6 +89,8 @@ export const SettingsPage: React.FC = () => {
           </p>
         </div>
       </div>
+
+      <div><button className="btn" onClick={() => setShowShortcuts(true)}>Atalhos</button></div>
 
       {/* Sistema de Tema (CSS Variables) */}
       <section className="card stack-md">

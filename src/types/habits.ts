@@ -9,6 +9,7 @@ export interface RoutineCategoryEntity extends EntityBase {
 }
 
 export interface RoutineCell {
+  shortcutId?: string | null;
   text: string;
   categoryId: string | null;
 }
@@ -25,6 +26,7 @@ export interface RoutineTableEntity extends EntityBase {
 }
 
 export interface HabitEntity extends EntityBase {
+  shortcutId?: string | null;
   name: string;
   color: string;
   /** Lista de datas concluídas no formato ISO `YYYY-MM-DD` */

@@ -1,3 +1,4 @@
+import { LaunchButton, ShortcutBinding, useShortcuts } from '../shortcuts/AppShortcuts';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
@@ -26,6 +27,7 @@ export const HabitTrackerView: React.FC = () => {
   const todayIso = getTodayIso();
 
   const [habits, setHabits] = useState<HabitEntity[]>([]);
+  const appShortcuts = useShortcuts();
   const [loading, setLoading] = useState(true);
   const [newHabitName, setNewHabitName] = useState('');
   const [newHabitColor, setNewHabitColor] = useState(TAG_PRESET_COLORS[3]);
@@ -321,6 +323,11 @@ export const HabitTrackerView: React.FC = () => {
                   </button>
                 </div>
 
+                <div className="flex-row flex-wrap">
+                  <ShortcutBinding items={appShortcuts} id={habit.shortcutId}
+                    change={shortcutId => handleUpdateHabit(habit, {shortcutId})} />
+                  <LaunchButton item={appShortcuts.find(s => s.id === habit.shortcutId)} />
+                </div>
                 {/* Grade mensal clicável estilo mapa de calor */}
                 <div>
                   <div className="flex-between muted" style={{ fontSize: '0.76rem', marginBottom: 6 }}>
