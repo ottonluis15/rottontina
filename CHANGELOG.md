@@ -5,6 +5,21 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.16.0] - 2026-12-10
+
+### Adicionado
+
+- Testes Vitest dos serviços, do índice de busca e dos arquivos do contrato financeiro em pasta temporária.
+- Testes Playwright de calendário, recorrência, rotina, Diário, calculadora, backup entre perfis e restauração pela Lixeira.
+
+### Alterado
+
+- O workflow de CI instala o Chromium e executa as suítes unitária e E2E junto da verificação de build.
+
+### Corrigido
+
+- A rotina aceitava o prefixo de horários inválidos. O teste reproduziu `07:309` como 07:30. O analisador agora valida o rótulo inteiro.
+
 ## [1.15.0] - 2026-12-10
 
 ### Adicionado

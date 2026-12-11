@@ -1,7 +1,7 @@
 {
   "name": "rottontina",
   "productName": "Rottontina",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "private": true,
   "description": "Aplicativo pessoal offline-first de gestão de rotina, vida, diário, hobbies e finanças",
   "author": "ottonluis15",
@@ -16,6 +16,8 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
     "test:etapa15": "npm run build && electron scripts/test-retrospective.cjs",
     "test:etapa14": "npm run build && electron scripts/test-exchange.cjs",
     "test:etapa13": "npm run build && electron scripts/test-shortcuts.cjs",
@@ -47,16 +49,26 @@
   "devDependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/cli": "^7.4.3",
+    "@playwright/test": "^1.56.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.1",
     "electron": "^35.2.0",
     "electron-builder": "^25.1.8",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^5.8.3",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "vitest": "^3.2.7"
   },
   "build": {
-    "protocols": [{ "name": "Rottontina", "schemes": ["rottontina"] }],
+    "protocols": [
+      {
+        "name": "Rottontina",
+        "schemes": [
+          "rottontina"
+        ]
+      }
+    ],
     "appId": "br.com.rottontina.app",
     "productName": "Rottontina",
     "directories": {

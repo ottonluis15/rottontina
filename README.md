@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.15.0`
+**Versão atual:** `v1.16.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
 
@@ -16,7 +16,11 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.15.0`)
+## Tudo o que existe no aplicativo (`v1.16.0`)
+
+### Testes automatizados
+
+Com Node.js 24, execute `npm ci` e `npm test` para rodar os testes dos serviços e do contrato local com Vitest. O IndexedDB usado nos testes fica em memória. Para testar a interface, instale o navegador com `npx playwright install chromium` e execute `npm run test:e2e`. No Linux da CI, a instalação usa `--with-deps`. O Playwright inicia o Vite na porta 4176 e cria perfis isolados. A variável opcional `PLAYWRIGHT_CHROMIUM_EXECUTABLE` aponta para um Chrome local. O workflow CI executa ambas as suítes e o build nos pushes e pull requests para main.
 
 ### Retrospectiva do Ano
 
@@ -135,7 +139,7 @@ Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.p
   ```powershell
   npm run dist:win
   ```
-  O comando gera `release/Rottontina-Setup-1.15.0-x64.exe`.
+  O comando gera `release/Rottontina-Setup-1.16.0-x64.exe`.
 - **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
   ```bash
   npm run dist:linux

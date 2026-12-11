@@ -3,7 +3,7 @@ import { getTodayIso } from './tableUtils';
 
 /** Converte rótulos como "6:00", "07:30", "19:00" em minutos desde 00:00 (ou null se inválido) */
 export function parseTimeLabelToMinutes(label: string): number | null {
-  const match = (label || '').trim().match(/^(\d{1,2})\s*[:hH]\s*(\d{2})?/);
+  const match = (label || '').trim().match(/^(\d{1,2})\s*[:hH]\s*(\d{2})?$/);
   if (!match) return null;
   const h = Number(match[1]);
   const m = Number(match[2] ?? '0');

@@ -123,11 +123,18 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Card em VIDA EM RESUMO e exportações em PDF e Markdown.
 - [ ] Homologar impressão e gravação de arquivos em dispositivo Android físico.
 
-## Melhorias futuras sugeridas (pós-`v1.15.0`)
+## Etapa 16 (`v1.16.0`) — Testes automatizados
+
+- [x] Vitest para os serviços, recorrência, sequências, busca e contrato.
+- [x] Playwright para os fluxos principais com perfis de navegador isolados.
+- [x] Scripts npm e execução das duas suítes no workflow de CI.
+- [ ] Acompanhar a primeira execução no GitHub após o push.
+
+## Melhorias futuras sugeridas (pós-`v1.16.0`)
 
 - [ ] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.
 - [ ] **Widgets para tela inicial do Android e ícone na bandeja (Tray) no Desktop:** visualizar rapidamente a atividade atual da Rotina, marcar hábitos do dia e controlar o Pomodoro sem abrir a janela principal.
 - [x] **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.
-- [ ] **Testes automatizados (unitários + E2E):** cobertura com Vitest para os serviços críticos (`chaosControlParser`, `backupService`, `securityService`, `trashService`, `habitUtils`) e Playwright para fluxos principais.
+- [x] **Testes automatizados (unitários + E2E):** cobertura com Vitest para os serviços críticos (`chaosControlParser`, `backupService`, `securityService`, `trashService`, `habitUtils`) e Playwright para fluxos principais.
 - [ ] **Assinatura de release (Android Keystore + Code Signing Desktop) e atualizações automáticas:** configurar assinatura de APK release (`.aab`/`.apk`) e assinatura digital no Windows/macOS para eliminar alertas do SmartScreen/Gatekeeper.

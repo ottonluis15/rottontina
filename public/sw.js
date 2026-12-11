@@ -1,6 +1,6 @@
-// Service Worker offline-first da versão PWA do Rottontina (v1.15.0)
+// Service Worker offline-first da versão PWA do Rottontina (v1.16.0)
 importScripts('./precache-assets.js');
-const CACHE_NAME = 'rottontina-v1.15.0';
+const CACHE_NAME = 'rottontina-v1.16.0';
 const PRECACHE_URLS = [
   './',
   './index.html',
