@@ -52,6 +52,15 @@ export const HabitTrackerView: React.FC = () => {
     };
   }, []);
 
+  useEffect(()=>{
+    const refresh=(e:Event)=>{
+      const habit=(e as CustomEvent<HabitEntity>).detail;
+      setHabits(list=>list.map(h=>h.id===habit.id?habit:h));
+    };
+    window.addEventListener('rottontina-habit',refresh);
+    return ()=>window.removeEventListener('rottontina-habit',refresh);
+  },[]);
+
   const monthCells = useMemo(
     () => buildMonthHeatmapDays(monthCursor.year, monthCursor.month),
     [monthCursor.year, monthCursor.month]

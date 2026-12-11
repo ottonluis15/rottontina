@@ -17,6 +17,7 @@ export type SearchGroup = keyof typeof GROUP_NAMES;
 export interface SearchTarget {
   route: RouteKey;
   id: string;
+  createToday?: boolean;
   weekKey?: string;
   archiveId?: string;
   hobbyId?: string;

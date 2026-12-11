@@ -1,3 +1,4 @@
+import { useQuickActions } from './services/quickActions';
 import { useFileSync } from './services/sync';
 import { useExchangeLifecycle } from './services/exchange';
 import React, { Suspense, lazy } from 'react';
@@ -82,6 +83,7 @@ const AppRouter: React.FC = () => {
     unlockDiary,
   } = useApp();
 
+  useQuickActions();
   useFileSync(ready && !isAppLocked,bumpDataRevision);
   useExchangeLifecycle(ready, setRoute);
   if (!ready) {

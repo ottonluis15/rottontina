@@ -1,3 +1,4 @@
+import { widget, type WidgetTimer } from '../services/widget';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getSettingValue, setSettingValue } from '../db/repository';
 import { notifyPomodoroCycleComplete } from '../services/notificationService';
@@ -55,7 +56,13 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [config, setConfig] = useState<FocusConfig>(DEFAULT_FOCUS_CONFIG);
   const [phase, setPhase] = useState<FocusPhase>('focus');
   const [secondsLeft, setSecondsLeft] = useState<number>(DEFAULT_FOCUS_CONFIG.focusMinutes * 60);
-  const [running, setRunning] = useState(false);
+  const [deadline, setDeadline] = useState(0);
+  const running = deadline > 0;
+  const lastChange = useRef(0);
+  const remaining = useRef(secondsLeft);
+  remaining.current = secondsLeft;
+  const endRef = useRef(0);
+  const loaded = useRef(false);
   const [completedCycles, setCompletedCycles] = useState(0);
   const [linkedTarget, setLinkedTarget] = useState<FocusLinkedTarget | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -69,25 +76,76 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   phaseRef.current = phase;
   targetRef.current = linkedTarget;
 
+  const applyTimer = useCallback((timer: WidgetTimer) => {
+    if (timer.changed <= lastChange.current) return;
+    lastChange.current = timer.changed;
+    phaseRef.current = timer.phase;
+    endRef.current = timer.end;
+    remaining.current = timer.end
+      ? Math.max(0, Math.ceil((timer.end - Date.now()) / 1000))
+      : timer.seconds;
+    setCycleAlert(null);
+    setPhase(timer.phase);
+    setDeadline(timer.end);
+    setSecondsLeft(remaining.current);
+  }, []);
+
+  const changeTimer = useCallback(
+    (next: FocusPhase, seconds: number, start: boolean) => {
+      const cfg = configRef.current;
+      const timer: WidgetTimer = {
+        phase: next,
+        seconds,
+        end: start ? Date.now() + seconds * 1000 : 0,
+        changed: Math.max(Date.now(), lastChange.current + 1),
+        focusSeconds: cfg.focusMinutes * 60,
+        breakSeconds: cfg.breakMinutes * 60,
+      };
+      applyTimer(timer);
+      widget?.timer(timer).catch(() => toast('Falha ao atualizar o Pomodoro do widget.', 'warning'));
+    },
+    [applyTimer, toast],
+  );
+
   // Carrega tempos de foco/pausa salvos localmente
   useEffect(() => {
     let active = true;
     getSettingValue<FocusConfig>(FOCUS_CONFIG_KV_KEY, DEFAULT_FOCUS_CONFIG)
-      .then((saved) => {
+      .then(async (saved) => {
         if (!active) return;
         const merged: FocusConfig = {
           focusMinutes: Math.max(1, Math.min(180, Number(saved.focusMinutes) || 25)),
           breakMinutes: Math.max(1, Math.min(60, Number(saved.breakMinutes) || 5)),
           soundEnabled: saved.soundEnabled !== false,
         };
+        const native = await widget?.read().catch(() => undefined);
+        if (!active) return;
+        configRef.current = merged;
         setConfig(merged);
-        setSecondsLeft(merged.focusMinutes * 60);
+        loaded.current = true;
+        if (native?.timer) applyTimer(native.timer);
+        else if (!lastChange.current) changeTimer('focus', merged.focusMinutes * 60, false);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!widget) return;
+    const restore = () => {
+      if (!loaded.current) return;
+      widget
+        ?.read()
+        .then(({ timer }) => {
+          if (timer) applyTimer(timer);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('rottontina-widget', restore);
+    return () => window.removeEventListener('rottontina-widget', restore);
+  }, [applyTimer]);
 
   // Atualiza título da aba/janela enquanto o temporizador está ativo
   useEffect(() => {
@@ -102,112 +160,79 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, [running, secondsLeft, phase]);
 
-  // Contador por segundo com disparo de aviso sonoro + alerta visual ao fim do ciclo
+  // Um prazo absoluto mantém o relógio correto mesmo após suspensão da WebView.
   useEffect(() => {
-    if (!running) return;
-    const interval = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev > 1) return prev - 1;
-
-        // Fim do ciclo alcançado
-        window.clearInterval(interval);
-        const endedPhase = phaseRef.current;
-        const nextPhase: FocusPhase = endedPhase === 'focus' ? 'break' : 'focus';
-        const cfg = configRef.current;
-
-        setRunning(false);
-        if (endedPhase === 'focus') {
-          setCompletedCycles((c) => c + 1);
-        }
-        if (cfg.soundEnabled) {
-          playCycleCompleteSound(endedPhase);
-        }
-
-        const targetLabel = targetRef.current?.label || null;
-        setCycleAlert({ endedPhase, nextPhase, targetLabel });
-        notifyPomodoroCycleComplete(endedPhase, targetLabel).catch(() => {});
-        toast(
-          endedPhase === 'focus'
-            ? 'Ciclo de foco concluído! Hora de fazer uma pausa.'
-            : 'Pausa encerrada! Pronto para o próximo ciclo de foco.',
-          'success'
-        );
-
-        setPhase(nextPhase);
-        return (nextPhase === 'focus' ? cfg.focusMinutes : cfg.breakMinutes) * 60;
-      });
-    }, 1000);
-
+    if (!deadline) return;
+    const tick = () => {
+      if (endRef.current !== deadline) return;
+      const seconds = Math.ceil((deadline - Date.now()) / 1000);
+      if (seconds > 0) {
+        setSecondsLeft(seconds);
+        return;
+      }
+      const endedPhase = phaseRef.current;
+      const nextPhase = endedPhase === 'focus' ? 'break' : 'focus';
+      const cfg = configRef.current;
+      changeTimer(nextPhase, (nextPhase === 'focus' ? cfg.focusMinutes : cfg.breakMinutes) * 60, false);
+      if (endedPhase === 'focus') setCompletedCycles((c) => c + 1);
+      if (cfg.soundEnabled) playCycleCompleteSound(endedPhase);
+      const targetLabel = targetRef.current?.label || null;
+      setCycleAlert({ endedPhase, nextPhase, targetLabel });
+      notifyPomodoroCycleComplete(endedPhase, targetLabel).catch(() => {});
+      toast(
+        endedPhase === 'focus'
+          ? 'Ciclo de foco concluído! Hora de fazer uma pausa.'
+          : 'Pausa encerrada! Pronto para o próximo ciclo de foco.',
+        'success',
+      );
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [running, toast]);
+  }, [deadline, changeTimer, toast]);
 
   const startOrResume = useCallback(() => {
-    setCycleAlert(null);
-    setRunning(true);
-  }, []);
-
+    if (!endRef.current) changeTimer(phaseRef.current, remaining.current, true);
+  }, [changeTimer]);
   const pause = useCallback(() => {
-    setRunning(false);
-  }, []);
-
+    if (endRef.current)
+      changeTimer(phaseRef.current, Math.max(1, Math.ceil((endRef.current - Date.now()) / 1000)), false);
+  }, [changeTimer]);
   const toggleRunning = useCallback(() => {
-    setCycleAlert(null);
-    setRunning((prev) => !prev);
-  }, []);
-
-  const resetTimer = useCallback(() => {
-    setRunning(false);
-    setCycleAlert(null);
-    setSecondsLeft(
-      (phaseRef.current === 'focus'
-        ? configRef.current.focusMinutes
-        : configRef.current.breakMinutes) * 60
-    );
-  }, []);
-
-  const switchPhase = useCallback((nextPhase: FocusPhase, autoStart = false) => {
-    setCycleAlert(null);
-    setPhase(nextPhase);
-    setSecondsLeft(
-      (nextPhase === 'focus' ? configRef.current.focusMinutes : configRef.current.breakMinutes) * 60
-    );
-    setRunning(autoStart);
-  }, []);
-
-  const updateConfig = useCallback((patch: Partial<FocusConfig>) => {
-    setConfig((prev) => {
+    if (endRef.current) pause();
+    else startOrResume();
+  }, [pause, startOrResume]);
+  const switchPhase = useCallback(
+    (next: FocusPhase, autoStart = false) => {
+      const cfg = configRef.current;
+      changeTimer(next, (next === 'focus' ? cfg.focusMinutes : cfg.breakMinutes) * 60, autoStart);
+    },
+    [changeTimer],
+  );
+  const resetTimer = useCallback(() => switchPhase(phaseRef.current), [switchPhase]);
+  const updateConfig = useCallback(
+    (patch: Partial<FocusConfig>) => {
+      const prev = configRef.current;
       const next: FocusConfig = {
         focusMinutes: Math.max(1, Math.min(180, Math.round(patch.focusMinutes ?? prev.focusMinutes))),
         breakMinutes: Math.max(1, Math.min(60, Math.round(patch.breakMinutes ?? prev.breakMinutes))),
         soundEnabled: patch.soundEnabled ?? prev.soundEnabled,
       };
+      configRef.current = next;
+      setConfig(next);
       setSettingValue(FOCUS_CONFIG_KV_KEY, next).catch(() => {});
-
-      // Se o temporizador estiver parado, atualiza imediatamente os segundos restantes
-      setRunning((isRunning) => {
-        if (!isRunning) {
-          setSecondsLeft(
-            (phaseRef.current === 'focus' ? next.focusMinutes : next.breakMinutes) * 60
-          );
-        }
-        return isRunning;
-      });
-
-      return next;
-    });
-  }, []);
-
+      if (!endRef.current) switchPhase(phaseRef.current);
+    },
+    [switchPhase],
+  );
   const startFocusOnTarget = useCallback(
     (target: FocusLinkedTarget) => {
       setLinkedTarget(target);
-      setCycleAlert(null);
-      setPhase('focus');
-      setSecondsLeft(configRef.current.focusMinutes * 60);
+      switchPhase('focus', true);
       setPanelOpen(true);
-      setRunning(true);
       toast(`Modo Foco iniciado para "${target.label}".`, 'info');
     },
-    [toast]
+    [switchPhase, toast],
   );
 
   const dismissCycleAlert = useCallback(() => setCycleAlert(null), []);

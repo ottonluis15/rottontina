@@ -88,6 +88,7 @@ declare global {
   interface Window {
     rottontinaDesktop?: {
       isElectron: boolean;
+      tray?: import('../services/quickActions').TrayBridge;
       syncFiles?: import('../services/sync').SyncFiles;
       exchange?: import('../services/exchange').ExchangeBridge;
       pickShortcut: () => Promise<string | null>;

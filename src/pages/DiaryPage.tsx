@@ -89,7 +89,11 @@ export const DiaryPage: React.FC = () => {
     Promise.all([listDiaryEntries(), loadDiaryPrompts()])
       .then(([loadedEntries, loadedPrompts]) => {
         if (!active) return;
-        setEntries(loadedEntries);
+        if(searchTarget?.createToday && selectedDate===todayIso && !loadedEntries.some(e=>e.date===todayIso)){
+          const blank=createBlankDiaryEntry(todayIso);
+          setEntries([blank,...loadedEntries]);
+          saveDiaryEntry(blank).catch(()=>toast('Falha ao criar a página de hoje.','warning'));
+        }else setEntries(loadedEntries);
         setPrompts(loadedPrompts);
       })
       .catch((err) => console.error('Erro ao carregar diário:', err))

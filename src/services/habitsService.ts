@@ -1,3 +1,5 @@
+import { notifyCollections } from '../db/changes';
+import { getDatabase } from '../db/database';
 import { createEntityId } from '../config/appInfo';
 import { createRepository, getSettingValue, setSettingValue } from '../db/repository';
 import type {
@@ -105,7 +107,12 @@ function buildReferenceRoutineRows(): RoutineRow[] {
 }
 
 /** Inicializa categorias e tabelas padrão na primeira abertura e carrega do IndexedDB */
-export async function loadRoutineState(): Promise<{
+let loadingRoutine:ReturnType<typeof readRoutine>|undefined;
+export function loadRoutineState(){
+  return loadingRoutine??=readRoutine().finally(()=>{loadingRoutine=undefined;});
+}
+
+async function readRoutine(): Promise<{
   categories: RoutineCategoryEntity[];
   tables: RoutineTableEntity[];
   activeTableId: string;
@@ -156,6 +163,7 @@ export async function loadRoutineState(): Promise<{
     };
     await routineTablesRepo.save(escolar);
     await routineTablesRepo.save(ferias);
+    await setSettingValue(ACTIVE_ROUTINE_KV_KEY, escolar.id);
     tables = [escolar, ferias];
   }
 
@@ -170,6 +178,7 @@ export async function loadRoutineState(): Promise<{
 
 export async function setActiveRoutineTableId(id: string): Promise<void> {
   await setSettingValue(ACTIVE_ROUTINE_KV_KEY, id);
+  notifyCollections(ROUTINE_TABLES_COLLECTION);
 }
 
 export async function saveRoutineTable(table: RoutineTableEntity): Promise<RoutineTableEntity> {
@@ -183,7 +192,12 @@ export async function saveRoutineCategory(
 }
 
 /** Carrega hábitos do Rastreador (com 3 hábitos iniciais de exemplo na 1ª execução) */
-export async function loadHabits(): Promise<HabitEntity[]> {
+let loadingHabits:Promise<HabitEntity[]>|undefined;
+export function loadHabits(){
+  return loadingHabits??=readHabits().finally(()=>{loadingHabits=undefined;});
+}
+
+async function readHabits(): Promise<HabitEntity[]> {
   const seeded = await getSettingValue<boolean>(HABITS_SEEDED_KV_KEY, false);
   let habits = await habitsRepo.list();
 
@@ -223,6 +237,23 @@ export async function loadHabits(): Promise<HabitEntity[]> {
   }
 
   return habits.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/** Reaplicar uma ação já confirmada mantém a data uma única vez. */
+export async function setHabitCompletion(id:string,date:string,done:boolean){
+  const db=await getDatabase();
+  const tx=db.transaction('entities','readwrite');
+  const row=await tx.store.get(HABITS_COLLECTION+':'+id);
+  if(!row)return;
+  const habit=row.data as HabitEntity;
+  if(habit.completedDates.includes(date)===done)return;
+  const completedDates=done?[...habit.completedDates,date].sort():habit.completedDates.filter(d=>d!==date);
+  const updatedAt=new Date().toISOString();
+  const data={...habit,completedDates,updatedAt};
+  await tx.store.put({...row,data,updatedAt});
+  await tx.done;
+  notifyCollections(HABITS_COLLECTION);
+  window.dispatchEvent(new CustomEvent('rottontina-habit',{detail:data}));
 }
 
 export async function saveHabit(habit: HabitEntity): Promise<HabitEntity> {

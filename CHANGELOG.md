@@ -5,6 +5,24 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.18.0] - 2026-12-11
+
+### Adicionado
+
+- Menu na bandeja do Electron com atividade atual, marcação de hábitos, Pomodoro, Diário de hoje e saída. Preferência local de inicialização minimizada.
+- Widget Android com atividade atual, próxima atividade, seletor de hábitos, marcações pendentes e controles do Pomodoro.
+- Guia do Android Studio e testes da bandeja, das pontes de comunicação e das regras nativas de horário e foco.
+
+### Alterado
+
+- O Pomodoro calcula o tempo restante pelo horário de término. O rastreador reage às marcações feitas fora da janela.
+- A bandeja respeita a sincronização de saída e o bloqueio geral oculta os controles rápidos.
+
+### Corrigido
+
+- Evitada a perda de tempo decorrido quando a execução do temporizador é suspensa.
+- Inicializações simultâneas compartilham a leitura inicial dos hábitos e da rotina para evitar a duplicação de exemplos. A tabela inicial fica selecionada após a primeira leitura.
+
 ## [1.17.0] - 2026-12-11
 
 ### Adicionado

@@ -29,6 +29,16 @@
                 <data android:scheme="rottontina"/>
             </intent-filter>
         </activity>
+        <receiver android:name=".RoutineProvider" android:exported="false"
+            android:label="Rottontina · Rotina diária">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/routine_widget" />
+        </receiver>
         <provider android:name=".ExchangeDocuments" android:authorities="br.com.rottontina.app.exchange"
             android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
             <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER"/></intent-filter>

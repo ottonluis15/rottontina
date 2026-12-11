@@ -159,8 +159,10 @@ async function openChaosControlTarget(rawTarget) {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  let tray;
   function createMainWindow() {
     mainWindow = new BrowserWindow({
+      show: !!pendingRoute || !tray.startHidden(),
       width: 1280,
       height: 820,
       minWidth: 380,
@@ -170,6 +172,7 @@ if (!app.requestSingleInstanceLock()) {
       icon: path.join(__dirname, '../dist/icon-512.png'),
       title: 'Rottontina',
       webPreferences: {
+        backgroundThrottling: false,
         contextIsolation: true,
         sandbox: true,
         nodeIntegration: false,
@@ -185,6 +188,7 @@ if (!app.requestSingleInstanceLock()) {
       return { action: 'deny' };
     });
 
+    tray.attach(mainWindow);
     const windowToClose=mainWindow;
     let listening=false,waiting=false,finished=false,deadline;
     const listen=(e,enabled)=>{if(e.sender===windowToClose.webContents)listening=enabled===true;};
@@ -192,7 +196,7 @@ if (!app.requestSingleInstanceLock()) {
     const ack=e=>{if(e.sender===windowToClose.webContents)finish();};
     ipcMain.on('sync:listen',listen);ipcMain.on('sync:closed',ack);
     windowToClose.on('close',event=>{
-      if(!listening||finished)return;
+      if(event.defaultPrevented||!listening||finished)return;
       event.preventDefault();
       if(waiting)return;
       waiting=true;deadline=setTimeout(finish,15000);
@@ -211,7 +215,8 @@ if (!app.requestSingleInstanceLock()) {
     const route = routes[String(url).replace(/\/$/, '')];
     if (typeof route !== 'string') return;
     pendingRoute = route;
-    mainWindow?.webContents.send('exchange:link');
+    tray?.show();
+    if(mainWindow && !mainWindow.isDestroyed())mainWindow.webContents.send('exchange:link');
   };
   let pendingRoute = null;
   process.argv.forEach(routeLink);
@@ -222,10 +227,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on('second-instance', (_event,argv) => {
     argv.forEach(routeLink);
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
-    }
+    tray?.show();
   });
 
   app.whenReady().then(() => {
@@ -312,9 +314,11 @@ if (!app.requestSingleInstanceLock()) {
       }
     });
 
+    tray=require('./tray.cjs').installTray(require('electron'),()=>mainWindow,isDev,createMainWindow);
     createMainWindow();
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+      if (!mainWindow || mainWindow.isDestroyed()) createMainWindow();
+      tray.show();
     });
   });
 

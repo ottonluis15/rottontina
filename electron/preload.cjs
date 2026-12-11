@@ -3,6 +3,15 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('rottontinaDesktop', {
   isElectron: true,
+  tray: {
+    settings: value => ipcRenderer.invoke('tray:settings',value),
+    update: state => ipcRenderer.invoke('tray:update',state),
+    subscribe: callback => {
+      const receive = (_event,action) => callback(action);
+      ipcRenderer.on('tray:action',receive);
+      return () => ipcRenderer.removeListener('tray:action',receive);
+    },
+  },
   syncFiles:{
     pick:()=>ipcRenderer.invoke('sync:pick'),
     list:a=>ipcRenderer.invoke('sync:list',a),

@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.17.0`
+**Versão atual:** `v1.18.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
 
@@ -16,7 +16,13 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.17.0`)
+## Tudo o que existe no aplicativo (`v1.18.0`)
+
+### Bandeja no desktop e widget Android
+
+No Electron, abra o menu do ícone para ver a atividade atual, marcar hábitos, controlar o Pomodoro, abrir o Diário de hoje ou sair. Em Configurações, ative **Iniciar minimizado na bandeja** se quiser manter o app em segundo plano ao fechar a janela.
+
+No Android, abra o aplicativo uma vez e adicione **Rottontina · Rotina diária** pelo menu de widgets da tela inicial. Veja a atividade atual e a próxima, percorra e marque hábitos e controle o Pomodoro. O widget é nativo e usa uma cópia local da rotina. [Guia de instalação, Android Studio, dados e testes](docs/BANDEJA-WIDGET.md).
 
 ### Sincronização opcional entre PC e celular
 
@@ -143,7 +149,7 @@ Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.p
   ```powershell
   npm run dist:win
   ```
-  O comando gera `release/Rottontina-Setup-1.17.0-x64.exe`.
+  O comando gera `release/Rottontina-Setup-1.18.0-x64.exe`.
 - **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
   ```bash
   npm run dist:linux
