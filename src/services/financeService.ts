@@ -1,3 +1,4 @@
+import { notifyCollections } from '../db/changes';
 import { createRepository, getSettingValue, setSettingValue } from '../db/repository';
 import type {
   FinanceEntryEntity,
@@ -53,4 +54,5 @@ export async function loadPiggyBankGoal(): Promise<PiggyBankGoalConfig> {
 
 export async function savePiggyBankGoal(goal: PiggyBankGoalConfig): Promise<void> {
   await setSettingValue(PIGGY_GOAL_KV_KEY, goal);
+  notifyCollections(PIGGY_GOAL_KV_KEY);
 }

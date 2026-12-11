@@ -1,3 +1,5 @@
+import { useExchange } from '../services/exchange';
+import { ExchangePanel } from '../components/finance/ExchangePanel';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -41,6 +43,7 @@ import { computeHabitStreaks } from '../utils/habitUtils';
 import { getTodayIso } from '../utils/tableUtils';
 
 export const LifeSummaryPage: React.FC = () => {
+  const exchange = useExchange();
   const { setRoute, openChaosGestor, chaosRevision } = useApp();
   const todayIso = getTodayIso();
 
@@ -172,7 +175,10 @@ export const LifeSummaryPage: React.FC = () => {
       }
     }
 
-    const saldoMes = rendaMes - despesaMes - cofrinhoMes;
+    const linked = Boolean(exchange.folder) && exchange.months.includes(currentMonthKey);
+    const row = exchange.peer?.months.find(m=>m.month===currentMonthKey);
+    const saldoMes = linked ? row?.balance ?? 0 : rendaMes - despesaMes - cofrinhoMes;
+    if(exchange.folder) cofrinhoTotal = exchange.peer?.savingsTotal ?? 0;
     const goalPct =
       piggyGoal.targetAmount > 0
         ? Math.min(100, Math.max(0, Math.round((cofrinhoTotal / piggyGoal.targetAmount) * 100)))
@@ -182,9 +188,11 @@ export const LifeSummaryPage: React.FC = () => {
       saldoMes,
       cofrinhoTotal,
       goalPct,
-      hasEntries: financeEntries.length > 0,
+      missingMonth: linked && !row,
+      missingSavings: Boolean(exchange.folder && !exchange.peer),
+      hasEntries: financeEntries.length > 0 || Boolean(exchange.peer),
     };
-  }, [financeEntries, piggyGoal.targetAmount, todayIso]);
+  }, [financeEntries, piggyGoal.targetAmount, todayIso, exchange]);
 
   if (loading || !summary) {
     return (
@@ -220,6 +228,11 @@ export const LifeSummaryPage: React.FC = () => {
         </div>
       </div>
 
+      <section className="card stack-sm" style={{borderLeft:'4px solid var(--accent)'}}>
+        <h2>Retrospectiva do Ano</h2>
+        <p>Reveja suas conquistas, memórias e indicadores por ano.</p>
+        <button className="btn btn-primary" onClick={() => setRoute('retrospective')}>Abrir retrospectiva</button>
+      </section>
       {/* Painel de resumo integrado */}
       <section className="stats-grid" aria-label="Indicadores de vida">
         <div className="stat-card clickable" onClick={() => setRoute('goals')}>
@@ -355,20 +368,20 @@ export const LifeSummaryPage: React.FC = () => {
                     : 'var(--text-base)',
               }}
             >
-              {formatCurrencyBRL(financeStats.saldoMes)}
+              {financeStats.missingMonth ? 'Indisponível' : formatCurrencyBRL(financeStats.saldoMes)}
             </div>
           </div>
 
           <div className="stat-card clickable" onClick={() => setRoute('calculator')}>
             <div className="stat-label">Cofrinho acumulado</div>
             <div className="stat-value finance-stat-value" style={{ color: '#fbbf24' }}>
-              {formatCurrencyBRL(financeStats.cofrinhoTotal)}
+              {financeStats.missingSavings ? 'Indisponível' : formatCurrencyBRL(financeStats.cofrinhoTotal)}
             </div>
           </div>
 
           <div className="stat-card clickable" onClick={() => setRoute('calculator')}>
             <div className="stat-label">Meta: {piggyGoal.name}</div>
-            <div className="stat-value finance-stat-value">{financeStats.goalPct}%</div>
+            <div className="stat-value finance-stat-value">{financeStats.missingSavings ? '—' : financeStats.goalPct+'%'}</div>
             <div className="progress-track" style={{ marginTop: 6 }}>
               <div
                 className="progress-fill"
@@ -381,8 +394,9 @@ export const LifeSummaryPage: React.FC = () => {
           </div>
         </div>
 
+        <ExchangePanel />
         {/* Subpainel Chaos Control (backup JSON somente leitura) */}
-        <div className="chaos-lifesummary-box stack-sm">
+        <div className="chaos-lifesummary-box stack-sm" hidden={Boolean(exchange.peer)} style={exchange.peer ? {display:"none"} : undefined}>
           <div className="flex-between flex-wrap">
             <div className="flex-row" style={{ gap: 6 }}>
               <Landmark size={15} style={{ color: '#fbbf24' }} />

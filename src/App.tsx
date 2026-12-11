@@ -1,3 +1,4 @@
+import { useExchangeLifecycle } from './services/exchange';
 import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './store/AppContext';
 import { FocusProvider } from './store/FocusContext';
@@ -34,6 +35,7 @@ const BucketListPage = lazy(() =>
 const TimeCapsulePage = lazy(() =>
   import('./pages/TimeCapsulePage').then((m) => ({ default: m.TimeCapsulePage }))
 );
+const RetrospectivePage = lazy(() => import('./pages/RetrospectivePage'));
 const LifeSummaryPage = lazy(() =>
   import('./pages/LifeSummaryPage').then((m) => ({ default: m.LifeSummaryPage }))
 );
@@ -68,6 +70,7 @@ const AppRouter: React.FC = () => {
   const {
     ready,
     route,
+    setRoute,
     dataRevision,
     searchNavigation,
     securityConfig,
@@ -77,6 +80,7 @@ const AppRouter: React.FC = () => {
     unlockDiary,
   } = useApp();
 
+  useExchangeLifecycle(ready, setRoute);
   if (!ready) {
     return (
       <div
@@ -116,6 +120,7 @@ const AppRouter: React.FC = () => {
     if (route === 'reflection') return <MonthlyReflectionPage />;
     if (route === 'bucket') return <BucketListPage />;
     if (route === 'capsules') return <TimeCapsulePage />;
+    if (route === 'retrospective') return <RetrospectivePage />;
     if (route === 'life-summary') return <LifeSummaryPage />;
     if (route === 'shopping') return <ShoppingListPage />;
     if (route === 'calculator') return <MonthlyCalculatorPage />;

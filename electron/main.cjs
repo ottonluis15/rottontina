@@ -192,7 +192,22 @@ if (!app.requestSingleInstanceLock()) {
     }
   }
 
-  app.on('second-instance', () => {
+  const routeLink = url => {
+    const routes = {'rottontina://sync':'gestor','rottontina://calculator':'calculator','rottontina://settings':'settings','rottontina://home':'home'};
+    const route = routes[String(url).replace(/\/$/, '')];
+    if (typeof route !== 'string') return;
+    pendingRoute = route;
+    mainWindow?.webContents.send('exchange:link');
+  };
+  let pendingRoute = null;
+  process.argv.forEach(routeLink);
+  app.on('open-url', (event,url) => { event.preventDefault(); routeLink(url); });
+  ipcMain.handle('exchange:take-link', event => {
+    if (event.senderFrame !== mainWindow?.webContents.mainFrame) return null;
+    const route = pendingRoute; pendingRoute = null; return route;
+  });
+  app.on('second-instance', (_event,argv) => {
+    argv.forEach(routeLink);
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
@@ -200,6 +215,8 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(() => {
+    if (app.isPackaged) app.setAsDefaultProtocolClient('rottontina');
+    require('./exchange.cjs').registerExchange({app,dialog,ipcMain}, () => mainWindow, isDev);
     require('./shortcuts.cjs').registerShortcuts({ app, dialog, ipcMain, shell }, () => mainWindow, isDev);
     ipcMain.handle('chaos-control:open', async (_event, target) => {
       return openChaosControlTarget(target);

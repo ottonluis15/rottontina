@@ -116,6 +116,23 @@ export async function launchChaosControl(
 
   const env = getRuntimeEnvironment();
 
+  if (env === 'web' && !options?.forceWebView) {
+    window.location.href = 'chaoscontrol://sync';
+    return {
+      status: 'opened-external',
+      url: 'chaoscontrol://sync',
+      message: 'Pedido enviado ao sistema. Se o Chaos Control não abrir, use a opção WebView interna no Gestor.',
+    };
+  }
+
+  if (!options?.forceWebView) {
+    try {
+      const sync = 'chaoscontrol://sync';
+      if ((env === 'android' && (await AppLauncher.openUrl({url:sync})).completed) ||
+          (env === 'electron' && (await window.rottontinaDesktop?.openChaosControl?.(sync))?.ok))
+        return {status:'opened-native',message:'Pedido de atualização enviado ao Chaos Control.'};
+    } catch { /* Versões antigas continuam acessíveis pelo destino configurado. */ }
+  }
   // 1. Desktop (Electron): executável local, pasta do projeto ou URL
   if (env === 'electron' && window.rottontinaDesktop?.openChaosControl) {
     if (isHttpUrl(target) && config.preferInternalWebView) {

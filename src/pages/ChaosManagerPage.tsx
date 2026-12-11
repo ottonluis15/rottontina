@@ -1,3 +1,4 @@
+import { ExchangePanel } from '../components/finance/ExchangePanel';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownCircle,
@@ -215,7 +216,7 @@ export const ChaosManagerPage: React.FC = () => {
             <Landmark size={26} style={{ color: '#fbbf24' }} /> Gestor (Chaos Control)
           </h1>
           <p className="page-subtitle">
-            Atalho direto para abrir o Chaos Control e importação somente leitura do backup JSON
+            Pasta compartilhada com o Chaos Control e importação alternativa de backup JSON
             para exibir seu saldo na Página Inicial e em VIDA EM RESUMO.
           </p>
         </div>
@@ -286,6 +287,7 @@ export const ChaosManagerPage: React.FC = () => {
         </div>
       </section>
 
+      <ExchangePanel settings />
       {/* Importação somente leitura de backup JSON */}
       <section className="card stack-md" aria-label="Importação somente leitura do backup JSON">
         <div className="flex-between flex-wrap">

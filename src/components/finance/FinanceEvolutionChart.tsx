@@ -1,3 +1,4 @@
+import { useExchange } from '../../services/exchange';
 import React, { useMemo, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import type { FinanceEntryEntity } from '../../types';
@@ -50,6 +51,7 @@ export const FinanceEvolutionChart: React.FC<FinanceEvolutionChartProps> = ({
   endMonthKey,
   onSelectMonth,
 }) => {
+  const exchange = useExchange();
   const [monthsCount, setMonthsCount] = useState<6 | 12>(6);
 
   const buckets = useMemo<MonthBucket[]>(() => {
@@ -68,18 +70,21 @@ export const FinanceEvolutionChart: React.FC<FinanceEvolutionChartProps> = ({
     const list: MonthBucket[] = [];
     for (let offset = -(monthsCount - 1); offset <= 0; offset++) {
       const key = shiftMonthKey(endMonthKey, offset);
-      const totals = totalsByMonth.get(key) || { renda: 0, despesa: 0, cofrinho: 0 };
+      const fromPeer = Boolean(exchange.folder) && exchange.months.includes(key);
+      const row = exchange.peer?.months.find(m => m.month === key);
+      if (fromPeer && !row) continue;
+      const totals = fromPeer && row ? { renda:row.income, despesa:row.expense, cofrinho:row.savings } : totalsByMonth.get(key) || { renda: 0, despesa: 0, cofrinho: 0 };
       list.push({
         monthKey: key,
         shortLabel: formatShortMonth(key),
-        fullLabel: formatFullMonth(key),
+        fullLabel: formatFullMonth(key) + (fromPeer ? ' · Chaos Control' : ''),
         renda: totals.renda,
         despesa: totals.despesa,
         cofrinho: totals.cofrinho,
       });
     }
     return list;
-  }, [entries, endMonthKey, monthsCount]);
+  }, [entries, endMonthKey, monthsCount,exchange.folder,exchange.months,exchange.peer]);
 
   const periodTotals = useMemo(() => {
     return buckets.reduce(
@@ -98,7 +103,7 @@ export const FinanceEvolutionChart: React.FC<FinanceEvolutionChartProps> = ({
     for (const b of buckets) {
       if (b.renda > peak) peak = b.renda;
       if (b.despesa > peak) peak = b.despesa;
-      if (b.cofrinho > peak) peak = b.cofrinho;
+      peak = Math.max(peak,Math.abs(b.cofrinho));
     }
     return peak;
   }, [buckets]);
@@ -116,12 +121,13 @@ export const FinanceEvolutionChart: React.FC<FinanceEvolutionChartProps> = ({
   const innerH = height - padT - padB;
 
   const yMax = hasData ? maxValue * 1.12 : 1000;
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => yMax * ratio);
+  const yMin = Math.min(0,...buckets.map(b=>b.cofrinho * 1.12));
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => yMin + (yMax-yMin) * ratio);
 
-  const yForValue = (val: number) => padT + innerH - (val / yMax) * innerH;
-  const barHeight = (val: number) => Math.max(val > 0 ? 3 : 0, (val / yMax) * innerH);
+  const yForValue = (val: number) => padT + innerH - ((val-yMin) / (yMax-yMin)) * innerH;
+  const barHeight = (val: number) => Math.abs(yForValue(val)-yForValue(0));
 
-  const slotW = innerW / buckets.length;
+  const slotW = innerW / Math.max(1,buckets.length);
   const barW = monthsCount === 6 ? Math.min(20, slotW * 0.22) : Math.min(12, slotW * 0.24);
   const barGap = monthsCount === 6 ? 4 : 2;
   const groupW = barW * 3 + barGap * 2;
@@ -226,7 +232,7 @@ export const FinanceEvolutionChart: React.FC<FinanceEvolutionChartProps> = ({
               const hDespesa = barHeight(bucket.despesa);
               const hCofrinho = barHeight(bucket.cofrinho);
 
-              const baseY = padT + innerH;
+              const baseY = yForValue(0);
 
               return (
                 <g
@@ -275,7 +281,7 @@ export const FinanceEvolutionChart: React.FC<FinanceEvolutionChartProps> = ({
                   {/* Barra de Cofrinho */}
                   <rect
                     x={startX + (barW + barGap) * 2}
-                    y={baseY - hCofrinho}
+                    y={bucket.cofrinho < 0 ? baseY : baseY - hCofrinho}
                     width={barW}
                     height={hCofrinho}
                     rx={3}

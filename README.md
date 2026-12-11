@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.13.0`
+**Versão atual:** `v1.15.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
 
@@ -16,7 +16,25 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.13.0`)
+## Tudo o que existe no aplicativo (`v1.15.0`)
+
+### Retrospectiva do Ano
+
+Abra **Vida → Retrospectiva do Ano** ou o card em **VIDA EM RESUMO**. O seletor muda o ano dos indicadores e das exportações em PDF e Markdown, com as memórias locais disponíveis. As médias usam as avaliações preenchidas. Dias escritos contam páginas com título, conteúdo ou imagem, e o total de páginas inclui também registros apenas avaliados. O bloqueio do Diário oculta seus indicadores na tela e nos arquivos.
+
+A constância divide os dias marcados pelos dias elegíveis dos hábitos cadastrados, dentro do ano e até hoje. As sequências são limitadas ao ano escolhido. Os objetivos usam o ano configurado na tela de objetivos. Ao mudar esse ano, o Rottontina guarda um retrato dos campos anteriores. Anos sem registro histórico aparecem como indisponíveis.
+
+Com a pasta compartilhada conectada, a evolução usa os fluxos das caixinhas do Chaos Control e reconstrói saldos a partir do total publicado enquanto houver meses consecutivos conhecidos. Fora da integração, usa os lançamentos manuais, incluindo o saldo anterior ao ano. A comparação usa a **meta atual**. No Android, o PDF usa a impressão do sistema e o Markdown abre o seletor para salvar o arquivo.
+
+Para testar no PC, execute `npm ci`, `npm run test:etapa15` e `npm run desktop`.
+
+### Integração financeira por pasta compartilhada
+
+No PC ou Android, abra **Configurações → Chaos Control · pasta compartilhada** e escolha a pasta que os dois apps usarão. No Android, a raiz **Integração Rottontina** suporta a substituição atômica dos arquivos. A opção **Desconectar pasta** volta ao modo local.
+
+O Rottontina publica a meta do cofrinho e os indicadores de hábitos, Diário e objetivos. A Calculadora permite escolher a origem dos valores por mês. A Página Inicial e VIDA EM RESUMO exibem os valores publicados e a data de atualização. O botão do Gestor envia `chaoscontrol://sync`. O Chaos Control do RAR (2.0.0) precisa receber o exportador correspondente. Enquanto isso, use o backup JSON no Gestor ou teste a pasta com o exemplo do contrato.
+
+Execute `npm run test:etapa14` para verificar a integração em um perfil isolado. [Contrato, formatos e exemplo financeiro](docs/CONTRATO-INTEGRACAO.md)
 
 ### Atalhos de aplicativos
 
@@ -38,7 +56,7 @@ Em **Configurações → Tema e Cores**, escolha **Escuro padrão**, **Claro**, 
 
 ### Página Inicial
 - Cards de acesso rápido às 3 grandes áreas (**Dia a Dia**, **Vida** e **Finanças**).
-- Resumo somente leitura do **Chaos Control** (quando um backup JSON é importado).
+- Resumo somente leitura do **Chaos Control** (pasta compartilhada ou backup JSON importado).
 - Lembrete discreto periódico de backup `.zip` (após 15 ou 30 dias sem backup, configurável).
 - Tabela **"O que vem por aí"** reutilizável com alternância **Tabela** ↔ **Calendário mensal**, campos padrão (`Name`, `Date`, `Tags` coloridas), criação/renomeação/exclusão de campos (`texto`, `número`, `data`, `seleção`, `tags`, `checkbox`, `link`), busca, filtro por tag, ordenação e lembrete opcional com data/hora.
 - Seção **Hobbies** no final da Página Inicial com acesso rápido e criação por templates.
@@ -117,7 +135,7 @@ Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.p
   ```powershell
   npm run dist:win
   ```
-  O comando gera `release/Rottontina-Setup-1.13.0-x64.exe`.
+  O comando gera `release/Rottontina-Setup-1.15.0-x64.exe`.
 - **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
   ```bash
   npm run dist:linux

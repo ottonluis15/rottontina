@@ -43,6 +43,7 @@ const NAV_ICONS: Record<RouteKey, React.ReactNode> = {
   reflection: <Sparkles size={16} />,
   bucket: <CheckSquare size={16} />,
   capsules: <Hourglass size={16} />,
+  retrospective: <Compass size={16} />,
   'life-summary': <Compass size={16} />,
   shopping: <ShoppingCart size={16} />,
   calculator: <Calculator size={16} />,
@@ -54,7 +55,7 @@ const NAV_ICONS: Record<RouteKey, React.ReactNode> = {
 
 const SIDEBAR_GROUPS: Array<{ label: string; keys: RouteKey[] }> = [
   { label: 'Dia a Dia', keys: ['weekly', 'habits', 'diary'] },
-  { label: 'Vida', keys: ['goals', 'reflection', 'bucket', 'capsules', 'life-summary'] },
+  { label: 'Vida', keys: ['goals', 'reflection', 'bucket', 'capsules', 'life-summary', 'retrospective'] },
   { label: 'Finanças', keys: ['shopping', 'calculator', 'gestor'] },
   { label: 'Pessoal', keys: ['hobbies'] },
 ];
@@ -311,7 +312,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             route === 'reflection' ||
             route === 'bucket' ||
             route === 'capsules' ||
-            route === 'life-summary'
+            route === 'retrospective' || route === 'life-summary'
               ? 'active'
               : ''
           }`}

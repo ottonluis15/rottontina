@@ -107,11 +107,27 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Autorização local de executáveis e portabilidade dos atalhos por backup.
 - [ ] Validar abertura com apps instalados em Android físico, Linux e macOS.
 
-## Melhorias futuras sugeridas (pós-`v1.13.0`)
+## Etapa 14 (`v1.14.0`) — Integração com Chaos Control
+
+- [x] Documentar o formato real do backup e definir a posse, os cálculos e a publicação atômica dos dois resumos.
+- [x] Seleção de pasta no PC e via SAF no Android, publicação automática, leitura no foco e atualização manual.
+- [x] Escolha de origem por mês, meta local, progresso pelas caixinhas e painéis na Inicial e em VIDA EM RESUMO.
+- [x] Protocolos para abrir o Gestor, solicitar atualização e abrir telas do Rottontina.
+- [ ] Implementar o lado do Chaos Control no respectivo projeto.
+- [ ] Homologar os dois aplicativos instalados em Android físico, Windows, Linux e macOS.
+
+## Etapa 15 (`v1.15.0`) — Retrospectiva do Ano
+
+- [x] Indicadores anuais, gráfico mensal, objetivos por campo, hábitos e memórias.
+- [x] Evolução do cofrinho com origem manual ou Chaos Control, progresso frente à meta atual.
+- [x] Card em VIDA EM RESUMO e exportações em PDF e Markdown.
+- [ ] Homologar impressão e gravação de arquivos em dispositivo Android físico.
+
+## Melhorias futuras sugeridas (pós-`v1.15.0`)
 
 - [ ] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.
 - [ ] **Widgets para tela inicial do Android e ícone na bandeja (Tray) no Desktop:** visualizar rapidamente a atividade atual da Rotina, marcar hábitos do dia e controlar o Pomodoro sem abrir a janela principal.
-- [ ] **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.
+- [x] **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.
 - [ ] **Testes automatizados (unitários + E2E):** cobertura com Vitest para os serviços críticos (`chaosControlParser`, `backupService`, `securityService`, `trashService`, `habitUtils`) e Playwright para fluxos principais.
 - [ ] **Assinatura de release (Android Keystore + Code Signing Desktop) e atualizações automáticas:** configurar assinatura de APK release (`.aab`/`.apk`) e assinatura digital no Windows/macOS para eliminar alertas do SmartScreen/Gatekeeper.

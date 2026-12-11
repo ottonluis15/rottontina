@@ -1,3 +1,4 @@
+import { getDatabase } from '../db/database';
 import { createEntityId } from '../config/appInfo';
 import { createRepository, getSettingValue, setSettingValue } from '../db/repository';
 import type {
@@ -37,11 +38,17 @@ export const DEFAULT_REFLECTION_PROMPTS: string[] = [
 export async function loadGoalsData(): Promise<{ year: number; fields: GoalFieldEntity[] }> {
   const defaultYear = new Date().getFullYear();
   const [year, seeded, existing] = await Promise.all([
-    getSettingValue<number>(GOALS_YEAR_KV_KEY, defaultYear),
+    getSettingValue<number|null>(GOALS_YEAR_KV_KEY, null),
     getSettingValue<boolean>(GOALS_SEEDED_KV_KEY, false),
     goalFieldsRepo.list(),
   ]);
 
+  if (year === null) {
+    const db = await getDatabase();
+    const tx = db.transaction('kv','readwrite');
+    if (!await tx.store.get(GOALS_YEAR_KV_KEY)) await tx.store.put({key:GOALS_YEAR_KV_KEY,value:defaultYear,updatedAt:new Date().toISOString()});
+    await tx.done;
+  }
   let fields = existing;
   if (!seeded && fields.length === 0) {
     const now = new Date().toISOString();
@@ -72,13 +79,24 @@ export async function loadGoalsData(): Promise<{ year: number; fields: GoalField
   }
 
   return {
-    year,
+    year: year ?? defaultYear,
     fields: fields.sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
   };
 }
 
 export async function saveGoalsYear(year: number): Promise<void> {
-  await setSettingValue(GOALS_YEAR_KV_KEY, year);
+  const db = await getDatabase();
+  const tx = db.transaction(['kv','entities'], 'readwrite');
+  const kv = tx.objectStore('kv');
+  const previous = Number((await kv.get(GOALS_YEAR_KV_KEY))?.value ?? new Date().getFullYear());
+  if (previous !== year) {
+    const rows = await tx.objectStore('entities').index('by-collection').getAll(GOAL_FIELDS_COLLECTION);
+    const updatedAt = new Date().toISOString();
+    const fields = rows.map(r => r.data as GoalFieldEntity);
+    await kv.put({key: 'retrospectiva_objetivos_' + previous, value: fields, updatedAt});
+    await kv.put({key: GOALS_YEAR_KV_KEY, value: year, updatedAt});
+  }
+  await tx.done;
 }
 
 export async function saveGoalField(field: GoalFieldEntity): Promise<GoalFieldEntity> {

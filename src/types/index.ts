@@ -11,6 +11,7 @@ export type RouteKey =
   | 'reflection'
   | 'bucket'
   | 'capsules'
+  | 'retrospective'
   | 'life-summary'
   | 'shopping'
   | 'calculator'
@@ -87,6 +88,7 @@ declare global {
   interface Window {
     rottontinaDesktop?: {
       isElectron: boolean;
+      exchange?: import('../services/exchange').ExchangeBridge;
       pickShortcut: () => Promise<string | null>;
       openShortcut: (target: string) => Promise<boolean>;
       openShortcutWeb: (url: string) => Promise<boolean>;

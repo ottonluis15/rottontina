@@ -22,7 +22,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="rottontina"/>
+            </intent-filter>
         </activity>
+        <provider android:name=".ExchangeDocuments" android:authorities="br.com.rottontina.app.exchange"
+            android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER"/></intent-filter>
+        </provider>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -50,6 +60,10 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <package android:name="br.com.chaoscontrol.financeiro" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="chaoscontrol" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

@@ -1,3 +1,5 @@
+import { useExchange } from '../services/exchange';
+import { ExchangePanel } from '../components/finance/ExchangePanel';
 import React, { useEffect, useState } from 'react';
 import {
   Archive,
@@ -32,6 +34,7 @@ import type { ChaosSnapshotEntity, TableRowEntity, TableSchemaRecord } from '../
 import { formatCurrencyBRL } from '../utils/currency';
 
 export const HomePage: React.FC = () => {
+  const exchange = useExchange();
   const { setRoute, openChaosGestor, chaosRevision, toast } = useApp();
   const [upcomingTable, setUpcomingTable] = useState<TableSchemaRecord | null>(null);
   const [upcomingRows, setUpcomingRows] = useState<TableRowEntity[]>([]);
@@ -289,7 +292,8 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Resumo somente leitura do Chaos Control na Página Inicial (quando importado) */}
-      {chaosSnapshot && (
+      <ExchangePanel />
+      {!exchange.peer && chaosSnapshot && (
         <section
           className="card chaos-home-banner stack-sm"
           aria-label="Resumo financeiro do Chaos Control"

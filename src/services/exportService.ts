@@ -181,6 +181,58 @@ async function mediaIdToDataUrl(mediaId?: string): Promise<string | null> {
   });
 }
 
+import { Capacitor, registerPlugin } from '@capacitor/core';
+const annualAndroid = registerPlugin<{
+  markdown(options:{name:string;text:string}):Promise<void>;
+  pdf(options:{name:string;text:string}):Promise<void>;
+}>('AnnualExport');
+
+/** Usa o mesmo relatório da tela para manter os totais e as fontes nos dois formatos. */
+export async function exportAnnualReport(report:import('./retrospective').AnnualReport,format:ExportFileFormat){
+  const title='Retrospectiva do Ano · '+report.year;
+  const name='Rottontina-Retrospectiva-'+report.year;
+  const md=(s:string)=>escapeMdCell(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]!)).replace(/([\[\]*_`])/g,'\\$1');
+  const markdown=['# '+title];
+  const html=['<h1>'+escapeHtml(title)+'</h1>'];
+  for(const section of report.sections){
+    markdown.push('## '+section.title,...section.notes.map(md));
+    html.push('<h2>'+escapeHtml(section.title)+'</h2>',...section.notes.map(n=>'<p>'+escapeHtml(n)+'</p>'));
+    if(section.title==='Humor e energia' && report.ratings.length && format==='pdf'){
+      const bars=report.ratings.map(r=>{
+        const bar=(value:number|null,color:string)=>'<span style="display:inline-block;width:7px;background:'+color+';height:'+((value??0)*12)+'px"></span>';
+        return '<td style="text-align:center;vertical-align:bottom">'+bar(r.mood,'#8355bb')+' '+bar(r.energy,'#168366')+'<br>'+r.month+'</td>';
+      });
+      html.push('<p>Violeta · Humor &nbsp; Verde · Energia</p><table><tr>'+bars.join('')+'</tr></table>');
+    }
+    if(section.rows.length){
+      const table=[section.columns,section.columns.map(()=>'---'),...section.rows];
+      markdown.push(table.map(row=>'| '+row.map(md).join(' | ')+' |').join('\n'));
+      const rows=[section.columns,...section.rows].map((row,i)=>{
+        const tag=i?'td':'th';
+        return '<tr>'+row.map(v=>'<'+tag+'>'+escapeHtml(v)+'</'+tag+'>').join('')+'</tr>';
+      });
+      html.push('<table>'+rows.join('')+'</table>');
+    }
+    for(const m of section.memories??[]){
+      const url=await mediaIdToDataUrl(m.mediaId);
+      if(!url || !/^data:image\/(png|gif|jpe?g|webp|avif|bmp);base64,/i.test(url))continue;
+      markdown.push('!['+md(m.label)+']('+url+')');
+      html.push('<figure><img class="diary-img" src="'+url+'"><figcaption>'+escapeHtml(m.label)+'</figcaption></figure>');
+    }
+  }
+  if(Capacitor.getPlatform()==='android'){
+    if(format==='pdf'){
+      await annualAndroid.pdf({name:name+'.pdf',text:wrapPrintHtml(title,html.join(''))});
+      return {ok:true,message:'Escolha Salvar como PDF no serviço de impressão.'};
+    }
+    await annualAndroid.markdown({name:name+'.md',text:markdown.join('\n\n')});
+    return {ok:true,message:'Retrospectiva salva em Markdown.'};
+  }
+  if(format==='pdf')return deliverPdf(wrapPrintHtml(title,html.join('')),name+'.pdf');
+  downloadTextFile(markdown.join('\n\n'),name+'.md','text/markdown;charset=utf-8');
+  return {ok:true,message:'Retrospectiva de '+report.year+' exportada em Markdown.'};
+}
+
 // ---------- 1. Exportar Rotina Diária ----------
 
 export async function exportRoutineDocument(

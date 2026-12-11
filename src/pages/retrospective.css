@@ -1,0 +1,12 @@
+.annual header select {width:auto}
+.annual h2,.annual p,.annual figure {margin:0}
+.annual-scroll {overflow-x:auto}
+.annual table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.annual th,.annual td {text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--border)}
+.annual-chart {display:grid;grid-template-columns:repeat(12,1fr);gap:2px;text-align:center}
+.annual-bars {height:6rem;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid currentColor}
+.annual-bars i {width:30%;min-width:2px;max-width:18px;background:#a78bfa}
+.annual-bars i+i {background:#34b399}
+.annual-chart small {font-size:.7em}
+.annual-gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:.75rem}
+.annual-gallery img {width:100%;max-height:180px;object-fit:contain}

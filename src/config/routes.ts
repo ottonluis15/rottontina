@@ -58,6 +58,7 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
     group: 'vida',
     plannedStage: 'Etapa 6',
   },
+  retrospective: { key: 'retrospective', title: 'Retrospectiva do Ano', subtitle: 'Seu ano em hábitos, memórias e finanças.', group: 'vida', plannedStage: 'Etapa 15' },
   'life-summary': {
     key: 'life-summary',
     title: 'VIDA EM RESUMO',

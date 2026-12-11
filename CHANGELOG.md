@@ -5,6 +5,37 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.15.0] - 2026-12-10
+
+### Adicionado
+
+- Retrospectiva anual em Vida, com gráfico mensal de humor e energia, constância e sequências por hábito, objetivos, dias escritos, galeria de memórias e evolução do cofrinho.
+- Exportações locais em PDF e Markdown do ano selecionado e card de acesso em VIDA EM RESUMO.
+
+### Alterado
+
+- A troca do ano de objetivos guarda o estado anterior dos campos para consulta anual.
+
+### Corrigido
+
+- O ano de objetivos padrão passa a ser persistido para preservar sua associação na virada do calendário.
+
+## [1.14.0] - 2026-12-10
+
+### Adicionado
+
+- Contrato v1 com um arquivo por aplicativo, seleção de pasta no desktop e permissão persistente via SAF no Android.
+- Publicação automática da meta e dos indicadores pessoais, leitura ao voltar ao app e atualização manual com data de origem.
+- Escolha de origem por mês na Calculadora, acumulado das caixinhas nos painéis e deep links de navegação e atualização.
+
+### Alterado
+
+- O Gestor prioriza a integração por pasta e mantém a alternativa de importar um backup financeiro manualmente.
+
+### Corrigido
+
+- Falhas de leitura preservam o último resumo válido da pasta durante a sessão. Um mês sem resumo aparece como indisponível e alternar a origem preserva os lançamentos locais.
+
 ## [1.13.0] - 2026-12-10
 
 ### Adicionado

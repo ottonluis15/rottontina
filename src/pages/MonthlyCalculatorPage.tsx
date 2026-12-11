@@ -1,3 +1,4 @@
+import { useExchange, chooseMonth, refreshExchange } from '../services/exchange';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownCircle,
@@ -79,6 +80,10 @@ export const MonthlyCalculatorPage: React.FC = () => {
   const currentMonthKey = getCurrentMonthKey();
 
   const [monthKey, setMonthKey] = useState<string>(currentMonthKey);
+  const exchange = useExchange();
+  const usePeer = Boolean(exchange.folder) && exchange.months.includes(monthKey);
+  const published = exchange.peer?.months.find(m => m.month === monthKey);
+  const waitingSavings = Boolean(exchange.folder && !exchange.peer);
   const [entries, setEntries] = useState<FinanceEntryEntity[]>([]);
   const [goal, setGoal] = useState<PiggyBankGoalConfig>({
     name: 'Reserva pessoal',
@@ -125,6 +130,7 @@ export const MonthlyCalculatorPage: React.FC = () => {
   );
 
   const monthStats = useMemo(() => {
+    if (usePeer && published) return {renda:published.income,despesa:published.expense,cofrinhoMes:published.savings,saldoMes:published.balance};
     let renda = 0;
     let despesa = 0;
     let cofrinhoMes = 0;
@@ -137,15 +143,15 @@ export const MonthlyCalculatorPage: React.FC = () => {
 
     const saldoMes = renda - despesa - cofrinhoMes;
     return { renda, despesa, cofrinhoMes, saldoMes };
-  }, [monthEntries]);
+  }, [monthEntries, usePeer, published]);
 
   // Acumulado total do Cofrinho somando todos os meses registrados
   const totalCofrinho = useMemo(
-    () =>
+    () => exchange.folder ? exchange.peer?.savingsTotal ?? 0 :
       entries
         .filter((e) => e.type === 'cofrinho')
         .reduce((sum, e) => sum + e.amount, 0),
-    [entries]
+    [entries, exchange.folder, exchange.peer]
   );
 
   const goalStats = useMemo(() => {
@@ -317,8 +323,17 @@ export const MonthlyCalculatorPage: React.FC = () => {
         </div>
       </div>
 
+      <section className="card stack-sm">
+        <label><input type="checkbox" disabled={!exchange.folder} checked={usePeer} onChange={e => void chooseMonth(monthKey,e.target.checked)} /> Usar dados do Chaos Control em {formatMonthKey(monthKey)}</label>
+        {!exchange.folder && <small>Escolha a pasta compartilhada nas Configurações para usar esta opção.</small>}
+        {usePeer && <div><span className="stage-badge">Chaos Control · somente leitura</span>{' '}
+          <button className="btn btn-sm" onClick={refreshExchange}>Atualizar agora</button>
+          {exchange.peer && <p>Atualizado em {new Date(exchange.peer.updatedAt).toLocaleString('pt-BR')}</p>}
+          {!published && <p>Resumo deste mês indisponível. Confira a pasta em Configurações.</p>}
+          {exchange.readStatus && <small>{exchange.readStatus}</small>}</div>}
+      </section>
       {/* Cards de resumo do mês e acumulado do Cofrinho */}
-      <section className="finance-summary-grid" aria-label="Resumo financeiro do mês">
+      {(!usePeer || published) && <section className="finance-summary-grid" aria-label="Resumo financeiro do mês">
         <div className="stat-card">
           <div className="stat-label flex-row" style={{ gap: 5 }}>
             <ArrowUpCircle size={13} style={{ color: '#10b981' }} /> Renda do mês
@@ -372,13 +387,13 @@ export const MonthlyCalculatorPage: React.FC = () => {
             <PiggyBank size={13} style={{ color: '#fbbf24' }} /> Cofrinho acumulado
           </div>
           <div className="stat-value finance-stat-value" style={{ color: '#fbbf24' }}>
-            {formatCurrencyBRL(totalCofrinho)}
+            {waitingSavings ? "—" : formatCurrencyBRL(totalCofrinho)}
           </div>
           <div className="muted" style={{ fontSize: '0.78rem' }}>
-            Soma de todos os meses
+            {exchange.folder ? "Fonte: caixinhas do Chaos Control" : "Soma de todos os meses"}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Card da Meta do Cofrinho */}
       <section className="card finance-goal-card stack-sm" aria-label="Meta do Cofrinho">
@@ -449,14 +464,14 @@ export const MonthlyCalculatorPage: React.FC = () => {
                   )}
                 </div>
                 <p className="muted" style={{ margin: '3px 0 0', fontSize: '0.82rem' }}>
-                  {goalStats.reached
+                  {waitingSavings ? 'Aguardando o saldo das caixinhas.' : goalStats.reached
                     ? `Você acumulou ${formatCurrencyBRL(totalCofrinho)} e superou o objetivo.`
                     : `Acumulado: ${formatCurrencyBRL(totalCofrinho)} • Faltam ${formatCurrencyBRL(goalStats.remaining)}`}
                 </p>
               </div>
 
               <div className="flex-row" style={{ gap: 10 }}>
-                <strong style={{ fontSize: '1.15rem', color: '#fbbf24' }}>{goalStats.pct}%</strong>
+                <strong style={{ fontSize: '1.15rem', color: '#fbbf24' }}>{waitingSavings ? '—' : goalStats.pct + '%'}{exchange.folder && ' · Chaos Control'}</strong>
                 <button type="button" className="btn btn-sm" onClick={openGoalEditor}>
                   <Edit3 size={13} /> Editar meta
                 </button>
@@ -477,7 +492,7 @@ export const MonthlyCalculatorPage: React.FC = () => {
       </section>
 
       {/* Formulário para adicionar Renda, Despesa ou Cofrinho no mês */}
-      <form className="card stack-md" onSubmit={handleAddEntry}>
+      {!usePeer && <><form className="card stack-md" onSubmit={handleAddEntry}>
         <div className="flex-between flex-wrap">
           <h2 style={{ margin: 0, fontSize: '1.04rem' }}>
             Adicionar lançamento em {formatMonthKey(monthKey)}
@@ -670,6 +685,7 @@ export const MonthlyCalculatorPage: React.FC = () => {
         )}
       </section>
 
+      </>}
       {/* Gráfico de evolução de 6 ou 12 meses */}
       <FinanceEvolutionChart
         entries={entries}

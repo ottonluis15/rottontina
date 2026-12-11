@@ -1,4 +1,5 @@
 import { ShortcutSettings } from '../components/shortcuts/AppShortcuts';
+import { ExchangePanel } from '../components/finance/ExchangePanel';
 import React, { useEffect, useState } from 'react';
 import {
   Check,
@@ -165,6 +166,7 @@ export const SettingsPage: React.FC = () => {
         </div>
       </section>
 
+      <ExchangePanel settings />
       {/* Integração com Chaos Control (Etapa 9) */}
       <form className="card stack-md" onSubmit={handleSaveChaosConfig}>
         <div className="flex-between flex-wrap">
