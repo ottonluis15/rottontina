@@ -185,6 +185,20 @@ if (!app.requestSingleInstanceLock()) {
       return { action: 'deny' };
     });
 
+    const windowToClose=mainWindow;
+    let listening=false,waiting=false,finished=false,deadline;
+    const listen=(e,enabled)=>{if(e.sender===windowToClose.webContents)listening=enabled===true;};
+    const finish=()=>{if(waiting && !finished){finished=true;clearTimeout(deadline);windowToClose.close();}};
+    const ack=e=>{if(e.sender===windowToClose.webContents)finish();};
+    ipcMain.on('sync:listen',listen);ipcMain.on('sync:closed',ack);
+    windowToClose.on('close',event=>{
+      if(!listening||finished)return;
+      event.preventDefault();
+      if(waiting)return;
+      waiting=true;deadline=setTimeout(finish,15000);
+      windowToClose.webContents.send('sync:closing');
+    });
+    windowToClose.on('closed',()=>{clearTimeout(deadline);ipcMain.removeListener('sync:listen',listen);ipcMain.removeListener('sync:closed',ack);});
     if (isDev) {
       mainWindow.loadURL('http://localhost:5173');
     } else {
@@ -216,6 +230,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     if (app.isPackaged) app.setAsDefaultProtocolClient('rottontina');
+    require('./sync.cjs').registerSync({app,dialog,ipcMain}, () => mainWindow, isDev);
     require('./exchange.cjs').registerExchange({app,dialog,ipcMain}, () => mainWindow, isDev);
     require('./shortcuts.cjs').registerShortcuts({ app, dialog, ipcMain, shell }, () => mainWindow, isDev);
     ipcMain.handle('chaos-control:open', async (_event, target) => {

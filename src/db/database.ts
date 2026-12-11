@@ -17,6 +17,7 @@ export interface KeyValueRecord {
 }
 
 interface RottontinaSchema extends DBSchema {
+  sync: {key:string;value:unknown};
   meta: {
     key: string;
     value: DatabaseMeta;
@@ -42,7 +43,7 @@ interface RottontinaSchema extends DBSchema {
 }
 
 const DB_NAME = 'rottontina_local_db';
-const IDB_VERSION = 1;
+const IDB_VERSION = 2;
 
 let dbInstancePromise: Promise<IDBPDatabase<RottontinaSchema>> | null = null;
 
@@ -51,6 +52,7 @@ export function getDatabase(): Promise<IDBPDatabase<RottontinaSchema>> {
   if (!dbInstancePromise) {
     dbInstancePromise = openDB<RottontinaSchema>(DB_NAME, IDB_VERSION, {
       upgrade(db) {
+        if (!db.objectStoreNames.contains('sync')) db.createObjectStore('sync');
         if (!db.objectStoreNames.contains('meta')) {
           db.createObjectStore('meta', { keyPath: 'key' });
         }

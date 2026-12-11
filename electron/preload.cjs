@@ -3,6 +3,13 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('rottontinaDesktop', {
   isElectron: true,
+  syncFiles:{
+    pick:()=>ipcRenderer.invoke('sync:pick'),
+    list:a=>ipcRenderer.invoke('sync:list',a),
+    read:a=>ipcRenderer.invoke('sync:read',a),
+    write:a=>ipcRenderer.invoke('sync:write',a),
+    onClose:fn=>{const cb=async()=>{try{await fn()}finally{ipcRenderer.send('sync:closed')}};ipcRenderer.on('sync:closing',cb);ipcRenderer.send('sync:listen',true);return ()=>{ipcRenderer.removeListener('sync:closing',cb);ipcRenderer.send('sync:listen',false)}}
+  },
   exchange: {
     folder: () => ipcRenderer.invoke('exchange:folder'),
     pick: () => ipcRenderer.invoke('exchange:pick'),

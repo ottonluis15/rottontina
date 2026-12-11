@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.16.0`
+**Versão atual:** `v1.17.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
 
@@ -16,7 +16,11 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.16.0`)
+## Tudo o que existe no aplicativo (`v1.17.0`)
+
+### Sincronização opcional entre PC e celular
+
+Em Configurações, escolha a pasta superior nos dois aparelhos e use a mesma senha. O Rottontina publica alterações cifradas na subpasta `Rottontina-Sync`, mostra a data da última sincronização e permite revisar edições concorrentes. **Guarde a senha: perder a senha impede a recuperação dos arquivos sincronizados em uma nova instalação.** [Configurar Syncthing, Drive ou OneDrive](docs/SINCRONIZACAO.md)
 
 ### Testes automatizados
 
@@ -139,7 +143,7 @@ Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.p
   ```powershell
   npm run dist:win
   ```
-  O comando gera `release/Rottontina-Setup-1.16.0-x64.exe`.
+  O comando gera `release/Rottontina-Setup-1.17.0-x64.exe`.
 - **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
   ```bash
   npm run dist:linux

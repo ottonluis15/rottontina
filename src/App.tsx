@@ -1,3 +1,4 @@
+import { useFileSync } from './services/sync';
 import { useExchangeLifecycle } from './services/exchange';
 import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './store/AppContext';
@@ -76,10 +77,12 @@ const AppRouter: React.FC = () => {
     securityConfig,
     isAppLocked,
     isDiaryLocked,
+    bumpDataRevision,
     unlockApp,
     unlockDiary,
   } = useApp();
 
+  useFileSync(ready && !isAppLocked,bumpDataRevision);
   useExchangeLifecycle(ready, setRoute);
   if (!ready) {
     return (

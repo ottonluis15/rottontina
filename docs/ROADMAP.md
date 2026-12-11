@@ -130,9 +130,16 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Scripts npm e execução das duas suítes no workflow de CI.
 - [ ] Acompanhar a primeira execução no GitHub após o push.
 
-## Melhorias futuras sugeridas (pós-`v1.16.0`)
+## Etapa 17 (`v1.17.0`) — Sincronização opcional
 
-- [ ] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
+- [x] Pasta própria, criptografia, identificação do dispositivo e arquivos incrementais.
+- [x] Resolução por item, revisão, datas, status e sincronização manual e por ciclo de vida.
+- [x] Testes de autenticação, concorrência e fluxo entre dois perfis.
+- [ ] Validar com Android físico e serviço de pastas real.
+
+## Melhorias futuras sugeridas (pós-`v1.17.0`)
+
+- [x] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.
 - [ ] **Widgets para tela inicial do Android e ícone na bandeja (Tray) no Desktop:** visualizar rapidamente a atividade atual da Rotina, marcar hábitos do dia e controlar o Pomodoro sem abrir a janela principal.
 - [x] **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.

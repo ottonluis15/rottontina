@@ -5,6 +5,21 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.17.0] - 2026-12-11
+
+### Adicionado
+
+- Sincronização opcional por arquivos de alterações autenticados com AES-GCM, seleção de pasta no PC e Android, publicação manual e automática.
+- Revisão de conflitos por item, suporte a imagens e exclusões, indicador de estado e data da última sincronização.
+
+### Alterado
+
+- O IndexedDB usa a versão estrutural 2 para guardar chave não exportável e histórico local da sincronização em uma store própria, fora do backup portátil.
+
+### Corrigido
+
+- A aplicação de dados recebidos verifica se ocorreram edições locais durante a leitura e cifragem antes de atualizar os registros.
+
 ## [1.16.0] - 2026-12-10
 
 ### Adicionado
