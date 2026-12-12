@@ -1,0 +1,22 @@
+name: Sugerir melhoria
+description: Proponha uma funcionalidade ou uma mudança na interface.
+title: "[Sugestão] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Que problema você quer resolver?
+      description: Explique o uso com um exemplo fictício, sem dados pessoais.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Como a mudança deveria funcionar?
+      description: Indique a tela, a plataforma e o comportamento esperado sem internet.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas

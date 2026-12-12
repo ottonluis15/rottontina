@@ -1,10 +1,50 @@
 # Rottontina
 
-**Versão atual:** `v1.18.0`
+**Versão atual:** `v1.19.0`
 
-Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor.
+Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor próprio.
 
 ---
+
+## Instalação
+
+Baixe o instalador em [GitHub Releases do Rottontina](https://github.com/ottonluis15/rottontina/releases/latest). Abra **Assets** e escolha o arquivo da sua plataforma. Os links **Source code** contêm o projeto para desenvolvimento. O app é gratuito e distribuído pelo GitHub, sem loja ou certificado comercial.
+
+| Sistema | Arquivo | Como instalar |
+| --- | --- | --- |
+| Windows x64 | `Rottontina-Setup-1.19.0-x64.exe` | Abra o instalador e escolha a pasta. |
+| Linux x64 | `Rottontina-1.19.0-x86_64.AppImage` | Dê permissão com `chmod +x Rottontina-1.19.0-x86_64.AppImage` e execute `./Rottontina-1.19.0-x86_64.AppImage`. |
+| Debian e Ubuntu x64 | `Rottontina-1.19.0-amd64.deb` | Na pasta do arquivo, execute `sudo apt install ./Rottontina-1.19.0-amd64.deb`. |
+| macOS Intel | `Rottontina-1.19.0-x64.dmg` | Abra a imagem e arraste o app para Aplicativos. |
+| macOS Apple Silicon | `Rottontina-1.19.0-arm64.dmg` | Use esta versão para chips da série M. Arraste o app para Aplicativos. |
+| Android | `Rottontina-1.19.0.apk` | Abra o arquivo no celular e confirme a instalação. |
+
+### Conferir o arquivo e os avisos do sistema
+
+Confira se o endereço é `github.com/ottonluis15/rottontina`. Compare o resultado de um dos comandos abaixo com a linha do arquivo em `SHA256SUMS.txt` da mesma release. Substitua o nome se necessário. Essa comparação detecta divergências no arquivo baixado. Se o valor diferir ou houver detecção de malware, interrompa a instalação.
+
+- **Windows** — `Get-FileHash .\Rottontina-Setup-1.19.0-x64.exe -Algorithm SHA256` no PowerShell.
+- **Linux** — `sha256sum Rottontina-1.19.0-x86_64.AppImage`.
+- **macOS** — `shasum -a 256 Rottontina-1.19.0-arm64.dmg`.
+
+**Windows SmartScreen.** O instalador sem assinatura pode exibir “O Windows protegeu o computador” e “Fornecedor desconhecido”. Se a origem e o hash estiverem corretos e o aviso for apenas de reputação, escolha **Mais informações → Executar assim mesmo**, quando disponível. Mantenha o SmartScreen ativo. [Orientação da Microsoft](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+
+**macOS.** Não há Developer ID nem notarização. O Mac pode informar que o desenvolvedor não foi identificado. Depois de tentar abrir o app verificado, vá a **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim** e confirme. A exceção é individual. Se o sistema detectar software nocivo ou arquivo danificado, pare. No Apple Silicon, a montagem usa o selo técnico local ad hoc para ARM64, sem certificado, conta Apple ou identidade de desenvolvedor. [Orientação da Apple](https://support.apple.com/pt-br/102445).
+
+### Android e fontes desconhecidas
+
+1. Baixe o APK da release no navegador e toque no arquivo baixado.
+2. Se solicitado, abra **Configurações → Apps → Acesso especial → Instalar apps desconhecidos** e selecione o navegador ou gerenciador que abriu o arquivo. Ative **Permitir desta fonte** apenas para ele. Em versões antigas, a opção pode aparecer como **Fontes desconhecidas** em Segurança.
+3. Volte ao arquivo, toque em **Instalar** e depois revogue a permissão dessa fonte. Mantenha o Play Protect ativo. A nomenclatura varia por fabricante.
+4. Em dispositivos certificados no Brasil, o Android também pode exigir a verificação do desenvolvedor. A assinatura local do APK e a verificação de identidade são processos distintos. Siga os avisos e as opções oficiais disponíveis no aparelho. A autorização da fonte por si só pode ser insuficiente. [Informações do Android](https://developer.android.com/developer-verification/guides?hl=pt-br).
+
+**Se já usava uma versão de teste**, exporte e confira um backup ZIP antes da migração. Se a chave de debug for diferente, o sistema recusará a atualização por cima. Nesse caso, depois de garantir o backup fora do app, desinstale a versão antiga, instale a nova e importe o ZIP. Desinstalar apaga os dados locais. Nas próximas releases, mantenha o mesmo identificador, a mesma chave e um `versionCode` crescente.
+
+### Avisos de versão e privacidade
+
+Em **Configurações → Atualizações**, a opção **Avisar quando houver uma nova versão** começa ligada e pode ser desligada por aparelho. A consulta ocorre ao abrir com conexão, ao reconectar ou enquanto o app estiver aberto, respeitando 24 horas após uma consulta bem-sucedida. Falhas não bloqueiam o uso e permitem nova tentativa em uma hora. Fechar a faixa dispensa só aquela versão. O link continua nas Configurações.
+
+O app faz um GET público a [releases/latest](https://api.github.com/repos/ottonluis15/rottontina/releases/latest) sem credenciais, cookies, corpo, referenciador ou versão instalada na consulta. Compara as versões localmente. O GitHub recebe dados técnicos da conexão, como IP e cabeçalhos normais do navegador. Nenhum registro pessoal do Rottontina é enviado. Só você inicia o download e a instalação.
 
 ## Stack e Arquitetura
 
@@ -16,7 +56,7 @@ Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS,
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.18.0`)
+## Tudo o que existe no aplicativo (`v1.19.0`)
 
 ### Bandeja no desktop e widget Android
 
@@ -149,7 +189,7 @@ Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.p
   ```powershell
   npm run dist:win
   ```
-  O comando gera `release/Rottontina-Setup-1.18.0-x64.exe`.
+  O comando gera `release/Rottontina-Setup-1.19.0-x64.exe`.
 - **Linux (`.AppImage` e `.deb`)** — executar em ambiente Linux:
   ```bash
   npm run dist:linux
@@ -182,6 +222,62 @@ Gera automaticamente `public/icon-192.png`, `public/icon-512.png`, `build/icon.p
   3. Ao finalizar, baixe o artefato **`Rottontina-Android-APK`** contendo `app-debug.apk`.
 
 ---
+
+## Publicar uma versão no GitHub Releases
+
+### Configuração única do APK
+
+A chave **debug** é a mais simples para testar. Em runners temporários, cada execução pode criar uma chave diferente e impedir a instalação da próxima versão sobre a anterior. A **keystore própria gratuita** é a opção mais simples de manter para distribuição contínua. Gere uma vez, guarde uma cópia de segurança protegida e reutilize-a em todas as tags. O Android exige uma assinatura do APK. A chave gera seu próprio certificado local, sem compra ou cadastro em loja. [Documentação de assinatura Android](https://developer.android.com/studio/publish/app-signing).
+
+Com JDK 21, execute no PowerShell do seu computador. Use uma senha forte e exclusiva quando o `keytool` solicitar. Mantenha a mesma senha da chave e do arquivo PKCS12. Guarde-a em um gerenciador de senhas. Se já possui esta chave, reutilize o arquivo em vez de gerar outro.
+
+```powershell
+$pasta = Join-Path $HOME ".rottontina-assinatura"
+New-Item -ItemType Directory -Path $pasta -Force | Out-Null
+$arquivo = Join-Path $pasta "rottontina.p12"
+keytool -genkeypair -storetype PKCS12 -keystore $arquivo -alias rottontina -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Rottontina"
+```
+
+Se o terminal não reconhecer `keytool`, use `& "$env:JAVA_HOME\bin\keytool.exe"` no lugar de `keytool` com o JDK configurado. Guarde o arquivo fora do repositório. Perder a chave pode impedir atualizações compatíveis com instalações existentes.
+
+Em **GitHub → Settings → Secrets and variables → Actions → New repository secret**, crie os dois segredos abaixo. [Abrir configurações do repositório](https://github.com/ottonluis15/rottontina/settings/secrets/actions).
+
+| Nome | Valor |
+| --- | --- |
+| `ANDROID_KEYSTORE_PASSWORD` | Senha digitada no keytool. |
+| `ANDROID_KEYSTORE_BASE64` | Conteúdo do arquivo em Base64, sem quebras de linha. |
+
+Para preencher o segundo segredo, execute na mesma sessão do PowerShell, cole no campo de valor do GitHub e limpe a área de transferência depois. Base64 é reversível. Trate o texto como a própria chave e evite histórico ou sincronização da área de transferência.
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes($arquivo)) | Set-Clipboard
+```
+
+Depois de salvar o segredo, execute `Set-Clipboard -Value " "`. Nunca coloque esses valores no código, nos logs ou em issues. Se preferir usar o GitHub CLI autenticado, envie o Base64 diretamente com `[Convert]::ToBase64String([IO.File]::ReadAllBytes($arquivo)) | gh secret set ANDROID_KEYSTORE_BASE64 --repo ottonluis15/rottontina`.
+
+### A cada release
+
+1. Atualize a versão no projeto, incremente o `versionCode` do Android e crie uma única seção `## [1.19.0] - 2026-12-11` no CHANGELOG, usando a versão e data da entrega. Confira as notas com `npm run release:check -- v1.19.0`.
+2. Revise o diff, os testes e os arquivos staged. Restrinja a criação das tags de release a mantenedores de confiança. O código da tag executa no Actions com acesso aos segredos na etapa de assinatura.
+3. Com as alterações commitadas, envie a branch e uma tag nova. Neste exemplo, use a linha de criação da tag apenas se ela ainda não existir localmente.
+
+```bash
+git push origin main
+git tag v1.19.0
+git push origin v1.19.0
+```
+
+4. Acompanhe **Actions → Publicar Rottontina**. O [workflow](.github/workflows/release.yml) só inicia com o envio de uma tag nova no formato `vX.Y.0`. A validação confere as versões, extrai as notas até o próximo título de segundo nível e roda o Vitest. Windows, Linux, macOS e Android compilam em paralelo. O Android usa JDK 21, SDK 35, `zipalign` e `apksigner`. Somente a etapa de assinatura recebe a chave e a senha. O arquivo temporário da chave é removido ao terminar.
+5. O último job confere nomes, quantidade e tamanho dos seis pacotes e calcula `SHA256SUMS.txt`. Só ele tem permissão de escrita. O GitHub CLI cria a release com os anexos e as notas usando o token temporário do Actions. Não é necessário token pessoal. Os artefatos internos do build expiram em três dias. A distribuição pública usa os anexos da release.
+6. Se um segredo faltar ou a assinatura falhar, o workflow para sem substituir a chave por uma de debug. Corrija os secrets e use **Re-run failed jobs**. Se uma publicação for interrompida durante o envio dos anexos, confira os rascunhos existentes antes de tentar novamente. Para corrigir código já distribuído, publique uma nova versão.
+
+Os workflows manuais de debug servem para desenvolvimento. O comando local `npm run android:apk:release` gera o APK de produção ainda sem assinatura. A assinatura automática ocorre no workflow de release.
+
+## Licença e contribuições
+
+Mantemos a [MIT](LICENSE), já adotada pelo projeto. Ela permite uso, modificação e redistribuição, inclusive comercial, preservando os avisos de autoria e licença. A [GPLv3](https://choosealicense.com/licenses/gpl-3.0/) também permite uso comercial e exige, na distribuição de versões derivadas cobertas, disponibilizar o código correspondente sob a mesma licença. A MIT simplifica a reutilização por outros projetos. O Rottontina é gratuito e sem fins lucrativos por escolha dos mantenedores.
+
+Leia o [guia de contribuição](CONTRIBUTING.md) ou [abra uma issue](https://github.com/ottonluis15/rottontina/issues/new/choose).
 
 ## Documentação viva
 

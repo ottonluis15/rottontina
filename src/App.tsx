@@ -4,6 +4,7 @@ import { useExchangeLifecycle } from './services/exchange';
 import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './store/AppContext';
 import { FocusProvider } from './store/FocusContext';
+import { ReleaseProvider } from './components/ReleaseNotice';
 import { Layout } from './components/Layout';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { ToastStack } from './components/ToastStack';
@@ -137,15 +138,17 @@ const AppRouter: React.FC = () => {
   };
 
   return (
-    <Layout>
-      <Suspense fallback={<PageLoadingFallback />}>
-        <React.Fragment key={`${dataRevision}-${searchNavigation}`}>{renderPage()}</React.Fragment>
-      </Suspense>
-      <FocusFloatingOverlays />
-      <ChaosWebViewModal />
-      <ConfirmDialog />
-      <ToastStack />
-    </Layout>
+    <ReleaseProvider>
+      <Layout>
+        <Suspense fallback={<PageLoadingFallback />}>
+          <React.Fragment key={`${dataRevision}-${searchNavigation}`}>{renderPage()}</React.Fragment>
+        </Suspense>
+        <FocusFloatingOverlays />
+        <ChaosWebViewModal />
+        <ConfirmDialog />
+        <ToastStack />
+      </Layout>
+    </ReleaseProvider>
   );
 };
 

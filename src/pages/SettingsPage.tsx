@@ -1,4 +1,5 @@
 import { ShortcutSettings } from '../components/shortcuts/AppShortcuts';
+import { ReleaseSettings } from '../components/ReleaseNotice';
 import { TraySettings } from '../components/TraySettings';
 import { SyncPanel } from '../components/SyncPanel';
 import { ExchangePanel } from '../components/finance/ExchangePanel';
@@ -168,6 +169,7 @@ export const SettingsPage: React.FC = () => {
         </div>
       </section>
 
+      <ReleaseSettings />
       <TraySettings />
       <SyncPanel />
       <ExchangePanel settings />

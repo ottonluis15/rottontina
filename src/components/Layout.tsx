@@ -26,6 +26,7 @@ import { ROUTES } from '../config/routes';
 import { listHobbies } from '../services/hobbiesService';
 import { listActiveTrashItems } from '../services/trashService';
 import { useApp } from '../store/AppContext';
+import { ReleaseNotice } from './ReleaseNotice';
 import { GlobalSearch } from './GlobalSearch';
 import { FocusTopbarButton } from './focus/FocusWidget';
 import type { HobbyEntity, RouteKey } from '../types';
@@ -279,6 +280,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             </button>
           </div>
         </header>
+        <ReleaseNotice />
 
         <main id="main-content" ref={mainRef} className="main-content" tabIndex={-1}>
           {children}

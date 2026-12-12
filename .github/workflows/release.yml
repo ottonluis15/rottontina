@@ -1,0 +1,141 @@
+name: Publicar Rottontina
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Conferir tag, versões e notas
+        run: node scripts/release.mjs "$GITHUB_REF_NAME"
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: npm test
+
+  desktop:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+            command: npm run dist:win
+          - os: ubuntu-24.04
+            platform: linux
+            command: npm run dist:linux -- --x64
+          - os: macos-latest
+            platform: macos
+            command: npm run dist:mac -- --x64 --arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Empacotar desktop
+        run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pacote-${{ matrix.platform }}
+          path: |
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+            release/*.dmg
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+  android:
+    needs: validate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Preparar SDK 35
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: npm run android:sync
+      - name: Gerar APK de produção
+        run: bash android/gradlew -p android :app:assembleRelease --no-daemon
+      - name: Assinar e validar APK com a chave permanente do projeto
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash scripts/sign-android.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: pacote-android
+          path: release/*.apk
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: [desktop, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: pacote-*
+          merge-multiple: true
+          path: packages
+      - name: Conferir os seis pacotes e extrair as notas
+        run: |
+          node scripts/release.mjs "$GITHUB_REF_NAME" "$RUNNER_TEMP/notas.md" packages
+          (cd packages && sha256sum * > "$RUNNER_TEMP/SHA256SUMS.txt")
+      - name: Publicar no GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" packages/* "$RUNNER_TEMP/SHA256SUMS.txt" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Rottontina $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notas.md"

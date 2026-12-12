@@ -26,6 +26,19 @@ desktop.ini
 *.sln
 *.sw?
 
+# Chaves de assinatura e credenciais locais
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.b64
+*.base64
+key.properties
+keystore.properties
+signing.properties
+
 # Arquivos locais de ambiente
 .env
 .env.local

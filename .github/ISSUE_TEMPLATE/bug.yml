@@ -1,0 +1,35 @@
+name: Relatar problema
+description: Algo falhou ou apareceu de forma inesperada.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Use dados fictícios. Não envie backups, chaves, senhas ou dados do Diário.
+  - type: input
+    id: version
+    attributes:
+      label: Versão do Rottontina
+      description: Consulte Configurações → Sobre o aplicativo.
+      placeholder: v1.19.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Sistema, versão e tipo de instalação
+      placeholder: Windows 11 com instalador .exe, Android 14 com APK ou PWA no Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      description: Informe em qual tela começou e se estava sem internet.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true

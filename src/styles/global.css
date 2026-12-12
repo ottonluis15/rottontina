@@ -250,6 +250,23 @@ input:focus-visible {
 
 /* ---------- Área Principal ---------- */
 
+.release-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  background: var(--bg-active);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px 12px;
+  font-size: .85rem;
+}
+
+.release-notice a {
+  color: var(--text-base);
+  text-decoration: none;
+}
+
 .main-area {
   flex: 1;
   display: flex;

@@ -145,11 +145,19 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [ ] Validar APK e widget em aparelho físico, incluindo economia de bateria e diferentes launchers.
 - [ ] Conferir o menu no Linux e no macOS.
 
-## Melhorias futuras sugeridas (pós-`v1.18.0`)
+## Etapa 19 (`v1.19.0`) — Distribuição pelo GitHub Releases
+
+- [x] Workflow por tag, notas do CHANGELOG, seis pacotes e hashes SHA-256.
+- [x] Assinatura gratuita do APK com chave permanente e distribuição desktop sem certificado de desenvolvedor.
+- [x] Aviso opcional de versão sem instalação automática e testes de rede e versões.
+- [x] Guia de instalação e publicação, licença MIT, contribuições e formulários de issues.
+- [ ] Configurar os dois secrets no GitHub e validar a primeira publicação nos quatro sistemas.
+
+## Melhorias futuras sugeridas (pós-`v1.19.0`)
 
 - [x] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.
 - [x] **Widgets para tela inicial do Android e ícone na bandeja (Tray) no Desktop:** visualizar rapidamente a atividade atual da Rotina, marcar hábitos do dia e controlar o Pomodoro sem abrir a janela principal.
 - [x] **Estatísticas anuais ("Retrospectiva do Ano"):** consolidado automático combinando média de Humor/Energia do Diário, taxa de conclusão de Hábitos, progresso dos Objetivos do ano e evolução do Cofrinho.
 - [x] **Testes automatizados (unitários + E2E):** cobertura com Vitest para os serviços críticos (`chaosControlParser`, `backupService`, `securityService`, `trashService`, `habitUtils`) e Playwright para fluxos principais.
-- [ ] **Assinatura de release (Android Keystore + Code Signing Desktop) e atualizações automáticas:** configurar assinatura de APK release (`.aab`/`.apk`) e assinatura digital no Windows/macOS para eliminar alertas do SmartScreen/Gatekeeper.
+- [ ] Validar a atualização de um APK de produção para o seguinte preservando os dados locais.

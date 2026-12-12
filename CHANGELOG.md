@@ -5,6 +5,25 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.19.0] - 2026-12-11
+
+### Adicionado
+
+- Publicação automática por tag no GitHub Releases com instalador Windows, AppImage e DEB Linux, DMGs Intel e Apple Silicon e APK de produção. Notas extraídas desta seção e lista de hashes SHA-256.
+- Assinatura gratuita do APK com keystore própria fornecida pelos secrets do GitHub Actions e verificação antes do envio.
+- Aviso dispensável de nova versão, link para a release oficial e opção de desativar as consultas nas Configurações.
+- Guia de instalação, instruções de contribuição e modelos para relatar problemas e sugerir melhorias.
+
+### Alterado
+
+- Versão atualizada em todas as plataformas e código interno do Android incrementado para 19.
+- Os pacotes de distribuição usam nomes versionados por arquitetura. Os fluxos manuais de debug continuam disponíveis para testes.
+
+### Corrigido
+
+- Preenchidos os metadados de mantenedor e página do projeto necessários para gerar o pacote DEB.
+- A publicação falha antes de criar a release se faltar uma plataforma, se a tag divergir da versão ou se as notas estiverem ausentes ou duplicadas.
+
 ## [1.18.0] - 2026-12-11
 
 ### Adicionado
