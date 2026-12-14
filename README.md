@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.20.0`
+**Versão atual:** `v1.21.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor próprio.
 
@@ -56,7 +56,14 @@ O app faz um GET público a [releases/latest](https://api.github.com/repos/otton
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.20.0`)
+## Tudo o que existe no aplicativo (`v1.21.0`)
+
+### Diário & Autoconhecimento (Etapa 21)
+
+- **Tags e filtros por humor/energia:** marque páginas do Diário com `#tags`, filtre por Humor (1–5), Energia (1–5) ou tag e encontre rapidamente qualquer registro.
+- **"Neste dia há X ano(s)":** exibe automaticamente no topo do Diário memórias escritas nessa mesma data em anos anteriores.
+- **Modo Leitura / Livro:** alterne entre Editor e Modo Livro para reler um mês, um ano ou todas as páginas filtradas em leitura contínua sem caixas de edição.
+- **Check-in opcional de Sono e Água:** registre horas dormidas e litros de água no topo do dia e acompanhe as médias e a curva de Sono nos gráficos da Reflexão mensal, VIDA EM RESUMO, Retrospectiva anual e exportações MD/PDF.
 
 ### Meu Dia, Inbox, Estatísticas do Pomodoro, Desfazer e Modo Privacidade
 

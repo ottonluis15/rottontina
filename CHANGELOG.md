@@ -5,6 +5,25 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.21.0] - 2026-12-14
+
+### Adicionado
+
+- **Tags livres e filtros avançados no Diário (`DiaryPage` + `diaryUtils.ts`):** adição/remoção de tags por página (com sugestões das tags já usadas), busca por texto ou `#tag` e filtros combináveis por **Humor (1–5)**, **Energia (1–5)** e **Tag** na barra lateral.
+- **Memórias "Neste dia há X ano(s)":** cartão discreto no topo do Diário exibindo páginas registradas na mesma data em anos anteriores, com prévia do texto, humor e atalho **Abrir página**.
+- **Modo Leitura / Livro do Diário (`DiaryBookView`):** alternância **Editor ↔ Modo Livro** para reler meses, anos ou todas as páginas filtradas em formato contínuo de capítulos, com ordem cronológica configurável, imagens sob demanda e botão rápido para editar qualquer página.
+- **Check-in opcional de Sono (h) e Água (L) no Diário:** campos opcionais na barra de vitais do dia (com botão rápido `+0,5L`), integrados automaticamente às médias e à curva opcional de Sono no gráfico `MoodEnergyChart` (**Reflexão mensal** e **VIDA EM RESUMO**), às notas da **Retrospectiva anual** e às exportações em Markdown/PDF.
+- **Testes unitários da Etapa 21** (`tests/unit/stage21.test.ts`) validando normalização/agregação de tags, filtros por humor/energia, detecção de memórias *"Neste dia"* e médias de Sono/Água na Retrospectiva.
+
+### Alterado
+
+- Versão atualizada para `1.21.0` em `package.json`, `package-lock.json`, `android/app/build.gradle` (`versionCode 21`), `public/sw.js` e `src/config/appInfo.ts`.
+- `DiaryEntryEntity` estendido com campos opcionais `tags`, `sleepHours` e `waterLiters` (retrocompatível com páginas antigas).
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.20.0] - 2026-12-14
 
 ### Adicionado

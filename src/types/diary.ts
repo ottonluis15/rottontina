@@ -33,6 +33,12 @@ export interface DiaryEntryEntity extends EntityBase {
   coverImageId: string | null;
   mood: Rating1To5 | null;
   energy: Rating1To5 | null;
+  /** Tags livres da página (Etapa 21 - v1.21.0) */
+  tags?: string[];
+  /** Check-in opcional de horas dormidas (0..24) */
+  sleepHours?: number | null;
+  /** Check-in opcional de água ingerida em litros (0..15) */
+  waterLiters?: number | null;
   blocks: ContentBlock[];
 }
 

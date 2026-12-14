@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { Smile, Zap } from 'lucide-react';
+import { Droplets, Moon, Smile, Zap } from 'lucide-react';
 import type { DiaryEntryEntity } from '../../types';
+import { formatSleepHours, formatWaterLiters } from '../../utils/diaryUtils';
 
 interface MoodEnergyChartProps {
   entries: DiaryEntryEntity[];
@@ -8,18 +9,30 @@ interface MoodEnergyChartProps {
   emptyMessage?: string;
 }
 
+/** Normaliza horas de sono (4h..10h) na escala visual 1..5 para cruzar com Humor e Energia */
+function sleepHoursToScale(hours: number): number {
+  const scaled = 1 + ((hours - 4) / 6) * 4;
+  return Math.max(1, Math.min(5, scaled));
+}
+
 /**
- * Gráfico SVG leve e reutilizável de Humor (1–5) e Energia (1–5) alimentado pelo Diário.
- * Utilizado em Reflexão mensal e em VIDA EM RESUMO.
+ * Gráfico SVG leve e reutilizável de Humor (1–5), Energia (1–5) e Sono/Água opcionais
+ * alimentado pelo Diário. Utilizado em Reflexão mensal e em VIDA EM RESUMO.
  */
 export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
   entries,
   title = 'Humor e Energia',
-  emptyMessage = 'Registre humor e energia nas páginas do Diário para visualizar o gráfico automaticamente.',
+  emptyMessage = 'Registre humor, energia ou sono nas páginas do Diário para visualizar o gráfico automaticamente.',
 }) => {
   const points = useMemo(() => {
     return entries
-      .filter((e) => e.mood !== null || e.energy !== null)
+      .filter(
+        (e) =>
+          e.mood !== null ||
+          e.energy !== null ||
+          (e.sleepHours !== null && e.sleepHours !== undefined) ||
+          (e.waterLiters !== null && e.waterLiters !== undefined)
+      )
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((e) => {
         const [, m, d] = e.date.split('-');
@@ -28,6 +41,14 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
           label: m && d ? `${d}/${m}` : e.date,
           mood: e.mood,
           energy: e.energy,
+          sleepHours:
+            typeof e.sleepHours === 'number' && Number.isFinite(e.sleepHours)
+              ? e.sleepHours
+              : null,
+          waterLiters:
+            typeof e.waterLiters === 'number' && Number.isFinite(e.waterLiters)
+              ? e.waterLiters
+              : null,
         };
       });
   }, [entries]);
@@ -37,13 +58,28 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
     const energyVals = points
       .map((p) => p.energy)
       .filter((v): v is 1 | 2 | 3 | 4 | 5 => v !== null);
+    const sleepVals = points
+      .map((p) => p.sleepHours)
+      .filter((v): v is number => v !== null);
+    const waterVals = points
+      .map((p) => p.waterLiters)
+      .filter((v): v is number => v !== null);
 
-    const avg = (arr: number[]) =>
-      arr.length > 0 ? (arr.reduce((s, n) => s + n, 0) / arr.length).toFixed(1).replace('.', ',') : '—';
+    const avgStr = (arr: number[]) =>
+      arr.length > 0
+        ? (arr.reduce((s, n) => s + n, 0) / arr.length).toFixed(1).replace('.', ',')
+        : '—';
+
+    const avgNum = (arr: number[]) =>
+      arr.length > 0 ? arr.reduce((s, n) => s + n, 0) / arr.length : null;
 
     return {
-      mood: avg(moodVals),
-      energy: avg(energyVals),
+      mood: avgStr(moodVals),
+      energy: avgStr(energyVals),
+      sleepAvg: avgNum(sleepVals),
+      waterAvg: avgNum(waterVals),
+      hasSleep: sleepVals.length > 0,
+      hasWater: waterVals.length > 0,
       daysCount: points.length,
     };
   }, [points]);
@@ -65,13 +101,18 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
 
   const yForValue = (val: number) => padT + ((5 - val) / 4) * innerH;
 
-  const buildPath = (key: 'mood' | 'energy') => {
+  const buildPath = (key: 'mood' | 'energy' | 'sleep') => {
     let d = '';
     points.forEach((p, idx) => {
-      const val = p[key];
-      if (val === null) return;
+      const rawVal =
+        key === 'sleep'
+          ? p.sleepHours !== null
+            ? sleepHoursToScale(p.sleepHours)
+            : null
+          : p[key];
+      if (rawVal === null) return;
       const x = xForIndex(idx).toFixed(1);
-      const y = yForValue(val).toFixed(1);
+      const y = yForValue(rawVal).toFixed(1);
       d += d === '' ? `M ${x} ${y}` : ` L ${x} ${y}`;
     });
     return d;
@@ -88,15 +129,27 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
           </div>
         </div>
 
-        <div className="flex-row flex-wrap" style={{ gap: 10 }}>
+        <div className="flex-row flex-wrap" style={{ gap: 8 }}>
           <span className="streak-pill">
             <Smile size={13} style={{ color: 'var(--accent)' }} />
-            Humor médio: <strong>{averages.mood}</strong>/5
+            Humor: <strong>{averages.mood}</strong>/5
           </span>
           <span className="streak-pill">
             <Zap size={13} style={{ color: '#f59e0b' }} />
-            Energia média: <strong>{averages.energy}</strong>/5
+            Energia: <strong>{averages.energy}</strong>/5
           </span>
+          {averages.hasSleep && (
+            <span className="streak-pill">
+              <Moon size={13} style={{ color: '#60a5fa' }} />
+              Sono: <strong>{formatSleepHours(averages.sleepAvg)}</strong>
+            </span>
+          )}
+          {averages.hasWater && (
+            <span className="streak-pill">
+              <Droplets size={13} style={{ color: '#06b6d4' }} />
+              Água: <strong>{formatWaterLiters(averages.waterAvg)}</strong>
+            </span>
+          )}
         </div>
       </div>
 
@@ -161,6 +214,19 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
               strokeDasharray="5 3"
             />
 
+            {/* Linha opcional de Sono (normalizada 4h..10h → 1..5) */}
+            {averages.hasSleep && (
+              <path
+                d={buildPath('sleep')}
+                fill="none"
+                stroke="#60a5fa"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="2 3"
+              />
+            )}
+
             {/* Pontos e datas */}
             {points.map((p, idx) => {
               const x = xForIndex(idx);
@@ -181,6 +247,16 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
                       <title>{`${p.label} — Energia: ${p.energy}/5`}</title>
                     </circle>
                   )}
+                  {p.sleepHours !== null && (
+                    <circle
+                      cx={x}
+                      cy={yForValue(sleepHoursToScale(p.sleepHours))}
+                      r="3.5"
+                      fill="#60a5fa"
+                    >
+                      <title>{`${p.label} — Sono: ${formatSleepHours(p.sleepHours)}`}</title>
+                    </circle>
+                  )}
                   {showLabel && (
                     <text
                       x={x}
@@ -197,7 +273,7 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
             })}
           </svg>
 
-          <div className="flex-row muted" style={{ fontSize: '0.76rem', gap: 14 }}>
+          <div className="flex-row flex-wrap muted" style={{ fontSize: '0.76rem', gap: 14 }}>
             <span className="flex-row" style={{ gap: 5 }}>
               <span
                 style={{
@@ -222,6 +298,20 @@ export const MoodEnergyChart: React.FC<MoodEnergyChartProps> = ({
               />
               Energia
             </span>
+            {averages.hasSleep && (
+              <span className="flex-row" style={{ gap: 5 }}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 3,
+                    background: '#60a5fa',
+                    display: 'inline-block',
+                    borderRadius: 2,
+                  }}
+                />
+                Sono (4h–10h)
+              </span>
+            )}
           </div>
         </div>
       )}

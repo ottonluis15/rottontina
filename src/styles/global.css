@@ -3127,6 +3127,201 @@ textarea:focus-visible,
   border-top: 1px solid var(--border-subtle);
 }
 
+/* ---------- Etapa 21: Diário (Tags, Filtros, Neste dia, Sono/Água e Modo Livro) ---------- */
+
+.diary-onthisday-card {
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border-subtle));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-surface));
+}
+
+.diary-onthisday-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.diary-onthisday-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 56%, var(--bg-surface));
+}
+
+.diary-filters-box {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 55%, var(--bg-surface));
+}
+
+.diary-tags-bar {
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.diary-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text-base);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.diary-tag-remove {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.72;
+}
+
+.diary-tag-remove:hover {
+  opacity: 1;
+}
+
+.diary-tag-mini {
+  font-size: 0.69rem;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text-muted);
+}
+
+/* Modo Leitura / Livro */
+.diary-book-container {
+  max-width: 780px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.diary-book-chapter {
+  padding: 28px 32px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.diary-book-chapter-header {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.diary-book-date {
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.diary-book-title {
+  margin: 8px 0 0;
+  font-size: 1.55rem;
+  line-height: 1.25;
+}
+
+.diary-book-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  background: color-mix(in srgb, var(--bg-base) 58%, var(--bg-surface));
+  border: 1px solid var(--border-subtle);
+}
+
+.diary-book-cover {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  display: block;
+}
+
+.diary-book-body {
+  font-size: 1.02rem;
+  line-height: 1.78;
+}
+
+.diary-book-paragraph {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+}
+
+.diary-book-h1 {
+  font-size: 1.32rem;
+  margin: 18px 0 8px;
+}
+
+.diary-book-h2 {
+  font-size: 1.15rem;
+  margin: 16px 0 6px;
+}
+
+.diary-book-h3 {
+  font-size: 1.02rem;
+  margin: 12px 0 6px;
+}
+
+.diary-book-quote {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-base));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.diary-book-bullet,
+.diary-book-todo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.diary-book-todo.is-done {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.diary-book-divider {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 16px 0;
+}
+
+.diary-book-figure {
+  margin: 14px 0;
+}
+
+.diary-book-image {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .diary-book-chapter {
+    padding: 20px 16px;
+  }
+}
+
 /* ---------- Responsividade Mobile ---------- */
 
 .mobile-bottom-nav,

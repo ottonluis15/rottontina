@@ -162,12 +162,19 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] **Modo Privacidade (👁️)** na barra superior ocultando valores em `R$` em todo o app.
 - [x] Testes unitários em `tests/unit/stage20.test.ts`.
 
+## Etapa 21 (`v1.21.0`) — Diário & Autoconhecimento ✅
+
+- [x] **Tags livres e filtros por Humor (1–5), Energia (1–5) e Tag** na barra lateral do Diário.
+- [x] **Memórias "Neste dia há X ano(s)"** no topo do Diário com prévia e abertura direta da página.
+- [x] **Modo Leitura / Livro (`DiaryBookView`)** por mês, ano ou filtro ativo, com ordem cronológica configurável.
+- [x] **Check-in opcional de Sono (h) e Água (L)** integrado ao `MoodEnergyChart` (Reflexão mensal e VIDA EM RESUMO), à Retrospectiva anual e às exportações em Markdown/PDF.
+- [x] Testes unitários em `tests/unit/stage21.test.ts`.
+
 ## Próximas etapas planejadas
 
-- [ ] **Etapa 21 (`v1.21.0`) — Diário & Autoconhecimento:** tags e filtro por humor/energia no Diário, *"Neste dia há 1 ano"*, Modo Leitura/Livro e check-in opcional de Sono/Água integrado aos gráficos.
 - [ ] **Etapa 22 (`v1.22.0`) — Hobbies, Finanças & Interoperabilidade:** campos `rating` (⭐) e `progress` nas tabelas genéricas, Importar/Exportar CSV, preço estimado + envio para Despesa na Lista de compras, múltiplas metas no Cofrinho, templates de semana e exportação `.ics`.
 
-## Melhorias futuras sugeridas (pós-`v1.20.0`)
+## Melhorias futuras sugeridas (pós-`v1.21.0`)
 
 - [x] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.

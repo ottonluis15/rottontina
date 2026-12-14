@@ -58,8 +58,14 @@ export function buildAnnualReport(year:number,today:string,data:Awaited<ReturnTy
   const days=new Set(written.map(d=>d.date)).size;
   sections.push({title:'Diário',notes:locked?['Desbloqueie o Diário para incluir estes indicadores.']:
     [days+(days===1?' dia escrito de ':' dias escritos de ')+daysBetween(start,year+'-12-31')+' dias no ano.',pages.length+' páginas registradas no período.'],columns:[],rows:[]});
+  const sleepMean = mean(pages.map(d=>d.sleepHours ?? null));
+  const waterMean = mean(pages.map(d=>d.waterLiters ?? null));
+  const healthSummary = sleepMean !== null || waterMean !== null
+    ? ['Sono médio: ' + (sleepMean !== null ? decimal(sleepMean) + 'h' : '—') + ' · Água média: ' + (waterMean !== null ? decimal(waterMean) + 'L' : '—')]
+    : [];
   sections.push({title:'Humor e energia',notes:locked?['Diário bloqueado.']:[
     'Média anual de humor: '+decimal(mean(pages.map(d=>d.mood)))+' · Energia: '+decimal(mean(pages.map(d=>d.energy))),
+    ...healthSummary,
     'Escala de 1 a 5. Meses sem avaliação aparecem com travessão.'],
     columns:locked?[]:['Mês','Humor','Energia'],rows:locked?[]:ratings.map(r=>[r.month,decimal(r.mood),decimal(r.energy)])});
 

@@ -483,6 +483,15 @@ export async function exportDiaryDocument(
       const badges: string[] = [];
       if (entry.mood !== null) badges.push(`Humor: ${entry.mood}/5`);
       if (entry.energy !== null) badges.push(`Energia: ${entry.energy}/5`);
+      if (entry.sleepHours !== null && entry.sleepHours !== undefined) {
+        badges.push(`Sono: ${String(entry.sleepHours).replace('.', ',')}h`);
+      }
+      if (entry.waterLiters !== null && entry.waterLiters !== undefined) {
+        badges.push(`Água: ${entry.waterLiters.toFixed(1).replace('.', ',')}L`);
+      }
+      if (entry.tags && entry.tags.length > 0) {
+        badges.push(entry.tags.map((t) => `#${t}`).join(' '));
+      }
       if (badges.length > 0) lines.push(`_${badges.join(' • ')}_`);
       lines.push('');
 
@@ -504,6 +513,19 @@ export async function exportDiaryDocument(
     const badges: string[] = [];
     if (entry.mood !== null) badges.push(`<span class="pill">Humor: ${entry.mood}/5</span>`);
     if (entry.energy !== null) badges.push(`<span class="pill">Energia: ${entry.energy}/5</span>`);
+    if (entry.sleepHours !== null && entry.sleepHours !== undefined) {
+      badges.push(`<span class="pill">Sono: ${String(entry.sleepHours).replace('.', ',')}h</span>`);
+    }
+    if (entry.waterLiters !== null && entry.waterLiters !== undefined) {
+      badges.push(
+        `<span class="pill">Água: ${entry.waterLiters.toFixed(1).replace('.', ',')}L</span>`
+      );
+    }
+    if (entry.tags && entry.tags.length > 0) {
+      badges.push(
+        ...entry.tags.map((t) => `<span class="pill">#${escapeHtml(t)}</span>`)
+      );
+    }
     const blocksHtml = (await Promise.all(entry.blocks.map((b) => blockToHtml(b)))).join('');
     entriesHtmlParts.push(
       `<article class="diary-entry"><h2>${formatDateBr(entry.date)}${title}</h2>${
