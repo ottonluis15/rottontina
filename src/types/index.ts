@@ -82,6 +82,8 @@ export interface ToastMessage {
   id: string;
   text: string;
   tone: 'info' | 'success' | 'warning' | 'danger';
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 declare global {
@@ -119,3 +121,5 @@ export * from './hobbies';
 export * from './finance';
 export * from './chaosControl';
 export * from './system';
+export * from './quickNotes';
+export * from './focusStats';

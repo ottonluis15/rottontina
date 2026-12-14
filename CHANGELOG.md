@@ -5,6 +5,26 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.20.0] - 2026-12-14
+
+### Adicionado
+
+- **Painel "Meu Dia" na Página Inicial (`MyDayCard`):** agenda unificada de hoje reunindo o bloco atual e o próximo da Rotina diária (com atalho **Focar**), tarefas de hoje do Planejamento semanal (com checkbox e adição rápida), marcação de hábitos de hoje em 1 clique, compromissos de hoje em *"O que vem por aí"*, minutos focados hoje, contador da Inbox e status do Diário.
+- **Inbox / Notas Rápidas (`Ctrl+N` / `⌘N` + botão Inbox na barra superior):** captura instantânea de ideias em `quick_notes` com fixação no topo, exclusão via Lixeira (`deleteItem`) e conversão em 1 clique para **Tarefa hoje (Planejamento semanal)**, **O que vem por aí**, **Lista de compras** ou **Diário de hoje**.
+- **Estatísticas do Modo Foco / Pomodoro (`focus_sessions` + aba Estatísticas no `FocusWidget`):** registro automático de cada ciclo de foco concluído, meta diária configurável em minutos com barra de progresso, gráfico dos últimos 7 dias e distribuição por vínculo (Rotina, Semanal e Livre).
+- **Botão "Desfazer" no toast e atalho `Ctrl+Z` / `⌘Z`:** após mover qualquer item para a Lixeira via `deleteItem`, o aviso oferece restauração imediata em 1 clique (ou via `Ctrl+Z` fora de campos de texto).
+- **Modo Privacidade ("Esconder valores" 👁️):** botão persistido na barra superior que oculta todos os valores em `R$` (`R$ •••••`) na Página Inicial, Finanças, Gestor, VIDA EM RESUMO e Retrospectiva anual.
+- **Testes unitários da Etapa 20** (`tests/unit/stage20.test.ts`) cobrindo Modo Privacidade, estatísticas do Pomodoro, conversões da Inbox e restauração de exclusão.
+
+### Alterado
+
+- Versão atualizada para `1.20.0` em `package.json`, `package-lock.json`, `android/app/build.gradle` (`versionCode 20`), `public/sw.js` e `src/config/appInfo.ts`.
+- `deleteItem` passa a retornar também o `trashRecord` criado para habilitar o **Desfazer** imediato no `AppContext`.
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.19.0] - 2026-12-11
 
 ### Adicionado

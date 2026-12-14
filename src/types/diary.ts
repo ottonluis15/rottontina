@@ -49,4 +49,5 @@ export interface FocusConfig {
   focusMinutes: number;
   breakMinutes: number;
   soundEnabled: boolean;
+  dailyGoalMinutes?: number;
 }

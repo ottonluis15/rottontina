@@ -6,6 +6,8 @@ import {
   CheckSquare,
   Clock,
   Compass,
+  Eye,
+  EyeOff,
   Home,
   Hourglass,
   Landmark,
@@ -17,6 +19,7 @@ import {
   Settings,
   ShoppingCart,
   Sparkles,
+  StickyNote,
   Target,
   Trash2,
   X,
@@ -73,6 +76,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     isDiaryLocked,
     securityConfig,
     lockNow,
+    hideValues,
+    toggleHideValues,
+    quickNotesOpen,
+    toggleQuickNotes,
   } = useApp();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -253,6 +260,30 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           <div className="topbar-actions">
             <GlobalSearch key={String(isDiaryLocked)} diaryLocked={isDiaryLocked} />
+            <button
+              type="button"
+              className={`btn btn-ghost btn-sm ${quickNotesOpen ? 'is-active-tool' : ''}`}
+              onClick={toggleQuickNotes}
+              title="Inbox / Notas rápidas (Ctrl+N)"
+              aria-label="Abrir notas rápidas"
+            >
+              <StickyNote size={15} />
+              <span className="hide-xs">Inbox</span>
+            </button>
+            <button
+              type="button"
+              className={`btn btn-ghost btn-icon ${hideValues ? 'is-active-tool' : ''}`}
+              onClick={toggleHideValues}
+              title={
+                hideValues
+                  ? 'Mostrar valores financeiros (Modo Privacidade ativo)'
+                  : 'Esconder valores financeiros (Modo Privacidade)'
+              }
+              aria-label={hideValues ? 'Mostrar valores financeiros' : 'Esconder valores financeiros'}
+              aria-pressed={hideValues}
+            >
+              {hideValues ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
             <FocusTopbarButton />
             {securityConfig.scope !== 'off' && securityConfig.pinHash && (
               <button

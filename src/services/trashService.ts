@@ -32,6 +32,8 @@ export const COLLECTION_LABELS: Record<string, string> = {
   time_capsules: 'Cápsula do tempo',
   hobbies: 'Hobby',
   app_shortcuts: 'Atalho de aplicativo',
+  quick_notes: 'Nota rápida (Inbox)',
+  focus_sessions: 'Sessão de foco (Pomodoro)',
   shopping_items: 'Lista de compras',
   finance_entries: 'Calculadora mensal',
   chaos_snapshots: 'Resumo Chaos Control',

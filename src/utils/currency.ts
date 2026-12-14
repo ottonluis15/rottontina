@@ -1,6 +1,23 @@
-// Utilitários de moeda brasileira (R$ pt-BR)
+// Utilitários de moeda brasileira (R$ pt-BR) com suporte ao Modo Privacidade (Etapa 20 - v1.20.0)
 
-export function formatCurrencyBRL(value: number): string {
+let currencyPrivacyMode = false;
+
+/** Ativa ou desativa a ocultação visual de valores monetários em todo o aplicativo */
+export function setCurrencyPrivacyMode(hidden: boolean): void {
+  currencyPrivacyMode = Boolean(hidden);
+}
+
+export function isCurrencyPrivacyMode(): boolean {
+  return currencyPrivacyMode;
+}
+
+export function formatCurrencyBRL(
+  value: number,
+  options?: { ignorePrivacy?: boolean }
+): string {
+  if (currencyPrivacyMode && !options?.ignorePrivacy) {
+    return 'R$ •••••';
+  }
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -8,7 +25,13 @@ export function formatCurrencyBRL(value: number): string {
 }
 
 /** Formatação compacta para eixos de gráfico (ex.: R$ 2,5 mil) */
-export function formatCompactBRL(value: number): string {
+export function formatCompactBRL(
+  value: number,
+  options?: { ignorePrivacy?: boolean }
+): string {
+  if (currencyPrivacyMode && !options?.ignorePrivacy) {
+    return 'R$ •••';
+  }
   if (!Number.isFinite(value) || value === 0) return 'R$ 0';
   if (Math.abs(value) >= 1000) {
     const k = value / 1000;

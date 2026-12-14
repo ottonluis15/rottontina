@@ -9,6 +9,7 @@ import { Layout } from './components/Layout';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { ToastStack } from './components/ToastStack';
 import { FocusFloatingOverlays } from './components/focus/FocusWidget';
+import { QuickNotesDrawer } from './components/quick-notes/QuickNotesDrawer';
 import { ChaosWebViewModal } from './components/finance/ChaosWebViewModal';
 import { LockScreen } from './components/security/LockScreen';
 import { HomePage } from './pages/HomePage';
@@ -144,6 +145,7 @@ const AppRouter: React.FC = () => {
           <React.Fragment key={`${dataRevision}-${searchNavigation}`}>{renderPage()}</React.Fragment>
         </Suspense>
         <FocusFloatingOverlays />
+        <QuickNotesDrawer />
         <ChaosWebViewModal />
         <ConfirmDialog />
         <ToastStack />

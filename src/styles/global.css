@@ -2896,6 +2896,237 @@ textarea:focus-visible,
   border-left: 4px solid var(--accent);
 }
 
+.toast-action-btn {
+  padding: 4px 9px !important;
+  font-size: 0.78rem !important;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+  color: var(--text-base);
+}
+
+.toast-action-btn:hover {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* ---------- Etapa 20: Meu Dia, Inbox, Estatísticas Pomodoro e Privacidade ---------- */
+
+.is-active-tool {
+  color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 16%, transparent) !important;
+}
+
+.my-day-card {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border-subtle));
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg-surface));
+}
+
+.my-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.my-day-pane {
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 54%, var(--bg-surface));
+}
+
+.my-day-pane-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-base);
+}
+
+.my-day-routine-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border-subtle));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+}
+
+.my-day-task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.my-day-task-item.is-done span {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.my-day-habit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-base);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.my-day-habit-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.my-day-habit-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.my-day-upcoming-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+/* Inbox / Notas rápidas */
+.quick-notes-modal {
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-note-textarea {
+  resize: vertical;
+  min-height: 58px;
+  font-family: inherit;
+}
+
+.quick-notes-list {
+  overflow-y: auto;
+  max-height: 46vh;
+  padding-right: 2px;
+}
+
+.quick-note-item {
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 54%, var(--bg-surface));
+}
+
+.quick-note-item.is-pinned {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border-subtle));
+}
+
+.quick-note-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  flex: 1;
+}
+
+.quick-convert-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.quick-convert-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text-base);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-surface));
+}
+
+.quick-convert-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Estatísticas do Pomodoro */
+.focus-stats-goal-box {
+  padding: 10px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 55%, var(--bg-surface));
+}
+
+.focus-stats-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 92px;
+  padding: 8px 6px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 55%, var(--bg-surface));
+}
+
+.focus-stats-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.focus-stats-bar-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.focus-stats-bar-fill {
+  width: 72%;
+  max-width: 18px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--border-subtle);
+  transition: height 0.2s ease;
+}
+
+.focus-stats-bar-fill.has-val {
+  background: var(--accent);
+}
+
+.focus-stats-bar-label {
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}
+
+.focus-stats-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
 /* ---------- Responsividade Mobile ---------- */
 
 .mobile-bottom-nav,

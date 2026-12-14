@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.19.0`
+**Versão atual:** `v1.20.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor próprio.
 
@@ -56,7 +56,15 @@ O app faz um GET público a [releases/latest](https://api.github.com/repos/otton
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.19.0`)
+## Tudo o que existe no aplicativo (`v1.20.0`)
+
+### Meu Dia, Inbox, Estatísticas do Pomodoro, Desfazer e Modo Privacidade
+
+- **Meu Dia (Página Inicial):** painel unificado no topo da Home com a atividade atual e a próxima da Rotina (com atalho **Focar**), tarefas de hoje do Planejamento semanal (com checkbox e adição rápida), marcação de hábitos em 1 clique, compromissos de hoje em *"O que vem por aí"*, minutos focados hoje, contador da Inbox e status do Diário.
+- **Inbox / Notas Rápidas (`Ctrl+N` / `⌘N`):** captura instantânea pela barra superior ou atalho de teclado, com fixação e conversão em 1 clique para **Tarefa de hoje**, **O que vem por aí**, **Lista de compras** ou **Diário de hoje**.
+- **Estatísticas do Pomodoro:** cada ciclo de foco concluído é salvo localmente (`focus_sessions`), alimentando a aba **Estatísticas** do card flutuante com meta diária configurável, barras dos últimos 7 dias e distribuição por vínculo (Rotina, Semanal e Livre).
+- **Desfazer imediato (`Ctrl+Z` / `⌘Z`):** ao excluir qualquer item (movendo para a Lixeira via `deleteItem`), o toast exibe o botão **Desfazer** por 7 segundos (também acionável via `Ctrl+Z` fora de campos de texto).
+- **Modo Privacidade (👁️):** botão persistido na barra superior que mascara todos os valores monetários (`R$ •••••`) na Home, Finanças, Gestor, VIDA EM RESUMO e Retrospectiva anual.
 
 ### Bandeja no desktop e widget Android
 

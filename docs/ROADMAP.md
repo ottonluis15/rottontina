@@ -153,7 +153,21 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] Guia de instalação e publicação, licença MIT, contribuições e formulários de issues.
 - [ ] Configurar os dois secrets no GitHub e validar a primeira publicação nos quatro sistemas.
 
-## Melhorias futuras sugeridas (pós-`v1.19.0`)
+## Etapa 20 (`v1.20.0`) — Produtividade & UX Rápida ✅
+
+- [x] **Modo "Meu Dia"** na Página Inicial reunindo Rotina atual/próxima, tarefas de hoje, hábitos de hoje, compromissos de hoje, foco, Inbox e Diário.
+- [x] **Inbox / Notas Rápidas (`Ctrl+N`)** com captura instantânea, fixação e conversão em 1 clique (Semanal, O que vem por aí, Compras e Diário).
+- [x] **Estatísticas do Modo Foco / Pomodoro** (sessões salvas, meta diária configurável, gráfico dos últimos 7 dias e distribuição por vínculo).
+- [x] **Desfazer no toast (`Ctrl+Z`)** integrado à Lixeira (`deleteItem`) para restauração imediata.
+- [x] **Modo Privacidade (👁️)** na barra superior ocultando valores em `R$` em todo o app.
+- [x] Testes unitários em `tests/unit/stage20.test.ts`.
+
+## Próximas etapas planejadas
+
+- [ ] **Etapa 21 (`v1.21.0`) — Diário & Autoconhecimento:** tags e filtro por humor/energia no Diário, *"Neste dia há 1 ano"*, Modo Leitura/Livro e check-in opcional de Sono/Água integrado aos gráficos.
+- [ ] **Etapa 22 (`v1.22.0`) — Hobbies, Finanças & Interoperabilidade:** campos `rating` (⭐) e `progress` nas tabelas genéricas, Importar/Exportar CSV, preço estimado + envio para Despesa na Lista de compras, múltiplas metas no Cofrinho, templates de semana e exportação `.ics`.
+
+## Melhorias futuras sugeridas (pós-`v1.20.0`)
 
 - [x] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.

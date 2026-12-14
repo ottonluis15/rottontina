@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { APP_NAME, APP_VERSION } from '../config/appInfo';
 import { DataTableWorkspace } from '../components/data-table/DataTableWorkspace';
+import { MyDayCard } from '../components/home/MyDayCard';
 import { HobbiesGridSection } from '../components/hobbies/HobbiesGridSection';
 import { exportFullBackupZip, getBackupReminderStatus } from '../services/backupService';
 import { loadChaosSnapshot } from '../services/chaosControlService';
@@ -116,8 +117,11 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 11</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 20</span>
       </div>
+
+      {/* Painel "Meu Dia" — agenda unificada de hoje */}
+      <MyDayCard upcomingRows={upcomingRows} />
 
       {/* Lembrete discreto após 15 ou 30 dias sem backup */}
       {backupAlert?.overdue && !dismissedBackupAlert && (

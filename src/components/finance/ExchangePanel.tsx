@@ -1,8 +1,10 @@
+import { useApp } from '../../store/AppContext';
 import { bridge, disconnectExchange, pickExchange, refreshExchange, useExchange } from '../../services/exchange';
 import { getTodayIso } from '../../utils/tableUtils';
 import { formatCurrencyBRL } from '../../utils/currency';
 
 export function ExchangePanel({settings=false}:{settings?:boolean}){
+  useApp(); // Garante re-render imediato ao alternar o Modo Privacidade (esconder valores)
   const {folder,peer,readStatus,writeStatus}=useExchange();
   if(!settings && !folder)return null;
   const month=getTodayIso().slice(0,7);

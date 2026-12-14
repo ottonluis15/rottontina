@@ -1,5 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getContrastColor } from '../utils/tableUtils';
+import { setCurrencyPrivacyMode } from '../utils/currency';
 import { DEFAULT_THEME } from '../config/appInfo';
 import { initializeDatabase } from '../db/database';
 import { getSettingValue, setSettingValue } from '../db/repository';
@@ -10,7 +11,7 @@ import {
   syncAndroidScheduledNotifications,
 } from '../services/notificationService';
 import { DEFAULT_SECURITY_CONFIG, loadSecurityConfig } from '../services/securityService';
-import { purgeExpiredTrashItems } from '../services/trashService';
+import { purgeExpiredTrashItems, restoreTrashEntry } from '../services/trashService';
 import type {
   ConfirmOptions,
   DatabaseMeta,
@@ -19,6 +20,7 @@ import type {
   SecurityLockConfig,
   ThemeConfig,
   ToastMessage,
+  TrashRecord,
 } from '../types';
 
 import type { SearchTarget } from '../search/types';
@@ -54,10 +56,19 @@ interface AppContextValue {
   theme: ThemeConfig;
   updateTheme: (patch: Partial<ThemeConfig>) => void;
   resetTheme: () => Promise<void>;
+  hideValues: boolean;
+  toggleHideValues: () => void;
+  quickNotesOpen: boolean;
+  setQuickNotesOpen: (open: boolean) => void;
+  toggleQuickNotes: () => void;
   confirm: (options: ConfirmOptions) => Promise<boolean>;
   confirmState: { options: ConfirmOptions; resolve: (value: boolean) => void } | null;
   toasts: ToastMessage[];
-  toast: (text: string, tone?: ToastMessage['tone']) => void;
+  toast: (
+    text: string,
+    tone?: ToastMessage['tone'],
+    options?: { actionLabel?: string; onAction?: () => void; durationMs?: number }
+  ) => void;
   dismissToast: (id: string) => void;
   removeEntity: <T extends EntityBase>(params: {
     collection: string;
@@ -69,6 +80,7 @@ interface AppContextValue {
 }
 
 const THEME_STORAGE_KEY = 'theme_config';
+const PRIVACY_STORAGE_KEY = 'privacy_hide_values_v1';
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -113,6 +125,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     null
   );
   const [theme, setTheme] = useState<ThemeConfig>(DEFAULT_THEME);
+  const [hideValues, setHideValues] = useState(false);
+  const [quickNotesOpen, setQuickNotesOpen] = useState(false);
+  const lastUndoRef = useRef<{
+    trashId: string;
+    expiresAt: number;
+    runUndo: () => Promise<void>;
+  } | null>(null);
 
   const setRoute = useCallback((next: RouteKey) => {
     setSearchTarget(null);
@@ -198,14 +217,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (async () => {
       try {
         const meta = await initializeDatabase();
-        const [savedTheme, secCfg] = await Promise.all([
+        const [savedTheme, secCfg, savedPrivacy] = await Promise.all([
           getSettingValue<ThemeConfig>(THEME_STORAGE_KEY, DEFAULT_THEME),
           loadSecurityConfig(),
+          getSettingValue<boolean>(PRIVACY_STORAGE_KEY, false),
         ]);
         await purgeExpiredTrashItems().catch(() => {});
         if (!active) return;
         setDbMeta(meta);
         setTheme(restorePreferences(savedTheme));
+        const privacyOn = Boolean(savedPrivacy);
+        setCurrencyPrivacyMode(privacyOn);
+        setHideValues(privacyOn);
         setSecurityConfig(secCfg);
         if (secCfg.pinHash && secCfg.scope === 'app') {
           setIsAppLocked(true);
@@ -253,13 +276,84 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (metaTheme) metaTheme.setAttribute('content', bg);
   }, [theme]);
 
-  const toast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
-    const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev.slice(-3), { id, text, tone }]);
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3800);
+  // Sincroniza o Modo Privacidade (esconder valores financeiros) com o formatador BRL e DOM
+  useEffect(() => {
+    setCurrencyPrivacyMode(hideValues);
+    document.documentElement.dataset.privacy = String(hideValues);
+  }, [hideValues]);
+
+  const toggleHideValues = useCallback(() => {
+    setHideValues((prev) => {
+      const next = !prev;
+      setCurrencyPrivacyMode(next);
+      setSettingValue(PRIVACY_STORAGE_KEY, next).catch(() => {});
+      return next;
+    });
   }, []);
+
+  const toggleQuickNotes = useCallback(() => {
+    setQuickNotesOpen((prev) => !prev);
+  }, []);
+
+  // Atalhos globais: Ctrl+N / ⌘N (Notas rápidas) e Ctrl+Z / ⌘Z (Desfazer exclusão recente)
+  useEffect(() => {
+    if (!ready || isAppLocked) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditing = Boolean(
+        target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+      );
+
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'n' && !isEditing) {
+          e.preventDefault();
+          setQuickNotesOpen((v) => !v);
+          return;
+        }
+        if (key === 'z' && !isEditing && lastUndoRef.current) {
+          if (Date.now() <= lastUndoRef.current.expiresAt) {
+            e.preventDefault();
+            const pending = lastUndoRef.current;
+            lastUndoRef.current = null;
+            pending.runUndo().catch(() => {});
+          } else {
+            lastUndoRef.current = null;
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [ready, isAppLocked]);
+
+  const toast = useCallback(
+    (
+      text: string,
+      tone: ToastMessage['tone'] = 'info',
+      options?: { actionLabel?: string; onAction?: () => void; durationMs?: number }
+    ) => {
+      const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [
+        ...prev.slice(-3),
+        {
+          id,
+          text,
+          tone,
+          actionLabel: options?.actionLabel,
+          onAction: options?.onAction,
+        },
+      ]);
+      window.setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, options?.durationMs ?? 3800);
+    },
+    []
+  );
 
   // Verifica notificações locais vencidas ao iniciar e a cada 60 segundos
   useEffect(() => {
@@ -350,17 +444,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         confirm,
       });
       if (result.deleted) {
-        if (result.movedToTrash) bumpTrashRevision();
-        toast(
-          result.movedToTrash
-            ? `"${params.label}" movido para a Lixeira.`
-            : `"${params.label}" excluído.`,
-          'info'
-        );
+        if (result.movedToTrash && result.trashRecord) {
+          const trashRecord: TrashRecord = result.trashRecord;
+          bumpTrashRevision();
+
+          let undone = false;
+          const runUndo = async () => {
+            if (undone) return;
+            undone = true;
+            if (lastUndoRef.current?.trashId === trashRecord.id) {
+              lastUndoRef.current = null;
+            }
+            const restored = await restoreTrashEntry(trashRecord);
+            if (!restored) {
+              toast('Este item já foi restaurado ou removido da Lixeira.', 'warning');
+              return;
+            }
+            bumpTrashRevision();
+            if (trashRecord.collection === 'hobbies') bumpHobbiesRevision();
+            if (trashRecord.collection === 'chaos_snapshots') bumpChaosRevision();
+            bumpDataRevision();
+            toast(`"${params.label}" restaurado.`, 'success');
+          };
+
+          lastUndoRef.current = {
+            trashId: trashRecord.id,
+            expiresAt: Date.now() + 8000,
+            runUndo,
+          };
+
+          toast(`"${params.label}" movido para a Lixeira.`, 'info', {
+            actionLabel: 'Desfazer',
+            onAction: () => {
+              runUndo().catch(() => {});
+            },
+            durationMs: 7000,
+          });
+        } else {
+          if (result.movedToTrash) bumpTrashRevision();
+          toast(
+            result.movedToTrash
+              ? `"${params.label}" movido para a Lixeira.`
+              : `"${params.label}" excluído.`,
+            'info'
+          );
+        }
       }
       return result;
     },
-    [bumpTrashRevision, confirm, toast]
+    [bumpChaosRevision, bumpDataRevision, bumpHobbiesRevision, bumpTrashRevision, confirm, toast]
   );
 
   return (
@@ -396,6 +528,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme,
         updateTheme,
         resetTheme,
+        hideValues,
+        toggleHideValues,
+        quickNotesOpen,
+        setQuickNotesOpen,
+        toggleQuickNotes,
         confirm,
         confirmState,
         toasts,

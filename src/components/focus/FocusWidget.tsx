@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BarChart3,
   Bell,
   Coffee,
   Link2,
@@ -12,10 +13,11 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { computeFocusStats, listFocusSessions } from '../../services/focusStatsService';
 import { loadRoutineState } from '../../services/habitsService';
 import { loadWeekTasksWithRecurring } from '../../services/weeklyService';
 import { formatTimerClock, useFocus } from '../../store/FocusContext';
-import type { FocusLinkedTarget } from '../../types';
+import type { FocusLinkedTarget, FocusSessionEntity } from '../../types';
 import { getTodayDayOfWeekKey } from '../../utils/habitUtils';
 import { playCycleCompleteSound } from '../../utils/sound';
 import { getCurrentWeekKey, WEEK_DAYS } from '../../utils/weekUtils';
@@ -64,6 +66,7 @@ export const FocusFloatingOverlays: React.FC = () => {
     secondsLeft,
     running,
     completedCycles,
+    statsRevision,
     linkedTarget,
     panelOpen,
     setPanelOpen,
@@ -79,6 +82,27 @@ export const FocusFloatingOverlays: React.FC = () => {
   const [routineOptions, setRoutineOptions] = useState<FocusLinkedTarget[]>([]);
   const [weeklyOptions, setWeeklyOptions] = useState<FocusLinkedTarget[]>([]);
   const [loadingTargets, setLoadingTargets] = useState(false);
+  const [activeTab, setActiveTab] = useState<'timer' | 'stats'>('timer');
+  const [sessions, setSessions] = useState<FocusSessionEntity[]>([]);
+
+  // Carrega histórico de sessões do Pomodoro para a aba Estatísticas
+  useEffect(() => {
+    if (!panelOpen) return;
+    let active = true;
+    listFocusSessions()
+      .then((list) => {
+        if (active) setSessions(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [panelOpen, statsRevision]);
+
+  const stats = useMemo(
+    () => computeFocusStats(sessions, config.dailyGoalMinutes ?? 60),
+    [sessions, config.dailyGoalMinutes]
+  );
 
   // Carrega blocos da Rotina de hoje e tarefas pendentes da semana ao abrir o card flutuante
   useEffect(() => {
@@ -166,6 +190,117 @@ export const FocusFloatingOverlays: React.FC = () => {
             </button>
           </div>
 
+          {/* Abas do card: Temporizador vs Estatísticas */}
+          <div className="segmented-control" style={{ width: '100%', marginBottom: 10 }}>
+            <button
+              type="button"
+              className={`segmented-btn ${activeTab === 'timer' ? 'active' : ''}`}
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={() => setActiveTab('timer')}
+            >
+              <Timer size={13} /> Temporizador
+            </button>
+            <button
+              type="button"
+              className={`segmented-btn ${activeTab === 'stats' ? 'active' : ''}`}
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={() => setActiveTab('stats')}
+            >
+              <BarChart3 size={13} /> Estatísticas ({stats.todayMinutes}m)
+            </button>
+          </div>
+
+          {activeTab === 'stats' ? (
+            <div className="stack-sm">
+              {/* Meta diária de foco */}
+              <div className="focus-stats-goal-box">
+                <div className="flex-between" style={{ fontSize: '0.82rem', marginBottom: 5 }}>
+                  <span>Hoje: <strong>{stats.todayMinutes} min</strong> ({stats.todayCycles} ciclo{stats.todayCycles === 1 ? '' : 's'})</span>
+                  <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{stats.goalPct}%</span>
+                </div>
+                <div className="progress-track">
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${stats.goalPct}%`,
+                      background: stats.goalPct >= 100 ? '#10b981' : undefined,
+                    }}
+                  />
+                </div>
+                <div className="flex-between" style={{ marginTop: 8, gap: 8 }}>
+                  <label className="muted" style={{ fontSize: '0.75rem' }} htmlFor="focus-daily-goal">
+                    Meta diária (min):
+                  </label>
+                  <input
+                    id="focus-daily-goal"
+                    type="number"
+                    min={10}
+                    max={600}
+                    step={5}
+                    className="input"
+                    style={{ width: 78, padding: '3px 7px', fontSize: '0.8rem' }}
+                    value={config.dailyGoalMinutes ?? 60}
+                    onChange={(e) =>
+                      updateConfig({ dailyGoalMinutes: Number(e.target.value) || 60 })
+                    }
+                  />
+                </div>
+              </div>
+
+              {/* Mini gráfico de barras dos últimos 7 dias */}
+              <div>
+                <div className="flex-between muted" style={{ fontSize: '0.75rem', marginBottom: 4 }}>
+                  <span>Últimos 7 dias</span>
+                  <strong>{stats.weekMinutes} min</strong>
+                </div>
+                <div className="focus-stats-bars" role="img" aria-label="Minutos focados nos últimos 7 dias">
+                  {(() => {
+                    const maxVal = Math.max(
+                      stats.dailyGoalMinutes,
+                      ...stats.last7Days.map((d) => d.minutes),
+                      1
+                    );
+                    return stats.last7Days.map((dayBar) => {
+                      const heightPct = Math.max(
+                        dayBar.minutes > 0 ? 12 : 4,
+                        Math.round((dayBar.minutes / maxVal) * 100)
+                      );
+                      return (
+                        <div
+                          key={dayBar.date}
+                          className="focus-stats-bar-col"
+                          title={`${dayBar.date}: ${dayBar.minutes} min`}
+                        >
+                          <div className="focus-stats-bar-track">
+                            <div
+                              className={`focus-stats-bar-fill ${dayBar.minutes > 0 ? 'has-val' : ''}`}
+                              style={{ height: `${heightPct}%` }}
+                            />
+                          </div>
+                          <span className="focus-stats-bar-label">{dayBar.label}</span>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+              </div>
+
+              {/* Resumo acumulado e distribuição por vínculo */}
+              <div className="focus-stats-summary-row">
+                <div>
+                  <span className="muted" style={{ fontSize: '0.72rem' }}>Total acumulado</span>
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
+                    {stats.totalMinutes} min ({stats.totalCycles})
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right', fontSize: '0.74rem' }} className="muted">
+                  <div>Rotina: <strong>{stats.byKind.routine}m</strong></div>
+                  <div>Semanal: <strong>{stats.byKind.weekly}m</strong> • Livre: <strong>{stats.byKind.free}m</strong></div>
+                </div>
+              </div>
+            </div>
+          ) : (
+          <>
           {/* Alternar Foco / Pausa */}
           <div className="segmented-control" style={{ width: '100%', marginBottom: 12 }}>
             <button
@@ -333,6 +468,8 @@ export const FocusFloatingOverlays: React.FC = () => {
               />
             </div>
           </div>
+          </>
+          )}
         </aside>
       )}
 

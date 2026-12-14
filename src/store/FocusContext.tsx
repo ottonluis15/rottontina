@@ -1,6 +1,7 @@
 import { widget, type WidgetTimer } from '../services/widget';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getSettingValue, setSettingValue } from '../db/repository';
+import { recordFocusSession } from '../services/focusStatsService';
 import { notifyPomodoroCycleComplete } from '../services/notificationService';
 import { useApp } from './AppContext';
 import type { FocusConfig, FocusLinkedTarget, FocusPhase } from '../types';
@@ -12,6 +13,7 @@ const DEFAULT_FOCUS_CONFIG: FocusConfig = {
   focusMinutes: 25,
   breakMinutes: 5,
   soundEnabled: true,
+  dailyGoalMinutes: 60,
 };
 
 interface CycleCompleteAlert {
@@ -26,6 +28,7 @@ interface FocusContextValue {
   secondsLeft: number;
   running: boolean;
   completedCycles: number;
+  statsRevision: number;
   linkedTarget: FocusLinkedTarget | null;
   panelOpen: boolean;
   setPanelOpen: (open: boolean) => void;
@@ -64,6 +67,7 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const endRef = useRef(0);
   const loaded = useRef(false);
   const [completedCycles, setCompletedCycles] = useState(0);
+  const [statsRevision, setStatsRevision] = useState(0);
   const [linkedTarget, setLinkedTarget] = useState<FocusLinkedTarget | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [cycleAlert, setCycleAlert] = useState<CycleCompleteAlert | null>(null);
@@ -117,6 +121,7 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           focusMinutes: Math.max(1, Math.min(180, Number(saved.focusMinutes) || 25)),
           breakMinutes: Math.max(1, Math.min(60, Number(saved.breakMinutes) || 5)),
           soundEnabled: saved.soundEnabled !== false,
+          dailyGoalMinutes: Math.max(10, Math.min(600, Number(saved.dailyGoalMinutes) || 60)),
         };
         const native = await widget?.read().catch(() => undefined);
         if (!active) return;
@@ -174,7 +179,12 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const nextPhase = endedPhase === 'focus' ? 'break' : 'focus';
       const cfg = configRef.current;
       changeTimer(nextPhase, (nextPhase === 'focus' ? cfg.focusMinutes : cfg.breakMinutes) * 60, false);
-      if (endedPhase === 'focus') setCompletedCycles((c) => c + 1);
+      if (endedPhase === 'focus') {
+        setCompletedCycles((c) => c + 1);
+        recordFocusSession(cfg.focusMinutes, targetRef.current)
+          .then(() => setStatsRevision((r) => r + 1))
+          .catch(() => {});
+      }
       if (cfg.soundEnabled) playCycleCompleteSound(endedPhase);
       const targetLabel = targetRef.current?.label || null;
       setCycleAlert({ endedPhase, nextPhase, targetLabel });
@@ -217,6 +227,10 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         focusMinutes: Math.max(1, Math.min(180, Math.round(patch.focusMinutes ?? prev.focusMinutes))),
         breakMinutes: Math.max(1, Math.min(60, Math.round(patch.breakMinutes ?? prev.breakMinutes))),
         soundEnabled: patch.soundEnabled ?? prev.soundEnabled,
+        dailyGoalMinutes: Math.max(
+          10,
+          Math.min(600, Math.round(patch.dailyGoalMinutes ?? prev.dailyGoalMinutes ?? 60))
+        ),
       };
       configRef.current = next;
       setConfig(next);
@@ -245,6 +259,7 @@ export const FocusProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         secondsLeft,
         running,
         completedCycles,
+        statsRevision,
         linkedTarget,
         panelOpen,
         setPanelOpen,

@@ -1,6 +1,6 @@
 import { createRepository } from '../db/repository';
 import { loadTrashConfig } from './trashService';
-import type { ConfirmOptions, EntityBase } from '../types';
+import type { ConfirmOptions, EntityBase, TrashRecord } from '../types';
 
 /**
  * Lixeira local ativada na Etapa 10 (v1.10.0).
@@ -29,6 +29,7 @@ export interface DeleteItemParams<T extends EntityBase = EntityBase> {
 export interface DeleteItemResult {
   deleted: boolean;
   movedToTrash: boolean;
+  trashRecord?: TrashRecord;
 }
 
 /**
@@ -68,7 +69,7 @@ export async function deleteItem<T extends EntityBase = EntityBase>(
       return { deleted: false, movedToTrash: false };
     }
     params.onDeleted?.(trashRecord.data);
-    return { deleted: true, movedToTrash: true };
+    return { deleted: true, movedToTrash: true, trashRecord };
   }
 
   const existing = await repo.getById(params.id);
