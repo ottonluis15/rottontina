@@ -72,7 +72,9 @@ export const TableView: React.FC<TableViewProps> = ({
                 field.type === 'text' ||
                 field.type === 'number' ||
                 field.type === 'date' ||
-                field.type === 'checkbox';
+                field.type === 'checkbox' ||
+                field.type === 'rating' ||
+                field.type === 'progress';
 
               return (
                 <th key={field.id}>

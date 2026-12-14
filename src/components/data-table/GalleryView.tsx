@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { LazyMediaImage } from '../media/LazyMediaImage';
 import type { FieldDefinition, TableRowEntity } from '../../types';
-import { getContrastColor } from '../../utils/tableUtils';
+import {
+  computeProgressPercent,
+  getContrastColor,
+  normalizeProgressValue,
+} from '../../utils/tableUtils';
 
 const GALLERY_PAGE_SIZE = 36;
 
@@ -159,6 +163,44 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                     return (
                       <div key={field.id} className="muted" style={{ fontSize: '0.78rem' }}>
                         {field.name}: <strong>{val ? 'Sim' : 'Não'}</strong>
+                      </div>
+                    );
+                  }
+
+                  if (field.type === 'rating') {
+                    const score = Math.max(0, Math.min(5, Math.round(Number(val) || 0)));
+                    if (score === 0) return null;
+                    return (
+                      <div key={field.id} className="muted" style={{ fontSize: '0.78rem' }}>
+                        {field.name}:{' '}
+                        <span style={{ color: '#fbbf24', letterSpacing: 1 }}>
+                          {'★'.repeat(score)}
+                          {'☆'.repeat(5 - score)}
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  if (field.type === 'progress') {
+                    const p = normalizeProgressValue(val);
+                    const pct = computeProgressPercent(p);
+                    return (
+                      <div key={field.id} style={{ fontSize: '0.76rem' }}>
+                        <div className="flex-between muted" style={{ marginBottom: 3 }}>
+                          <span>{field.name}</span>
+                          <span>
+                            {p.current}/{p.total} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="progress-track" style={{ height: 5 }}>
+                          <div
+                            className="progress-fill"
+                            style={{
+                              width: `${pct}%`,
+                              background: pct >= 100 ? '#10b981' : 'var(--accent)',
+                            }}
+                          />
+                        </div>
                       </div>
                     );
                   }

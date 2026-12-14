@@ -1,6 +1,6 @@
 # Rottontina
 
-**Versão atual:** `v1.21.0`
+**Versão atual:** `v1.22.0`
 
 Aplicativo pessoal **offline-first** e multiplataforma (**Windows, Linux, macOS, Android e PWA**) para gestão de rotina diária, planejamento semanal, hábitos, diário, objetivos de vida, hobbies e finanças — **100% em português do Brasil**, sem conta obrigatória e sem servidor próprio.
 
@@ -56,7 +56,16 @@ O app faz um GET público a [releases/latest](https://api.github.com/repos/otton
 
 ---
 
-## Tudo o que existe no aplicativo (`v1.21.0`)
+## Tudo o que existe no aplicativo (`v1.22.0`)
+
+### Hobbies, Finanças & Interoperabilidade (Etapa 22)
+
+- **Campos `Avaliação (⭐)` e `Progresso (X/Y)` nas tabelas:** avalie livros, filmes, jogos ou estudos com 1 a 5 estrelas e acompanhe progresso (`páginas`, `episódios`, `aulas`) com barra percentual em Tabela, Galeria e Kanban.
+- **Importar e Exportar CSV:** exporte qualquer tabela (*O que vem por aí* ou *Hobbies*) em `.csv` compatível com Excel e importe planilhas mapeando automaticamente as colunas existentes.
+- **Lista de compras com preço estimado:** informe o valor estimado de cada item, acompanhe o total do carrinho e lance todos os itens comprados como **Despesa** do mês atual na Calculadora em 1 clique.
+- **Múltiplas metas no Cofrinho:** crie e acompanhe várias metas simultaneamente (ex.: Reserva, Viagem, PC novo), escolhendo qual fica como **Principal** para o painel de **VIDA EM RESUMO**, **Retrospectiva** e **Chaos Control**.
+- **Templates de Planejamento semanal:** salve semanas-modelo reutilizáveis e aplique em qualquer semana sem duplicar tarefas existentes.
+- **Exportação `.ics` (RFC 5545):** em **Configurações → Exportar dados**, gere arquivos `.ics` da **Rotina diária** (recorrente semanalmente) e de **"O que vem por aí"** (com alarmes de lembrete) para Google Calendar, Apple Calendar ou Outlook.
 
 ### Diário & Autoconhecimento (Etapa 21)
 

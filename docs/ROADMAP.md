@@ -170,11 +170,17 @@ Acompanhamento de etapas e entregas incrementais a partir de `1.0.0` (`+0.1.0` p
 - [x] **Check-in opcional de Sono (h) e Água (L)** integrado ao `MoodEnergyChart` (Reflexão mensal e VIDA EM RESUMO), à Retrospectiva anual e às exportações em Markdown/PDF.
 - [x] Testes unitários em `tests/unit/stage21.test.ts`.
 
-## Próximas etapas planejadas
+## Etapa 22 (`v1.22.0`) — Hobbies, Finanças & Interoperabilidade ✅
 
-- [ ] **Etapa 22 (`v1.22.0`) — Hobbies, Finanças & Interoperabilidade:** campos `rating` (⭐) e `progress` nas tabelas genéricas, Importar/Exportar CSV, preço estimado + envio para Despesa na Lista de compras, múltiplas metas no Cofrinho, templates de semana e exportação `.ics`.
+- [x] **Campos `Avaliação (⭐)` e `Progresso (X/Y)`** nas tabelas genéricas (`TableView`, `GalleryView`, `KanbanView`, ordenação e busca global).
+- [x] **Importar e Exportar CSV** em `DataTableWorkspace` (reutilizado em *"O que vem por aí"* e todos os Hobbies).
+- [x] **Preço estimado + resumo de carrinho + "Lançar como Despesa"** em 1 clique na **Lista de compras**.
+- [x] **Múltiplas metas no Cofrinho** na Calculadora mensal com meta principal sincronizada para **VIDA EM RESUMO**, **Retrospectiva** e **Chaos Control**.
+- [x] **Templates de Planejamento semanal** (`weekly_templates`) com salvar, aplicar sem duplicatas e excluir via `deleteItem`.
+- [x] **Exportação `.ics` (RFC 5545)** para **Rotina diária** e **"O que vem por aí"** nas Configurações.
+- [x] Testes unitários em `tests/unit/stage22.test.ts`.
 
-## Melhorias futuras sugeridas (pós-`v1.21.0`)
+## Melhorias futuras sugeridas (pós-`v1.22.0`)
 
 - [x] **Sincronização criptografada opcional (P2P / pasta na nuvem):** sincronizar o backup `.zip` ou diffs criptografados ponta a ponta via pasta local (Syncthing, Google Drive, OneDrive) mantendo a filosofia offline-first e sem conta proprietária.
 - [ ] Escolha de família tipográfica nas Configurações.

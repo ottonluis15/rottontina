@@ -41,3 +41,15 @@ export interface WeeklyArchiveEntity extends EntityBase {
   completedTasks: number;
   tasks: ArchivedWeeklyTaskItem[];
 }
+
+/** Item de tarefa dentro de um template semanal reutilizável (Etapa 22 - v1.22.0) */
+export interface WeeklyTemplateTaskItem {
+  day: DayOfWeekKey;
+  text: string;
+}
+
+/** Template de semana salvo para reaplicação em 1 clique (coleção `weekly_templates`) */
+export interface WeeklyTemplateEntity extends EntityBase {
+  name: string;
+  tasks: WeeklyTemplateTaskItem[];
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Archive,
   Bell,
+  Calendar,
   Check,
   Download,
   FileDown,
@@ -28,6 +29,7 @@ import {
   type DiaryExportScope,
   type ExportFileFormat,
 } from '../../services/exportService';
+import { exportRoutineIcsFile, exportUpcomingIcsFile } from '../../utils/icsExport';
 import {
   DEFAULT_NOTIFICATION_SETTINGS,
   dispatchLocalNotification,
@@ -762,10 +764,11 @@ export const Stage10SettingsSections: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. Exportar em Markdown (.md) ou PDF */}
-      <section className="card stack-md" aria-label="Exportar em Markdown ou PDF">
+      {/* 4. Exportar em Markdown (.md), PDF ou Calendário (.ics) */}
+      <section className="card stack-md" aria-label="Exportar em Markdown, PDF ou Calendário">
         <h2 style={{ margin: 0, fontSize: '1.1rem' }} className="flex-row">
-          <FileDown size={17} style={{ color: 'var(--accent)' }} /> Exportar em Markdown ou PDF
+          <FileDown size={17} style={{ color: 'var(--accent)' }} /> Exportar em Markdown, PDF ou
+          Calendário (.ics)
         </h2>
 
         <div className="stack-sm">
@@ -773,10 +776,10 @@ export const Stage10SettingsSections: React.FC = () => {
             <div>
               <strong>Rotina diária</strong>
               <div className="muted" style={{ fontSize: '0.8rem' }}>
-                Todas as suas tabelas de rotina com horários, dias e categorias.
+                Tabelas de rotina em Markdown/PDF ou eventos semanais recorrentes em <code>.ics</code>.
               </div>
             </div>
-            <div className="flex-row" style={{ gap: 6 }}>
+            <div className="flex-row flex-wrap" style={{ gap: 6 }}>
               <button
                 type="button"
                 className="btn btn-sm"
@@ -787,11 +790,39 @@ export const Stage10SettingsSections: React.FC = () => {
               </button>
               <button
                 type="button"
+                className="btn btn-sm"
+                disabled={exportBusy}
+                onClick={() => runExport(() => exportRoutineIcsFile())}
+                title="Importável no Google Calendar, Apple Calendar e Thunderbird"
+              >
+                <Calendar size={13} /> Calendário (.ics)
+              </button>
+              <button
+                type="button"
                 className="btn btn-sm btn-primary"
                 disabled={exportBusy}
                 onClick={() => runExport(() => exportRoutineDocument('pdf'))}
               >
                 <FileDown size={13} /> PDF
+              </button>
+            </div>
+          </div>
+
+          <div className="export-row-card">
+            <div>
+              <strong>O que vem por aí</strong>
+              <div className="muted" style={{ fontSize: '0.8rem' }}>
+                Compromissos datados e lembretes para importar no Google Calendar, Apple Calendar ou Thunderbird.
+              </div>
+            </div>
+            <div className="flex-row" style={{ gap: 6 }}>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                disabled={exportBusy}
+                onClick={() => runExport(() => exportUpcomingIcsFile())}
+              >
+                <Calendar size={13} /> Exportar (.ics)
               </button>
             </div>
           </div>

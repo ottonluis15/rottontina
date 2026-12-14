@@ -2,6 +2,7 @@ import type {
   CellValue,
   FieldDefinition,
   FieldType,
+  ProgressCellValue,
   SortConfig,
   TableRowEntity,
 } from '../types';
@@ -14,7 +15,37 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   tags: 'Tags coloridas',
   checkbox: 'Checkbox',
   link: 'Link',
+  rating: 'Estrelas (1–5)',
+  progress: 'Progresso (X/Y)',
 };
+
+/** Normaliza um valor de célula do tipo `progress` */
+export function normalizeProgressValue(raw: CellValue | undefined): ProgressCellValue {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const cur = Number((raw as ProgressCellValue).current);
+    const tot = Number((raw as ProgressCellValue).total);
+    return {
+      current: Number.isFinite(cur) && cur >= 0 ? cur : 0,
+      total: Number.isFinite(tot) && tot >= 0 ? tot : 0,
+    };
+  }
+  if (typeof raw === 'string') {
+    const match = raw.trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:\/|de)\s*(\d+(?:[.,]\d+)?)$/i);
+    if (match) {
+      return {
+        current: Number(match[1].replace(',', '.')) || 0,
+        total: Number(match[2].replace(',', '.')) || 0,
+      };
+    }
+  }
+  return { current: 0, total: 0 };
+}
+
+export function computeProgressPercent(raw: CellValue | undefined): number {
+  const p = normalizeProgressValue(raw);
+  if (p.total <= 0) return 0;
+  return Math.min(100, Math.max(0, Math.round((p.current / p.total) * 100)));
+}
 
 export const TAG_PRESET_COLORS = [
   '#7c6af7',
@@ -87,6 +118,8 @@ export function getContrastColor(hex: string): string {
 export function getDefaultValueForField(field: FieldDefinition): CellValue {
   if (field.type === 'checkbox') return false;
   if (field.type === 'tags') return [];
+  if (field.type === 'rating') return 0;
+  if (field.type === 'progress') return { current: 0, total: 100 };
   return '';
 }
 
@@ -170,6 +203,9 @@ export function filterTableRows(
       } else if (field.type === 'select') {
         const label = field.options?.find((o) => o.id === String(val))?.label || '';
         if (label.toLowerCase().includes(q)) return true;
+      } else if (field.type === 'progress') {
+        const p = normalizeProgressValue(val);
+        if (`${p.current}/${p.total}`.includes(q)) return true;
       } else if (String(val).toLowerCase().includes(q)) {
         return true;
       }
@@ -205,13 +241,17 @@ export function sortTableRows(
     if (emptyA) return 1;
     if (emptyB) return -1;
 
-    if (field.type === 'number') {
+    if (field.type === 'number' || field.type === 'rating') {
       const numA = Number(rawA);
       const numB = Number(rawB);
       if (Number.isNaN(numA) && Number.isNaN(numB)) return 0;
       if (Number.isNaN(numA)) return 1;
       if (Number.isNaN(numB)) return -1;
       return (numA - numB) * dir;
+    }
+
+    if (field.type === 'progress') {
+      return (computeProgressPercent(rawA) - computeProgressPercent(rawB)) * dir;
     }
 
     if (field.type === 'date') {

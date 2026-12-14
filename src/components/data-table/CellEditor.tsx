@@ -1,7 +1,11 @@
 import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Star } from 'lucide-react';
 import type { CellValue, FieldDefinition } from '../../types';
-import { getContrastColor } from '../../utils/tableUtils';
+import {
+  computeProgressPercent,
+  getContrastColor,
+  normalizeProgressValue,
+} from '../../utils/tableUtils';
 
 interface CellEditorProps {
   field: FieldDefinition;
@@ -119,6 +123,79 @@ export const CellEditor: React.FC<CellEditorProps> = ({
             </option>
           ))}
         </select>
+      );
+    }
+
+    case 'rating': {
+      const currentRating = Math.max(0, Math.min(5, Math.round(Number(value) || 0)));
+      return (
+        <div
+          className="rating-stars-cell"
+          role="radiogroup"
+          aria-label={field.name}
+        >
+          {[1, 2, 3, 4, 5].map((starVal) => {
+            const filled = starVal <= currentRating;
+            return (
+              <button
+                key={starVal}
+                type="button"
+                className={`star-cell-btn ${filled ? 'filled' : ''}`}
+                onClick={() => onChange(starVal === currentRating ? 0 : starVal)}
+                title={`${starVal} de 5 estrelas`}
+                aria-label={`${starVal} de 5 estrelas`}
+              >
+                <Star size={14} fill={filled ? '#fbbf24' : 'none'} />
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    case 'progress': {
+      const p = normalizeProgressValue(value);
+      const pct = computeProgressPercent(p);
+      return (
+        <div className="progress-cell-editor">
+          <div className="flex-row" style={{ gap: 4 }}>
+            <input
+              type="number"
+              min={0}
+              className="table-cell-input progress-num-input"
+              value={p.current}
+              aria-label={`${field.name} atual`}
+              onChange={(e) => {
+                const cur = Math.max(0, Number(e.target.value) || 0);
+                onChange({ current: cur, total: p.total });
+              }}
+            />
+            <span className="muted" style={{ fontSize: '0.78rem' }}>/</span>
+            <input
+              type="number"
+              min={0}
+              className="table-cell-input progress-num-input"
+              value={p.total}
+              aria-label={`${field.name} total`}
+              onChange={(e) => {
+                const tot = Math.max(0, Number(e.target.value) || 0);
+                onChange({ current: p.current, total: tot });
+              }}
+            />
+            <span className="muted" style={{ fontSize: '0.72rem', minWidth: 30, textAlign: 'right' }}>
+              {pct}%
+            </span>
+          </div>
+          <div className="progress-track" style={{ height: 5, marginTop: 4 }}>
+            <div
+              className="progress-fill"
+              style={{
+                width: `${pct}%`,
+                background: pct >= 100 ? '#10b981' : 'var(--accent)',
+              }}
+            />
+          </div>
+        </div>
       );
     }
 

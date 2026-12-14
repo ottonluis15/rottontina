@@ -5,12 +5,14 @@ import type {
   RecurringWeeklyRule,
   WeeklyArchiveEntity,
   WeeklyTaskEntity,
+  WeeklyTemplateEntity,
 } from '../types';
 import { formatWeekRangeLabel } from '../utils/weekUtils';
 
 export const WEEKLY_TASKS_COLLECTION = 'weekly_tasks';
 export const WEEKLY_RECURRING_COLLECTION = 'weekly_recurring';
 export const WEEKLY_ARCHIVES_COLLECTION = 'weekly_archives';
+export const WEEKLY_TEMPLATES_COLLECTION = 'weekly_templates';
 
 const MATERIALIZED_KV_KEY = 'weekly_recurring_materialized_v1';
 
@@ -19,6 +21,8 @@ export const weeklyRecurringRepository =
   createRepository<RecurringWeeklyRule>(WEEKLY_RECURRING_COLLECTION);
 export const weeklyArchivesRepository =
   createRepository<WeeklyArchiveEntity>(WEEKLY_ARCHIVES_COLLECTION);
+export const weeklyTemplatesRepository =
+  createRepository<WeeklyTemplateEntity>(WEEKLY_TEMPLATES_COLLECTION);
 
 function buildOccurrenceKey(weekKey: string, day: DayOfWeekKey, ruleId: string): string {
   return `${weekKey}:${day}:${ruleId}`;
@@ -182,4 +186,59 @@ export async function archiveWeekSnapshot(
   }
 
   return archive;
+}
+
+// ---------- Templates de Planejamento semanal (Etapa 22 - v1.22.0) ----------
+
+export async function listWeeklyTemplates(): Promise<WeeklyTemplateEntity[]> {
+  const list = await weeklyTemplatesRepository.list();
+  return list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+}
+
+export async function saveWeekAsTemplate(
+  name: string,
+  tasks: WeeklyTaskEntity[]
+): Promise<WeeklyTemplateEntity> {
+  const now = new Date().toISOString();
+  return weeklyTemplatesRepository.save({
+    id: createEntityId('wtpl'),
+    name: name.trim(),
+    tasks: tasks
+      .filter((t) => t.text.trim())
+      .map((t) => ({ day: t.day, text: t.text.trim() })),
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
+/** Aplica um template semanal na semana alvo, pulando duplicatas exatas no mesmo dia */
+export async function applyWeeklyTemplate(
+  template: WeeklyTemplateEntity,
+  targetWeekKey: string,
+  existingTasks: WeeklyTaskEntity[]
+): Promise<WeeklyTaskEntity[]> {
+  const existingKeys = new Set(
+    existingTasks.map((t) => `${t.day}::${t.text.trim().toLowerCase()}`)
+  );
+  const now = new Date().toISOString();
+  const created: WeeklyTaskEntity[] = [];
+
+  for (const item of template.tasks) {
+    const key = `${item.day}::${item.text.trim().toLowerCase()}`;
+    if (existingKeys.has(key)) continue;
+    const saved = await weeklyTasksRepository.save({
+      id: createEntityId('wtask'),
+      weekKey: targetWeekKey,
+      day: item.day,
+      text: item.text.trim(),
+      done: false,
+      recurringRuleId: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    created.push(saved);
+    existingKeys.add(key);
+  }
+
+  return created;
 }

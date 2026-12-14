@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRightCircle,
   Check,
   CheckCircle2,
   Edit3,
@@ -13,11 +14,14 @@ import { createEntityId } from '../config/appInfo';
 import { deleteItem } from '../services/deleteService';
 import {
   listShoppingItems,
+  saveFinanceEntry,
   saveShoppingItem,
   SHOPPING_ITEMS_COLLECTION,
 } from '../services/financeService';
 import { useApp } from '../store/AppContext';
 import type { ShoppingItemEntity } from '../types';
+import { formatCurrencyBRL, parseCurrencyInput } from '../utils/currency';
+import { getTodayIso } from '../utils/tableUtils';
 
 const SUGGESTED_CATEGORIES = [
   'Mercado',
@@ -38,12 +42,14 @@ export const ShoppingListPage: React.FC = () => {
   const [nameInput, setNameInput] = useState('');
   const [quantityInput, setQuantityInput] = useState('');
   const [categoryInput, setCategoryInput] = useState('');
+  const [priceInput, setPriceInput] = useState('');
   const [activeFilter, setActiveFilter] = useState<string>('all');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editQuantity, setEditQuantity] = useState('');
   const [editCategory, setEditCategory] = useState('');
+  const [editPrice, setEditPrice] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -82,11 +88,36 @@ export const ShoppingListPage: React.FC = () => {
   }, [activeFilter, categories]);
 
   const counts = useMemo(() => {
-    const done = items.filter((i) => i.done).length;
+    let done = 0;
+    let totalEstimated = 0;
+    let pendingEstimated = 0;
+    let doneEstimated = 0;
+    let hasAnyPrice = false;
+
+    for (const item of items) {
+      if (item.done) done++;
+      const price =
+        typeof item.estimatedPrice === 'number' &&
+        Number.isFinite(item.estimatedPrice) &&
+        item.estimatedPrice > 0
+          ? item.estimatedPrice
+          : 0;
+      if (price > 0) {
+        hasAnyPrice = true;
+        totalEstimated += price;
+        if (item.done) doneEstimated += price;
+        else pendingEstimated += price;
+      }
+    }
+
     return {
       total: items.length,
       done,
       pending: items.length - done,
+      totalEstimated: Math.round(totalEstimated * 100) / 100,
+      pendingEstimated: Math.round(pendingEstimated * 100) / 100,
+      doneEstimated: Math.round(doneEstimated * 100) / 100,
+      hasAnyPrice,
     };
   }, [items]);
 
@@ -112,12 +143,19 @@ export const ShoppingListPage: React.FC = () => {
       return;
     }
 
+    const parsedPrice = priceInput.trim() ? parseCurrencyInput(priceInput) : null;
+    if (parsedPrice !== null && (!Number.isFinite(parsedPrice) || parsedPrice < 0)) {
+      toast('Informe um preço estimado válido em R$ ou deixe em branco.', 'warning');
+      return;
+    }
+
     const now = new Date().toISOString();
     const nextItem: ShoppingItemEntity = {
       id: createEntityId(),
       name: trimmedName,
       quantity: quantityInput.trim(),
       category: categoryInput.trim(),
+      estimatedPrice: parsedPrice !== null ? Math.round(parsedPrice * 100) / 100 : null,
       done: false,
       createdAt: now,
       updatedAt: now,
@@ -127,6 +165,7 @@ export const ShoppingListPage: React.FC = () => {
     setItems((prev) => [...prev, saved]);
     setNameInput('');
     setQuantityInput('');
+    setPriceInput('');
     toast('Item adicionado à lista.', 'success');
   };
 
@@ -145,6 +184,11 @@ export const ShoppingListPage: React.FC = () => {
     setEditName(item.name);
     setEditQuantity(item.quantity);
     setEditCategory(item.category);
+    setEditPrice(
+      typeof item.estimatedPrice === 'number' && Number.isFinite(item.estimatedPrice)
+        ? item.estimatedPrice.toFixed(2).replace('.', ',')
+        : ''
+    );
   };
 
   const cancelEdit = () => {
@@ -152,6 +196,7 @@ export const ShoppingListPage: React.FC = () => {
     setEditName('');
     setEditQuantity('');
     setEditCategory('');
+    setEditPrice('');
   };
 
   const handleSaveEdit = async (item: ShoppingItemEntity) => {
@@ -161,17 +206,59 @@ export const ShoppingListPage: React.FC = () => {
       return;
     }
 
+    const parsedPrice = editPrice.trim() ? parseCurrencyInput(editPrice) : null;
+    if (parsedPrice !== null && (!Number.isFinite(parsedPrice) || parsedPrice < 0)) {
+      toast('Preço estimado inválido.', 'warning');
+      return;
+    }
+
     const updated: ShoppingItemEntity = {
       ...item,
       name: trimmed,
       quantity: editQuantity.trim(),
       category: editCategory.trim(),
+      estimatedPrice: parsedPrice !== null ? Math.round(parsedPrice * 100) / 100 : null,
       updatedAt: new Date().toISOString(),
     };
     const saved = await saveShoppingItem(updated);
     setItems((prev) => prev.map((it) => (it.id === saved.id ? saved : it)));
     cancelEdit();
     toast('Item atualizado.', 'success');
+  };
+
+  const handleSendPurchasedToExpense = async () => {
+    if (counts.doneEstimated <= 0) {
+      toast('Marque como comprados os itens com preço estimado para lançar como despesa.', 'warning');
+      return;
+    }
+    const doneWithPrice = items.filter(
+      (i) => i.done && typeof i.estimatedPrice === 'number' && i.estimatedPrice > 0
+    );
+    const monthKey = getTodayIso().slice(0, 7);
+    const ok = await confirm({
+      title: `Lançar ${formatCurrencyBRL(counts.doneEstimated, { ignorePrivacy: true })} como Despesa?`,
+      description: `Será criada uma despesa em ${monthKey} na Calculadora mensal com base em ${doneWithPrice.length} item(ns) comprado(s).`,
+      confirmLabel: 'Lançar despesa',
+      cancelLabel: 'Cancelar',
+    });
+    if (!ok) return;
+
+    const now = new Date().toISOString();
+    await saveFinanceEntry({
+      id: createEntityId('fin'),
+      monthKey,
+      type: 'despesa',
+      description: `Lista de compras (${doneWithPrice.length} ${
+        doneWithPrice.length === 1 ? 'item' : 'itens'
+      })`,
+      amount: counts.doneEstimated,
+      createdAt: now,
+      updatedAt: now,
+    });
+    toast(
+      `Despesa de ${formatCurrencyBRL(counts.doneEstimated)} lançada na Calculadora mensal.`,
+      'success'
+    );
   };
 
   const handleDeleteOne = async (item: ShoppingItemEntity) => {
@@ -244,9 +331,43 @@ export const ShoppingListPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Resumo de preços estimados do carrinho */}
+      {counts.hasAnyPrice && (
+        <section className="finance-summary-grid" aria-label="Totais estimados da lista de compras">
+          <div className="stat-card">
+            <div className="stat-label">Total estimado</div>
+            <div className="stat-value finance-stat-value">
+              {formatCurrencyBRL(counts.totalEstimated)}
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Falta comprar</div>
+            <div className="stat-value finance-stat-value" style={{ color: '#fbbf24' }}>
+              {formatCurrencyBRL(counts.pendingEstimated)}
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">No carrinho (comprados)</div>
+            <div className="stat-value finance-stat-value" style={{ color: '#10b981' }}>
+              {formatCurrencyBRL(counts.doneEstimated)}
+            </div>
+            {counts.doneEstimated > 0 && (
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                style={{ marginTop: 8 }}
+                onClick={handleSendPurchasedToExpense}
+              >
+                <ArrowRightCircle size={13} /> Lançar como Despesa
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Formulário de adição rápida */}
       <form className="card stack-sm" onSubmit={handleAdd}>
-        <div className="shopping-add-grid">
+        <div className="shopping-add-grid shopping-add-grid-5">
           <div className="field-group">
             <label className="field-label" htmlFor="shopping-name">
               Item *
@@ -269,9 +390,24 @@ export const ShoppingListPage: React.FC = () => {
               id="shopping-qty"
               type="text"
               className="input"
-              placeholder="Ex.: 2 un, 500 g, 1 cx"
+              placeholder="Ex.: 2 un, 500 g"
               value={quantityInput}
               onChange={(e) => setQuantityInput(e.target.value)}
+            />
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="shopping-price">
+              Preço est. (R$)
+            </label>
+            <input
+              id="shopping-price"
+              type="text"
+              inputMode="decimal"
+              className="input"
+              placeholder="Ex.: 24,90"
+              value={priceInput}
+              onChange={(e) => setPriceInput(e.target.value)}
             />
           </div>
 
@@ -389,6 +525,14 @@ export const ShoppingListPage: React.FC = () => {
                     />
                     <input
                       type="text"
+                      inputMode="decimal"
+                      className="input"
+                      value={editPrice}
+                      onChange={(e) => setEditPrice(e.target.value)}
+                      placeholder="Preço (R$)"
+                    />
+                    <input
+                      type="text"
                       className="input"
                       list="shopping-category-suggestions"
                       value={editCategory}
@@ -433,6 +577,11 @@ export const ShoppingListPage: React.FC = () => {
                 </label>
 
                 <div className="shopping-item-meta">
+                  {typeof item.estimatedPrice === 'number' && item.estimatedPrice > 0 && (
+                    <span className="shopping-price-badge">
+                      {formatCurrencyBRL(item.estimatedPrice)}
+                    </span>
+                  )}
                   {item.quantity && (
                     <span className="shopping-qty-badge">{item.quantity}</span>
                   )}

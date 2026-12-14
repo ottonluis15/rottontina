@@ -2,7 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Columns3, Plus, Trash2 } from 'lucide-react';
 import { LazyMediaImage } from '../media/LazyMediaImage';
 import type { FieldDefinition, SelectOption, TableRowEntity } from '../../types';
-import { getContrastColor } from '../../utils/tableUtils';
+import {
+  computeProgressPercent,
+  getContrastColor,
+  normalizeProgressValue,
+} from '../../utils/tableUtils';
 
 interface KanbanViewProps {
   fields: FieldDefinition[];
@@ -202,6 +206,44 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
                                 </span>
                               );
                             })}
+                          </div>
+                        );
+                      }
+
+                      if (f.type === 'rating') {
+                        const score = Math.max(0, Math.min(5, Math.round(Number(val) || 0)));
+                        if (score === 0) return null;
+                        return (
+                          <div key={f.id} className="muted" style={{ fontSize: '0.76rem' }}>
+                            {f.name}:{' '}
+                            <span style={{ color: '#fbbf24' }}>
+                              {'★'.repeat(score)}
+                              {'☆'.repeat(5 - score)}
+                            </span>
+                          </div>
+                        );
+                      }
+
+                      if (f.type === 'progress') {
+                        const p = normalizeProgressValue(val);
+                        const pct = computeProgressPercent(p);
+                        return (
+                          <div key={f.id} style={{ fontSize: '0.75rem' }}>
+                            <div className="flex-between muted" style={{ marginBottom: 2 }}>
+                              <span>{f.name}</span>
+                              <span>
+                                {p.current}/{p.total} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="progress-track" style={{ height: 4 }}>
+                              <div
+                                className="progress-fill"
+                                style={{
+                                  width: `${pct}%`,
+                                  background: pct >= 100 ? '#10b981' : 'var(--accent)',
+                                }}
+                              />
+                            </div>
                           </div>
                         );
                       }

@@ -3322,6 +3322,94 @@ textarea:focus-visible,
   }
 }
 
+/* ---------- Etapa 22: Rating, Progresso, Compras (preço), Múltiplas Metas ---------- */
+
+.rating-stars-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star-cell-btn {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  opacity: 0.45;
+  transition: transform 0.12s ease, opacity 0.12s ease, color 0.12s ease;
+}
+
+.star-cell-btn:hover {
+  opacity: 0.9;
+  transform: scale(1.12);
+}
+
+.star-cell-btn.filled {
+  color: #f59e0b;
+  opacity: 1;
+}
+
+.progress-cell-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 145px;
+}
+
+.progress-num-input {
+  width: 58px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 70%, var(--bg-surface));
+  color: var(--text-base);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-num-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.shopping-add-grid-5 {
+  display: grid;
+  grid-template-columns: minmax(170px, 2fr) minmax(90px, 0.8fr) minmax(110px, 1fr) minmax(110px, 0.9fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.shopping-price-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text-base);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.finance-goal-item {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-base) 45%, var(--bg-surface));
+}
+
+@media (max-width: 780px) {
+  .shopping-add-grid-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Responsividade Mobile ---------- */
 
 .mobile-bottom-nav,

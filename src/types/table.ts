@@ -2,7 +2,21 @@ import type { EntityBase } from './index';
 
 // Tipos genéricos e reutilizáveis para tabelas personalizáveis ("O que vem por aí" e Hobbies)
 
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'tags' | 'checkbox' | 'link';
+export type FieldType =
+  | 'text'
+  | 'number'
+  | 'date'
+  | 'select'
+  | 'tags'
+  | 'checkbox'
+  | 'link'
+  | 'rating'
+  | 'progress';
+
+export interface ProgressCellValue {
+  current: number;
+  total: number;
+}
 
 export interface SelectOption {
   id: string;
@@ -19,7 +33,7 @@ export interface FieldDefinition {
   options?: SelectOption[];
 }
 
-export type CellValue = string | number | boolean | string[] | null;
+export type CellValue = string | number | boolean | string[] | ProgressCellValue | null;
 
 /** Esquema de uma tabela personalizável (salvo na coleção `tables`) */
 export interface TableSchemaRecord extends EntityBase {

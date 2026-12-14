@@ -5,6 +5,28 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto segue o versionamento incremental a partir de `1.0.0` (`+0.1.0` a cada etapa).
 
+## [1.22.0] - 2026-12-14
+
+### Adicionado
+
+- **Campos `Avaliação (⭐)` e `Progresso (X/Y)` nas tabelas genéricas (`DataTableWorkspace`):** disponíveis em *"O que vem por aí"* e em todos os **Hobbies**, com estrelas clicáveis de 1 a 5, entrada `atual / total` com barra percentual automática, exibição nos cards de **Galeria** e **Kanban**, ordenação e indexação na busca global.
+- **Importar e Exportar CSV nas tabelas genéricas (`tableCsv.ts`):** exportação compatível com Excel (UTF-8 com BOM) e importação inteligente com mapeamento automático de colunas (incluindo `rating`, `progress`, `tags`, `select`, `checkbox` e `date`).
+- **Preço estimado e lançamento como Despesa na Lista de compras (`ShoppingListPage`):** campo opcional de preço unitário estimado por item (criação e edição inline), resumo financeiro da lista (total estimado, falta comprar e no carrinho) e botão em 1 clique **"Lançar como Despesa"** somando os itens comprados diretamente na Calculadora mensal.
+- **Múltiplas metas no Cofrinho (`MonthlyCalculatorPage` + `financeService`):** criação, edição, exclusão e definição de meta principal entre vários objetivos (ex.: Reserva, Viagem, PC novo), com barra de progresso individual e retrocompatibilidade automática da meta principal com **VIDA EM RESUMO**, **Retrospectiva anual** e integração com o Chaos Control.
+- **Templates de Planejamento semanal (`WeeklyTemplatesModal` + `weekly_templates`):** salve a semana atual como modelo reutilizável (ex.: *Semana normal*, *Semana de provas*, *Férias*), aplique em qualquer semana sem duplicar tarefas idênticas no mesmo dia e exclua modelos com segurança via `deleteItem`.
+- **Exportação de calendário `.ics` (`icsExport.ts` + Configurações):** exporte **Rotina diária** (eventos recorrentes `RRULE:FREQ=WEEKLY` no formato RFC 5545) e **"O que vem por aí"** (eventos com data e alarme `VALARM` quando há lembrete) para abrir no Google Calendar, Apple Calendar ou Outlook.
+- **Testes unitários da Etapa 22** (`tests/unit/stage22.test.ts`) cobrindo `rating`/`progress`, CSV round-trip, múltiplas metas do Cofrinho, templates semanais e geração de arquivos `.ics`.
+
+### Alterado
+
+- Versão atualizada para `1.22.0` em `package.json`, `package-lock.json`, `android/app/build.gradle` (`versionCode 22`), `public/sw.js` e `src/config/appInfo.ts`.
+- `src/search/index.worker.ts` atualizado para indexar valores de campos `rating` e `progress` em texto legível na busca global.
+- `trashService.ts` atualizado com rótulo legível para `weekly_templates` (`Template semanal`).
+
+### Corrigido
+
+- Nenhuma correção pendente nesta etapa.
+
 ## [1.21.0] - 2026-12-14
 
 ### Adicionado

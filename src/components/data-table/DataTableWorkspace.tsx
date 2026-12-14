@@ -1,14 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownUp,
   Calendar as CalendarIcon,
   Columns3,
+  Download,
   LayoutGrid,
   Plus,
   Search,
   Settings2,
   Table2,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import { createEntityId } from '../../config/appInfo';
@@ -36,6 +38,7 @@ import {
   sortTableRows,
   TAG_PRESET_COLORS,
 } from '../../utils/tableUtils';
+import { buildTableCsv, parseCsvIntoTableRows } from '../../utils/tableCsv';
 import { CalendarView } from './CalendarView';
 import { GalleryView } from './GalleryView';
 import { KanbanView } from './KanbanView';
@@ -105,6 +108,7 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
   const [editingRowId, setEditingRowId] = useState<string | null>(
     searchTarget?.tableId === table.id ? searchTarget.id : null
   );
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!availableViews.includes(viewMode)) {
@@ -145,10 +149,75 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
   const sortableFields = useMemo(
     () =>
       table.fields.filter(
-        (f) => f.type === 'date' || f.type === 'text' || f.type === 'number' || f.type === 'checkbox'
+        (f) =>
+          f.type === 'date' ||
+          f.type === 'text' ||
+          f.type === 'number' ||
+          f.type === 'checkbox' ||
+          f.type === 'rating' ||
+          f.type === 'progress'
       ),
     [table.fields]
   );
+
+  const handleExportCsv = () => {
+    const csv = buildTableCsv(table, visibleRows, enableReminders);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeName = table.name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .toLowerCase() || 'tabela';
+    link.href = url;
+    link.download = `rottontina-${safeName}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    toast(`CSV exportado (${visibleRows.length} linha${visibleRows.length === 1 ? '' : 's'}).`, 'success');
+  };
+
+  const handleImportCsvFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseCsvIntoTableRows(text, table);
+      if (parsed.rows.length === 0) {
+        toast('Nenhuma linha válida encontrada no arquivo CSV.', 'warning');
+        return;
+      }
+      const ok = await confirm({
+        title: `Importar ${parsed.rows.length} linha(s) do CSV?`,
+        description: `Os registros de "${file.name}" serão adicionados à tabela "${table.name}" (${parsed.matchedFields} coluna(s) mapeada(s)).`,
+        confirmLabel: 'Importar CSV',
+        cancelLabel: 'Cancelar',
+      });
+      if (!ok) return;
+
+      const createdRows: TableRowEntity[] = [];
+      const now = new Date().toISOString();
+      for (const item of parsed.rows) {
+        const saved = await saveTableRow({
+          id: createEntityId('row'),
+          tableId: table.id,
+          values: item.values,
+          reminderAt: item.reminderAt,
+          createdAt: now,
+          updatedAt: now,
+        });
+        createdRows.push(saved);
+      }
+      onRowsChange([...rows, ...createdRows]);
+      toast(`${createdRows.length} item(ns) importado(s) do CSV.`, 'success');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Falha ao importar arquivo CSV.', 'danger');
+    }
+  };
 
   const visibleRows = useMemo(() => {
     const filtered = filterTableRows(
@@ -436,6 +505,29 @@ export const DataTableWorkspace: React.FC<DataTableWorkspaceProps> = ({
         </div>
 
         <div className="flex-row flex-wrap">
+          <input
+            ref={csvInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            style={{ display: 'none' }}
+            onChange={handleImportCsvFile}
+          />
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => csvInputRef.current?.click()}
+            title="Importar linhas de um arquivo CSV"
+          >
+            <Upload size={14} /> CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={handleExportCsv}
+            title="Exportar itens visíveis em CSV"
+          >
+            <Download size={14} /> CSV
+          </button>
           <button type="button" className="btn btn-sm" onClick={() => setShowAddField(true)}>
             <Plus size={14} /> Novo campo
           </button>

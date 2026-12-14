@@ -22,15 +22,15 @@ import { createEntityId } from '../config/appInfo';
 import {
   FINANCE_ENTRIES_COLLECTION,
   listFinanceEntries,
-  loadPiggyBankGoal,
+  loadPiggyBankGoals,
   saveFinanceEntry,
-  savePiggyBankGoal,
+  savePiggyBankGoals,
 } from '../services/financeService';
 import { useApp } from '../store/AppContext';
 import type {
   FinanceEntryEntity,
   FinanceEntryType,
-  PiggyBankGoalConfig,
+  PiggyBankGoalItem,
 } from '../types';
 import { formatCurrencyBRL, parseCurrencyInput } from '../utils/currency';
 import { getMonthLabelPt } from '../utils/tableUtils';
@@ -76,7 +76,7 @@ const TYPE_META: Record<
 };
 
 export const MonthlyCalculatorPage: React.FC = () => {
-  const { removeEntity, toast, openChaosGestor } = useApp();
+  const { confirm, removeEntity, toast, openChaosGestor } = useApp();
   const currentMonthKey = getCurrentMonthKey();
 
   const [monthKey, setMonthKey] = useState<string>(currentMonthKey);
@@ -85,10 +85,9 @@ export const MonthlyCalculatorPage: React.FC = () => {
   const published = exchange.peer?.months.find(m => m.month === monthKey);
   const waitingSavings = Boolean(exchange.folder && !exchange.peer);
   const [entries, setEntries] = useState<FinanceEntryEntity[]>([]);
-  const [goal, setGoal] = useState<PiggyBankGoalConfig>({
-    name: 'Reserva pessoal',
-    targetAmount: 5000,
-  });
+  const [goals, setGoals] = useState<PiggyBankGoalItem[]>([
+    { id: 'pgoal_primary', name: 'Reserva pessoal', targetAmount: 5000, color: '#f59e0b' },
+  ]);
   const [loading, setLoading] = useState(true);
 
   // Formulário de novo lançamento (somente Renda, Despesa ou Cofrinho)
@@ -102,18 +101,19 @@ export const MonthlyCalculatorPage: React.FC = () => {
   const [editDesc, setEditDesc] = useState('');
   const [editAmount, setEditAmount] = useState('');
 
-  // Edição da Meta do Cofrinho
-  const [editingGoal, setEditingGoal] = useState(false);
+  // Edição / criação de metas do Cofrinho (suporta múltiplas metas)
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [creatingGoal, setCreatingGoal] = useState(false);
   const [goalNameInput, setGoalNameInput] = useState('');
   const [goalTargetInput, setGoalTargetInput] = useState('');
 
   useEffect(() => {
     let active = true;
-    Promise.all([listFinanceEntries(), loadPiggyBankGoal()])
-      .then(([loadedEntries, loadedGoal]) => {
+    Promise.all([listFinanceEntries(), loadPiggyBankGoals()])
+      .then(([loadedEntries, loadedGoals]) => {
         if (!active) return;
         setEntries(loadedEntries);
-        setGoal(loadedGoal);
+        setGoals(loadedGoals);
       })
       .catch((err) => console.error('Erro ao carregar Calculadora mensal:', err))
       .finally(() => {
@@ -154,14 +154,14 @@ export const MonthlyCalculatorPage: React.FC = () => {
     [entries, exchange.folder, exchange.peer]
   );
 
-  const goalStats = useMemo(() => {
-    const target = goal.targetAmount > 0 ? goal.targetAmount : 0;
+  const computeGoalStats = (targetAmount: number) => {
+    const target = targetAmount > 0 ? targetAmount : 0;
     const rawPct = target > 0 ? (totalCofrinho / target) * 100 : 0;
     const pct = Math.min(100, Math.max(0, Math.round(rawPct)));
     const remaining = Math.max(0, target - totalCofrinho);
     const reached = target > 0 && totalCofrinho >= target;
     return { pct, remaining, reached };
-  }, [goal.targetAmount, totalCofrinho]);
+  };
 
   const handleAddEntry = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -234,13 +234,28 @@ export const MonthlyCalculatorPage: React.FC = () => {
     });
   };
 
-  const openGoalEditor = () => {
-    setGoalNameInput(goal.name);
-    setGoalTargetInput(goal.targetAmount.toFixed(2).replace('.', ','));
-    setEditingGoal(true);
+  const openGoalEditor = (targetGoal: PiggyBankGoalItem) => {
+    setCreatingGoal(false);
+    setEditingGoalId(targetGoal.id);
+    setGoalNameInput(targetGoal.name);
+    setGoalTargetInput(targetGoal.targetAmount.toFixed(2).replace('.', ','));
   };
 
-  const handleSaveGoal = async (e: React.FormEvent) => {
+  const openNewGoalForm = () => {
+    setEditingGoalId(null);
+    setCreatingGoal(true);
+    setGoalNameInput('');
+    setGoalTargetInput('');
+  };
+
+  const closeGoalForm = () => {
+    setEditingGoalId(null);
+    setCreatingGoal(false);
+    setGoalNameInput('');
+    setGoalTargetInput('');
+  };
+
+  const handleSaveGoalForm = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsedTarget = parseCurrencyInput(goalTargetInput);
     const trimmedName = goalNameInput.trim();
@@ -253,14 +268,56 @@ export const MonthlyCalculatorPage: React.FC = () => {
       return;
     }
 
-    const nextGoal: PiggyBankGoalConfig = {
-      name: trimmedName,
-      targetAmount: Math.round(parsedTarget * 100) / 100,
-    };
-    await savePiggyBankGoal(nextGoal);
-    setGoal(nextGoal);
-    setEditingGoal(false);
-    toast('Meta do Cofrinho atualizada.', 'success');
+    const roundedTarget = Math.round(parsedTarget * 100) / 100;
+    let nextGoals: PiggyBankGoalItem[];
+
+    if (creatingGoal) {
+      const palette = ['#f59e0b', '#7c6af7', '#10b981', '#06b6d4', '#ec4899'];
+      const newGoal: PiggyBankGoalItem = {
+        id: createEntityId('pgoal'),
+        name: trimmedName,
+        targetAmount: roundedTarget,
+        color: palette[goals.length % palette.length],
+      };
+      nextGoals = [...goals, newGoal];
+    } else {
+      nextGoals = goals.map((g) =>
+        g.id === editingGoalId ? { ...g, name: trimmedName, targetAmount: roundedTarget } : g
+      );
+    }
+
+    const saved = await savePiggyBankGoals(nextGoals);
+    setGoals(saved);
+    closeGoalForm();
+    toast(creatingGoal ? 'Nova meta adicionada ao Cofrinho.' : 'Meta do Cofrinho atualizada.', 'success');
+  };
+
+  const handleSetPrimaryGoal = async (goalId: string) => {
+    const picked = goals.find((g) => g.id === goalId);
+    if (!picked) return;
+    const reordered = [picked, ...goals.filter((g) => g.id !== goalId)];
+    const saved = await savePiggyBankGoals(reordered);
+    setGoals(saved);
+    toast(`"${picked.name}" definida como meta principal.`, 'success');
+  };
+
+  const handleRemoveGoal = async (targetGoal: PiggyBankGoalItem) => {
+    if (goals.length <= 1) {
+      toast('Mantenha ao menos uma meta ativa no Cofrinho.', 'warning');
+      return;
+    }
+    const ok = await confirm({
+      title: `Excluir meta "${targetGoal.name}"?`,
+      description: 'Os lançamentos do Cofrinho não serão alterados; apenas esta meta será removida.',
+      confirmLabel: 'Excluir meta',
+      cancelLabel: 'Cancelar',
+      danger: true,
+    });
+    if (!ok) return;
+    const saved = await savePiggyBankGoals(goals.filter((g) => g.id !== targetGoal.id));
+    setGoals(saved);
+    if (editingGoalId === targetGoal.id) closeGoalForm();
+    toast(`Meta "${targetGoal.name}" removida.`, 'info');
   };
 
   const saldoColor =
@@ -395,19 +452,36 @@ export const MonthlyCalculatorPage: React.FC = () => {
         </div>
       </section>}
 
-      {/* Card da Meta do Cofrinho */}
-      <section className="card finance-goal-card stack-sm" aria-label="Meta do Cofrinho">
-        {editingGoal ? (
-          <form className="stack-sm" onSubmit={handleSaveGoal}>
+      {/* Card de Metas do Cofrinho (suporta múltiplas metas independentes) */}
+      <section className="card finance-goal-card stack-md" aria-label="Metas do Cofrinho">
+        <div className="flex-between flex-wrap">
+          <div className="flex-row" style={{ gap: 8 }}>
+            <Target size={18} style={{ color: '#fbbf24' }} />
+            <strong>
+              {goals.length === 1 ? 'Meta do Cofrinho' : `Metas do Cofrinho (${goals.length})`}
+            </strong>
+            {exchange.folder && <span className="stage-badge">Chaos Control</span>}
+          </div>
+
+          {!creatingGoal && !editingGoalId && (
+            <button type="button" className="btn btn-sm" onClick={openNewGoalForm}>
+              <Plus size={13} /> Nova meta
+            </button>
+          )}
+        </div>
+
+        {(creatingGoal || editingGoalId) && (
+          <form className="stack-sm" onSubmit={handleSaveGoalForm}>
             <div className="flex-between">
-              <strong className="flex-row" style={{ gap: 6 }}>
-                <Target size={16} style={{ color: '#fbbf24' }} /> Editar meta do Cofrinho
+              <strong className="flex-row" style={{ gap: 6, fontSize: '0.92rem' }}>
+                <Target size={15} style={{ color: '#fbbf24' }} />
+                {creatingGoal ? 'Adicionar nova meta ao Cofrinho' : 'Editar meta do Cofrinho'}
               </strong>
               <button
                 type="button"
                 className="btn-icon"
-                onClick={() => setEditingGoal(false)}
-                aria-label="Fechar edição da meta"
+                onClick={closeGoalForm}
+                aria-label="Fechar formulário de meta"
               >
                 <X size={15} />
               </button>
@@ -422,7 +496,7 @@ export const MonthlyCalculatorPage: React.FC = () => {
                   id="piggy-goal-name"
                   type="text"
                   className="input"
-                  placeholder="Ex.: Reserva de emergência, Viagem..."
+                  placeholder="Ex.: Reserva de emergência, Viagem, PC novo..."
                   value={goalNameInput}
                   onChange={(e) => setGoalNameInput(e.target.value)}
                 />
@@ -445,50 +519,91 @@ export const MonthlyCalculatorPage: React.FC = () => {
 
               <div className="shopping-add-submit">
                 <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                  <Check size={15} /> Salvar meta
+                  <Check size={15} /> {creatingGoal ? 'Adicionar' : 'Salvar'}
                 </button>
               </div>
             </div>
           </form>
-        ) : (
-          <>
-            <div className="flex-between flex-wrap">
-              <div>
-                <div className="flex-row" style={{ gap: 8 }}>
-                  <Target size={17} style={{ color: '#fbbf24' }} />
-                  <strong style={{ fontSize: '1.02rem' }}>
-                    {goal.name} — {formatCurrencyBRL(goal.targetAmount)}
-                  </strong>
-                  {goalStats.reached && (
-                    <span className="finance-goal-reached-badge">Meta atingida!</span>
-                  )}
-                </div>
-                <p className="muted" style={{ margin: '3px 0 0', fontSize: '0.82rem' }}>
-                  {waitingSavings ? 'Aguardando o saldo das caixinhas.' : goalStats.reached
-                    ? `Você acumulou ${formatCurrencyBRL(totalCofrinho)} e superou o objetivo.`
-                    : `Acumulado: ${formatCurrencyBRL(totalCofrinho)} • Faltam ${formatCurrencyBRL(goalStats.remaining)}`}
-                </p>
-              </div>
-
-              <div className="flex-row" style={{ gap: 10 }}>
-                <strong style={{ fontSize: '1.15rem', color: '#fbbf24' }}>{waitingSavings ? '—' : goalStats.pct + '%'}{exchange.folder && ' · Chaos Control'}</strong>
-                <button type="button" className="btn btn-sm" onClick={openGoalEditor}>
-                  <Edit3 size={13} /> Editar meta
-                </button>
-              </div>
-            </div>
-
-            <div className="progress-track" style={{ height: 10 }}>
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${goalStats.pct}%`,
-                  background: goalStats.reached ? '#10b981' : '#f59e0b',
-                }}
-              />
-            </div>
-          </>
         )}
+
+        <div className="stack-md">
+          {goals.map((g, idx) => {
+            const st = computeGoalStats(g.targetAmount);
+            const isPrimary = idx === 0;
+            return (
+              <div key={g.id} className={`finance-goal-item stack-sm ${isPrimary ? 'is-primary' : ''}`}>
+                <div className="flex-between flex-wrap" style={{ gap: 8 }}>
+                  <div>
+                    <div className="flex-row flex-wrap" style={{ gap: 7 }}>
+                      <strong style={{ fontSize: '0.98rem' }}>
+                        {g.name} — {formatCurrencyBRL(g.targetAmount)}
+                      </strong>
+                      {isPrimary && goals.length > 1 && (
+                        <span className="stage-badge">Principal</span>
+                      )}
+                      {st.reached && (
+                        <span className="finance-goal-reached-badge">Meta atingida!</span>
+                      )}
+                    </div>
+                    <p className="muted" style={{ margin: '3px 0 0', fontSize: '0.81rem' }}>
+                      {waitingSavings
+                        ? 'Aguardando o saldo das caixinhas.'
+                        : st.reached
+                        ? `Você acumulou ${formatCurrencyBRL(totalCofrinho)} e superou o objetivo.`
+                        : `Acumulado: ${formatCurrencyBRL(totalCofrinho)} • Faltam ${formatCurrencyBRL(st.remaining)}`}
+                    </p>
+                  </div>
+
+                  <div className="flex-row flex-wrap" style={{ gap: 6 }}>
+                    <strong style={{ fontSize: '1.08rem', color: st.reached ? '#10b981' : '#fbbf24' }}>
+                      {waitingSavings ? '—' : `${st.pct}%`}
+                    </strong>
+                    {!isPrimary && (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        onClick={() => handleSetPrimaryGoal(g.id)}
+                        title="Exibir como meta principal em VIDA EM RESUMO"
+                      >
+                        Tornar principal
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => openGoalEditor(g)}
+                      title="Editar meta"
+                    >
+                      <Edit3 size={13} /> Editar
+                    </button>
+                    {goals.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-icon"
+                        style={{ width: 28, height: 28 }}
+                        onClick={() => handleRemoveGoal(g)}
+                        title="Excluir meta"
+                        aria-label={`Excluir meta ${g.name}`}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="progress-track" style={{ height: 9 }}>
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${st.pct}%`,
+                      background: st.reached ? '#10b981' : g.color || '#f59e0b',
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       {/* Formulário para adicionar Renda, Despesa ou Cofrinho no mês */}

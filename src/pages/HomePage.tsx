@@ -117,7 +117,7 @@ export const HomePage: React.FC = () => {
             Sua central pessoal offline-first de rotina, vida, hobbies e finanças.
           </p>
         </div>
-        <span className="stage-badge">v{APP_VERSION} • Etapa 21</span>
+        <span className="stage-badge">v{APP_VERSION} • Etapa 22</span>
       </div>
 
       {/* Painel "Meu Dia" — agenda unificada de hoje */}

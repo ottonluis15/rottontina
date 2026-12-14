@@ -22,6 +22,7 @@ export const COLLECTION_LABELS: Record<string, string> = {
   weekly_tasks: 'Planejamento semanal',
   weekly_archives: 'Semana arquivada',
   weekly_recurring: 'Tarefa recorrente',
+  weekly_templates: 'Template semanal',
   routine_tables: 'Rotina diária',
   routine_categories: 'Categoria da rotina',
   habits: 'Hábito',

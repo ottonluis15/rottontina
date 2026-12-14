@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clock,
   History,
+  LayoutTemplate,
   Plus,
   Repeat,
   Timer,
@@ -15,17 +16,22 @@ import {
 import { createEntityId } from '../config/appInfo';
 import { RoutineWorkspace } from '../components/habits/RoutineWorkspace';
 import { RecurringTasksModal } from '../components/weekly/RecurringTasksModal';
+import { WeeklyTemplatesModal } from '../components/weekly/WeeklyTemplatesModal';
 import { WeeklyHistoryView } from '../components/weekly/WeeklyHistoryView';
 import {
+  applyWeeklyTemplate,
   archiveWeekSnapshot,
   createRecurringRuleAndMaterialize,
   listArchivedWeeks,
+  listWeeklyTemplates,
   loadWeekTasksWithRecurring,
   saveRecurringRule,
+  saveWeekAsTemplate,
   saveWeeklyTask,
   WEEKLY_ARCHIVES_COLLECTION,
   WEEKLY_RECURRING_COLLECTION,
   WEEKLY_TASKS_COLLECTION,
+  WEEKLY_TEMPLATES_COLLECTION,
 } from '../services/weeklyService';
 import { useApp } from '../store/AppContext';
 import { useFocus } from '../store/FocusContext';
@@ -34,6 +40,7 @@ import type {
   RecurringWeeklyRule,
   WeeklyArchiveEntity,
   WeeklyTaskEntity,
+  WeeklyTemplateEntity,
 } from '../types';
 import { getTodayIso } from '../utils/tableUtils';
 import {
@@ -59,9 +66,11 @@ export const WeeklyPlanPage: React.FC = () => {
   const [tasks, setTasks] = useState<WeeklyTaskEntity[]>([]);
   const [rules, setRules] = useState<RecurringWeeklyRule[]>([]);
   const [archives, setArchives] = useState<WeeklyArchiveEntity[]>([]);
+  const [templates, setTemplates] = useState<WeeklyTemplateEntity[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [drafts, setDrafts] = useState<Partial<Record<DayOfWeekKey, string>>>({});
+  const [templatesModalOpen, setTemplatesModalOpen] = useState(false);
   const [recurringModal, setRecurringModal] = useState<{
     open: boolean;
     initialText?: string;
@@ -71,13 +80,16 @@ export const WeeklyPlanPage: React.FC = () => {
   const reloadWeek = useCallback(async (targetWeek: string) => {
     setLoading(true);
     try {
-      const [{ tasks: loadedTasks, rules: loadedRules }, loadedArchives] = await Promise.all([
-        loadWeekTasksWithRecurring(targetWeek),
-        listArchivedWeeks(),
-      ]);
+      const [{ tasks: loadedTasks, rules: loadedRules }, loadedArchives, loadedTemplates] =
+        await Promise.all([
+          loadWeekTasksWithRecurring(targetWeek),
+          listArchivedWeeks(),
+          listWeeklyTemplates(),
+        ]);
       setTasks(loadedTasks);
       setRules(loadedRules);
       setArchives(loadedArchives);
+      setTemplates(loadedTemplates);
     } catch (err) {
       console.error('Erro ao carregar planejamento semanal:', err);
     } finally {
@@ -205,6 +217,43 @@ export const WeeklyPlanPage: React.FC = () => {
     });
   };
 
+  // ---------- Templates de Planejamento semanal ----------
+
+  const handleSaveCurrentAsTemplate = async (name: string) => {
+    const saved = await saveWeekAsTemplate(name, tasks);
+    setTemplates((prev) =>
+      [...prev, saved].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+    );
+    toast(`Template "${saved.name}" salvo com ${saved.tasks.length} tarefa(s).`, 'success');
+  };
+
+  const handleApplyTemplate = async (template: WeeklyTemplateEntity) => {
+    const created = await applyWeeklyTemplate(template, weekKey, tasks);
+    if (created.length > 0) {
+      setTasks((prev) => [...prev, ...created]);
+      toast(
+        `Template "${template.name}" aplicado (${created.length} tarefa${
+          created.length === 1 ? '' : 's'
+        } adicionada${created.length === 1 ? '' : 's'}).`,
+        'success'
+      );
+    } else {
+      toast('Todas as tarefas deste template já existem nesta semana.', 'info');
+    }
+    setTemplatesModalOpen(false);
+  };
+
+  const handleDeleteTemplate = async (template: WeeklyTemplateEntity) => {
+    await removeEntity<WeeklyTemplateEntity>({
+      collection: WEEKLY_TEMPLATES_COLLECTION,
+      id: template.id,
+      label: template.name,
+      onDeleted: () => {
+        setTemplates((prev) => prev.filter((t) => t.id !== template.id));
+      },
+    });
+  };
+
   const isCurrentWeek = weekKey === currentWeekKey;
   const weekRangeLabel = formatWeekRangeLabel(weekKey);
 
@@ -293,6 +342,14 @@ export const WeeklyPlanPage: React.FC = () => {
             </div>
 
             <div className="flex-row flex-wrap">
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setTemplatesModalOpen(true)}
+                title="Salvar semana atual como modelo ou aplicar um template salvo"
+              >
+                <LayoutTemplate size={14} /> Templates ({templates.length})
+              </button>
               <button
                 type="button"
                 className="btn btn-sm"
@@ -483,6 +540,18 @@ export const WeeklyPlanPage: React.FC = () => {
 
       {/* ABA 3: ROTINA (conectada diretamente à Rotina diária da Etapa 4) */}
       {activeTab === 'rotina' && <RoutineWorkspace />}
+
+      {/* Modal de Templates de Semana */}
+      <WeeklyTemplatesModal
+        open={templatesModalOpen}
+        weekRangeLabel={weekRangeLabel}
+        currentTasks={tasks}
+        templates={templates}
+        onClose={() => setTemplatesModalOpen(false)}
+        onSaveCurrentAsTemplate={handleSaveCurrentAsTemplate}
+        onApplyTemplate={handleApplyTemplate}
+        onDeleteTemplate={handleDeleteTemplate}
+      />
 
       {/* Modal de Tarefas Recorrentes */}
       <RecurringTasksModal

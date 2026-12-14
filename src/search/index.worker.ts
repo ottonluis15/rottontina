@@ -64,6 +64,14 @@ async function indexTables(): Promise<Document[]> {
         return selected.map(id => field.options?.find(opt => opt.id === id)?.label).filter(Boolean).join(' ');
       }
       if (field.type === 'checkbox') return value ? 'Marcado' : 'Desmarcado';
+      if (field.type === 'rating') return Number(value) > 0 ? `${value} estrelas` : '';
+      if (field.type === 'progress') {
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+          const p = value as { current?: number; total?: number };
+          return `${p.current ?? 0}/${p.total ?? 0}`;
+        }
+        return String(value);
+      }
       return String(value);
     });
     const nameIndex = table.fields.findIndex(field => field.type === 'text');
